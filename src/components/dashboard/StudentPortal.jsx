@@ -9,6 +9,7 @@ import AssignmentsView from './AssignmentsView';
 import ProfileView from './ProfileView';
 import JobsView from './JobsView';
 import NotificationsView from './NotificationsView';
+import LearningHistoryView from './LearningHistoryView';
 import CoursesSection from '../CoursesSection';
 import {
   Search,
@@ -145,6 +146,8 @@ export default function StudentPortal({ onLogout, onSelectCourse }) {
                 <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--navy)', letterSpacing: '-0.01em' }}>
                   {activeTab === 'dashboard'
                     ? 'Learner Dashboard'
+                    : activeTab === 'history'
+                    ? 'Learning History'
                     : activeTab.split('-').map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join(' ')}
                 </div>
               </div>
@@ -558,7 +561,12 @@ export default function StudentPortal({ onLogout, onSelectCourse }) {
             <NotificationsView onNavigateTab={(tab) => setActiveTab(tab)} />
           )}
 
-          {['history', 'settings', 'support'].includes(activeTab) && (
+          {/* Learning History Tab View */}
+          {activeTab === 'history' && (
+            <LearningHistoryView onNavigate={(tab) => setActiveTab(tab)} />
+          )}
+
+          {['settings', 'support'].includes(activeTab) && (
             <div style={{ backgroundColor: '#FFFFFF', borderRadius: 'var(--r-xl)', padding: '36px', border: '1px solid var(--line)' }}>
               <div className="eyebrow">LEARNER ACCOUNT</div>
               <h2 style={{ fontSize: '22px', fontWeight: '800', color: 'var(--navy)', textTransform: 'capitalize' }}>
