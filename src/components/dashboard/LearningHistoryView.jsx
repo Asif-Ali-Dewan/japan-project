@@ -533,29 +533,6 @@ export default function LearningHistoryView({ onNavigate }) {
           >
             <Download size={15} /> Export CSV
           </button>
-
-          <button
-            onClick={handleExportTranscript}
-            style={{
-              padding: '9px 16px',
-              borderRadius: '8px',
-              backgroundColor: '#304FE8',
-              border: 'none',
-              color: '#FFFFFF',
-              fontSize: '13px',
-              fontWeight: '700',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '7px',
-              boxShadow: '0 2px 8px rgba(48, 79, 232, 0.2)',
-              transition: 'all 0.15s ease'
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#233EC8')}
-            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#304FE8')}
-          >
-            <FileText size={15} /> Official Transcript (PDF)
-          </button>
         </div>
       </div>
 
@@ -725,49 +702,6 @@ export default function LearningHistoryView({ onNavigate }) {
               Recognized by MHLW Japan
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Training Streak Bar */}
-      <div
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: '16px',
-          padding: '16px 24px',
-          border: '1px solid #E2E8F0',
-          boxShadow: '0 2px 8px rgba(11, 18, 47, 0.03)',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '16px'
-        }}
-      >
-        <div style={{ fontSize: '15px', fontWeight: '800', color: '#0B122F' }}>
-          18-Day Training Streak
-        </div>
-
-        {/* 7-Day Day Bars */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, idx) => (
-            <div key={idx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
-              <div
-                style={{
-                  width: '32px',
-                  height: '36px',
-                  borderRadius: '6px',
-                  backgroundColor: '#304FE8',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#FFFFFF'
-                }}
-              >
-                <Check size={14} strokeWidth={3} />
-              </div>
-              <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748B' }}>{day}</span>
-            </div>
-          ))}
         </div>
       </div>
 
