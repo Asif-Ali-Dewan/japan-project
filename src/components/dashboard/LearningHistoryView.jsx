@@ -498,49 +498,25 @@ export default function LearningHistoryView({ onNavigate }) {
           flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: '18px',
+          gap: '16px',
           backgroundColor: '#FFFFFF',
-          borderRadius: '18px',
-          padding: '24px 28px',
+          borderRadius: '16px',
+          padding: '20px 24px',
           border: '1px solid #E2E8F0',
           boxShadow: '0 2px 8px rgba(11, 18, 47, 0.03)'
         }}
       >
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-            <span
-              style={{
-                fontSize: '11px',
-                fontWeight: '800',
-                textTransform: 'uppercase',
-                letterSpacing: '0.06em',
-                padding: '3px 9px',
-                borderRadius: '6px',
-                backgroundColor: '#EEF2FF',
-                color: '#304FE8'
-              }}
-            >
-              Audited Telemetry Log
-            </span>
-            <span style={{ fontSize: '12px', color: '#64748B', display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <ShieldCheck size={14} color="#10B981" /> JIS Verified
-            </span>
-          </div>
-          <h1 style={{ fontSize: '26px', fontWeight: '800', color: '#0B122F', margin: '0 0 4px', letterSpacing: '-0.02em' }}>
-            Learning History & Transcript
-          </h1>
-          <p style={{ fontSize: '13.5px', color: '#64748B', margin: 0 }}>
-            Chronological audit log of laboratory hours, simulation sessions, and Japanese Industrial Standards competency examinations.
-          </p>
-        </div>
+        <h1 style={{ fontSize: '24px', fontWeight: '800', color: '#0B122F', margin: 0, letterSpacing: '-0.02em' }}>
+          Learning History
+        </h1>
 
         {/* Action Buttons */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <button
             onClick={handleExportCSV}
             style={{
-              padding: '10px 16px',
-              borderRadius: '10px',
+              padding: '9px 16px',
+              borderRadius: '8px',
               backgroundColor: '#F8FAFC',
               border: '1px solid #CBD5E1',
               color: '#334155',
@@ -561,8 +537,8 @@ export default function LearningHistoryView({ onNavigate }) {
           <button
             onClick={handleExportTranscript}
             style={{
-              padding: '10px 18px',
-              borderRadius: '10px',
+              padding: '9px 16px',
+              borderRadius: '8px',
               backgroundColor: '#304FE8',
               border: 'none',
               color: '#FFFFFF',
@@ -572,7 +548,7 @@ export default function LearningHistoryView({ onNavigate }) {
               display: 'flex',
               alignItems: 'center',
               gap: '7px',
-              boxShadow: '0 2px 10px rgba(48, 79, 232, 0.25)',
+              boxShadow: '0 2px 8px rgba(48, 79, 232, 0.2)',
               transition: 'all 0.15s ease'
             }}
             onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#233EC8')}
@@ -752,92 +728,44 @@ export default function LearningHistoryView({ onNavigate }) {
         </div>
       </div>
 
-      {/* Learning Pace & Weekly Activity Bar */}
+      {/* Training Streak Bar */}
       <div
         style={{
           backgroundColor: '#FFFFFF',
-          borderRadius: '18px',
-          padding: '22px 28px',
+          borderRadius: '16px',
+          padding: '16px 24px',
           border: '1px solid #E2E8F0',
           boxShadow: '0 2px 8px rgba(11, 18, 47, 0.03)',
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: '20px'
+          gap: '16px'
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div
-            style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: '12px',
-              backgroundColor: '#FEF2F2',
-              color: '#EF4444',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
-          >
-            <Flame size={24} />
-          </div>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '16px', fontWeight: '800', color: '#0B122F' }}>
-                18-Day Training Streak
-              </span>
-              <span
-                style={{
-                  fontSize: '11px',
-                  fontWeight: '700',
-                  color: '#EF4444',
-                  backgroundColor: '#FEE2E2',
-                  padding: '2px 8px',
-                  borderRadius: '20px'
-                }}
-              >
-                Top 5% Learner
-              </span>
-            </div>
-            <div style={{ fontSize: '12.5px', color: '#64748B', marginTop: '2px' }}>
-              Consistent daily laboratory attendance keeps your technical retention at peak efficiency.
-            </div>
-          </div>
+        <div style={{ fontSize: '15px', fontWeight: '800', color: '#0B122F' }}>
+          18-Day Training Streak
         </div>
 
-        {/* 7-Day Mini Heatmap / Day Bars */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          {[
-            { day: 'Mon', hrs: '2.1h', active: true },
-            { day: 'Tue', hrs: '1.5h', active: true },
-            { day: 'Wed', hrs: '2.8h', active: true },
-            { day: 'Thu', hrs: '1.0h', active: true },
-            { day: 'Fri', hrs: '3.2h', active: true },
-            { day: 'Sat', hrs: '2.4h', active: true },
-            { day: 'Sun', hrs: '1.5h', active: true }
-          ].map((item, idx) => (
-            <div key={idx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px' }}>
+        {/* 7-Day Day Bars */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, idx) => (
+            <div key={idx} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
               <div
-                title={`${item.day}: ${item.hrs} logged`}
                 style={{
                   width: '32px',
-                  height: '44px',
-                  borderRadius: '8px',
+                  height: '36px',
+                  borderRadius: '6px',
                   backgroundColor: '#304FE8',
                   display: 'flex',
-                  alignItems: 'flex-end',
+                  alignItems: 'center',
                   justifyContent: 'center',
-                  paddingBottom: '6px',
-                  color: '#FFFFFF',
-                  fontSize: '10.5px',
-                  fontWeight: '700',
-                  boxShadow: '0 2px 6px rgba(48, 79, 232, 0.2)'
+                  color: '#FFFFFF'
                 }}
               >
-                <Check size={13} strokeWidth={3} />
+                <Check size={14} strokeWidth={3} />
               </div>
-              <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748B' }}>{item.day}</span>
+              <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748B' }}>{day}</span>
             </div>
           ))}
         </div>
