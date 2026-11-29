@@ -8,7 +8,7 @@ const INITIAL_COURSE_MATERIALS = {
       title: 'Masterclass: Dual-Trace Oscilloscope Sensor Synchronization',
       duration: '38 min',
       instructorName: 'Kenji Takahashi',
-      videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ', // or placeholder embed
+      videoUrl: '',
       description: 'Hands-on breakdown of crank vs cam position sensor waveforms on Toyota 2.5L Atkinson cycle hybrid engines under 2,500 RPM dynamic load.',
       uploadedAt: 'Nov 18, 2026',
       badge: '4K Workshop Studio'
@@ -62,7 +62,7 @@ Before servicing high-voltage hybrid or electric vehicle powertrain components:
       title: 'Deep Vacuum Evacuation Under 300 Microns & Nitrogen Decay Testing',
       duration: '42 min',
       instructorName: 'Kenji Takahashi',
-      videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+      videoUrl: '',
       description: 'Demonstrating 2-stage rotary vane vacuum pump operation, electronic micron gauge stabilization, and triple evacuation techniques on commercial variable refrigerant flow (VRF) systems.',
       uploadedAt: 'Nov 19, 2026',
       badge: 'Studio Stream'
@@ -103,7 +103,7 @@ Modern heat pump systems utilize 3-phase permanent magnet synchronous motors (PM
       title: 'JIS Z 3801 3G Vertical-Up Root Pass with GTAW Backing',
       duration: '35 min',
       instructorName: 'Kenji Takahashi',
-      videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+      videoUrl: '',
       description: 'Ultra high-definition macro welding arc camera footage demonstrating puddle control, keyhole maintenance, and Argon root shielding.',
       uploadedAt: 'Nov 17, 2026',
       badge: 'Macro Arc 4K'
@@ -123,28 +123,49 @@ Modern heat pump systems utilize 3-phase permanent magnet synchronous motors (PM
   ]
 };
 
+const sanitizeMaterials = (materialsList) => {
+  if (!Array.isArray(materialsList)) return [];
+  return materialsList.map((m) => {
+    if (m.videoUrl && (m.videoUrl.includes('dQw4w9WgXcQ') || m.videoUrl.includes('youtube.com'))) {
+      return { ...m, videoUrl: '' };
+    }
+    return m;
+  });
+};
+
 export const courseContentService = {
   getMaterialsByCourse: (courseTitle) => {
     try {
       const stored = localStorage.getItem('samurai_course_materials');
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (parsed[courseTitle]) return parsed[courseTitle];
+        if (parsed[courseTitle]) return sanitizeMaterials(parsed[courseTitle]);
       }
     } catch (e) {
       console.error(e);
     }
-    return INITIAL_COURSE_MATERIALS[courseTitle] || [];
+    return sanitizeMaterials(INITIAL_COURSE_MATERIALS[courseTitle] || []);
   },
 
   getAllMaterials: () => {
     try {
       const stored = localStorage.getItem('samurai_course_materials');
-      if (stored) return JSON.parse(stored);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        const cleaned = {};
+        Object.keys(parsed).forEach((k) => {
+          cleaned[k] = sanitizeMaterials(parsed[k]);
+        });
+        return cleaned;
+      }
     } catch (e) {
       console.error(e);
     }
-    return INITIAL_COURSE_MATERIALS;
+    const initialCleaned = {};
+    Object.keys(INITIAL_COURSE_MATERIALS).forEach((k) => {
+      initialCleaned[k] = sanitizeMaterials(INITIAL_COURSE_MATERIALS[k]);
+    });
+    return initialCleaned;
   },
 
   addMaterial: (courseTitle, material) => {

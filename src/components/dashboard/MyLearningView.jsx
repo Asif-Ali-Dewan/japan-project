@@ -926,17 +926,17 @@ export default function MyLearningView({ onNavigate }) {
 
                     {/* 1. VIDEO VIEWER */}
                     {activeLesson.type === 'video' && (
-                      <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '20px', border: '1px solid #E2E8F0', boxShadow: '0 2px 8px rgba(11, 18, 47, 0.04)' }}>
-                        <div style={{ position: 'relative', width: '100%', height: '360px', backgroundColor: '#0B122F', borderRadius: '12px', overflow: 'hidden', marginBottom: '16px' }}>
-                          <iframe
-                            src={activeLesson.videoUrl || 'https://www.youtube.com/embed/dQw4w9WgXcQ'}
-                            title={activeLesson.title}
-                            style={{ width: '100%', height: '100%', border: 'none' }}
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                          />
-                        </div>
-                        <h4 style={{ fontSize: '14px', fontWeight: '800', color: '#0B122F', margin: '0 0 6px' }}>
+                      <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '24px', border: '1px solid #E2E8F0', boxShadow: '0 2px 8px rgba(11, 18, 47, 0.04)' }}>
+                        {activeLesson.videoUrl && (activeLesson.videoUrl.startsWith('blob:') || activeLesson.videoUrl.match(/\.(mp4|webm|ogg)$/i)) && (
+                          <div style={{ position: 'relative', width: '100%', height: '360px', backgroundColor: '#0B122F', borderRadius: '12px', overflow: 'hidden', marginBottom: '16px' }}>
+                            <video
+                              src={activeLesson.videoUrl}
+                              controls
+                              style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                            />
+                          </div>
+                        )}
+                        <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#0B122F', margin: '0 0 8px' }}>
                           Instructor Laboratory Briefing
                         </h4>
                         <p style={{ fontSize: '13.5px', color: '#475569', lineHeight: '1.6', margin: '0 0 16px' }}>

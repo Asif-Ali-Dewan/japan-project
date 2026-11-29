@@ -267,7 +267,7 @@ export default function ManageCoursesView() {
         type: 'video',
         title: videoTitle.trim(),
         duration: videoDuration || '30 min',
-        videoUrl: videoUrl.trim() || 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+        videoUrl: videoUrl.trim() || '',
         fileName: uploadedVideoName || '',
         fileSize: uploadedVideoSize || '',
         badge: videoBadge || '4K Workshop Studio',
@@ -1607,15 +1607,15 @@ export default function ManageCoursesView() {
             {/* Video Preview */}
             {previewMaterial.type === 'video' && (
               <div>
-                <div style={{ position: 'relative', width: '100%', height: '320px', backgroundColor: '#0B122F', borderRadius: '12px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
-                  <iframe
-                    src={previewMaterial.videoUrl}
-                    title={previewMaterial.title}
-                    style={{ width: '100%', height: '100%', border: 'none' }}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                </div>
+                {previewMaterial.videoUrl && (previewMaterial.videoUrl.startsWith('blob:') || previewMaterial.videoUrl.match(/\.(mp4|webm|ogg)$/i)) && (
+                  <div style={{ position: 'relative', width: '100%', height: '320px', backgroundColor: '#0B122F', borderRadius: '12px', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
+                    <video
+                      src={previewMaterial.videoUrl}
+                      controls
+                      style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                    />
+                  </div>
+                )}
                 <p style={{ fontSize: '13.5px', color: '#475569', lineHeight: '1.6' }}>{previewMaterial.description}</p>
               </div>
             )}
