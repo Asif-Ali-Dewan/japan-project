@@ -161,7 +161,7 @@ export default function InstructorHome({ onNavigate }) {
                 justifyContent: 'center',
                 border: '2px solid #FFFFFF'
               }}
-              title="Verified JIS Master Instructor"
+              title="Verified JIS Employer"
             >
               <CheckCircle2 size={11} />
             </span>

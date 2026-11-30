@@ -289,7 +289,7 @@ export default function InstructorPortal({ onLogout, onSelectCourse }) {
                       Kenji Takahashi
                     </div>
                     <div style={{ fontSize: '10.5px', color: '#687588', fontWeight: '600' }}>
-                      Instructor
+                      Employer
                     </div>
                   </div>
 
@@ -321,7 +321,7 @@ export default function InstructorPortal({ onLogout, onSelectCourse }) {
                         kenji.takahashi@toyota-denso.org
                       </div>
                       <div style={{ marginTop: '6px', display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '2px 8px', borderRadius: '4px', backgroundColor: '#ECFDF5', color: '#059669', fontSize: '10.5px', fontWeight: '700' }}>
-                        <ShieldCheck size={11} /> Verified Instructor
+                        <ShieldCheck size={11} /> Verified Employer
                       </div>
                     </div>
 
@@ -376,7 +376,7 @@ export default function InstructorPortal({ onLogout, onSelectCourse }) {
                       onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F8FAFC')}
                       onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                     >
-                      <Settings size={15} /> Instructor Preferences
+                      <Settings size={15} /> Employer Preferences
                     </button>
 
                     <div style={{ height: '1px', backgroundColor: '#E2E8F0', margin: '6px 0' }} />
