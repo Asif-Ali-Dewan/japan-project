@@ -6,7 +6,7 @@ import ManageCoursesView from './ManageCoursesView';
 import InspectionsGradingView from './InspectionsGradingView';
 import LiveWorkshopsView from './LiveWorkshopsView';
 import ApprenticesView from './ApprenticesView';
-import InstructorEarningsView from './InstructorEarningsView';
+import ManageLearnersView from './ManageLearnersView';
 import NotificationsView from '../dashboard/NotificationsView';
 import {
   Search,
@@ -49,7 +49,7 @@ export default function InstructorPortal({ onLogout, onSelectCourse }) {
     inspections: 'Assignments & Grading Queue',
     workshops: 'Live Workshops Studio',
     apprentices: 'Students & Apprentice Roster',
-    earnings: 'Earnings & Payouts',
+    'manage-learners': 'Manage Employees & Learners',
     notifications: 'Notifications',
     profile: 'Instructor Profile',
     settings: 'Instructor Settings',
@@ -436,8 +436,8 @@ export default function InstructorPortal({ onLogout, onSelectCourse }) {
             <ApprenticesView />
           )}
 
-          {activeTab === 'earnings' && (
-            <InstructorEarningsView />
+          {activeTab === 'manage-learners' && (
+            <ManageLearnersView />
           )}
 
           {activeTab === 'notifications' && (

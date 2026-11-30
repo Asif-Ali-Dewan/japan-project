@@ -5,7 +5,7 @@ import {
   ClipboardCheck,
   Video,
   Users,
-  DollarSign,
+  ShieldCheck,
   Award,
   Bell,
   User,
@@ -34,9 +34,9 @@ export default function InstructorSidebar({
       ]
     },
     {
-      title: 'Finance & Earnings',
+      title: 'Employee Management',
       items: [
-        { id: 'earnings', label: 'Earnings & Payouts', icon: DollarSign }
+        { id: 'manage-learners', label: 'Manage Learners', icon: ShieldCheck }
       ]
     },
     {
