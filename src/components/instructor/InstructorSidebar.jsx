@@ -43,7 +43,7 @@ export default function InstructorSidebar({
       title: 'Account & Support',
       items: [
         { id: 'notifications', label: 'Notifications', icon: Bell, badge: '3' },
-        { id: 'profile', label: 'Instructor Profile', icon: User },
+        { id: 'profile', label: 'Employer Profile', icon: User },
         { id: 'settings', label: 'Settings', icon: Settings },
         { id: 'support', label: 'Help & Support', icon: LifeBuoy }
       ]
@@ -119,7 +119,7 @@ export default function InstructorSidebar({
                 marginTop: '2px'
               }}
             >
-              INSTRUCTOR PORTAL
+              EMPLOYER PORTAL
             </div>
           </div>
         </div>

@@ -44,15 +44,15 @@ export default function InstructorPortal({ onLogout, onSelectCourse }) {
   const instructorAvatar = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=256&q=80';
 
   const tabTitles = {
-    dashboard: 'Instructor Dashboard',
+    dashboard: 'Employer Dashboard',
     courses: 'My Courses & Labs',
     inspections: 'Assignments & Grading Queue',
     workshops: 'Live Workshops Studio',
     apprentices: 'Students & Apprentice Roster',
     'manage-learners': 'Manage Employees & Learners',
     notifications: 'Notifications',
-    profile: 'Instructor Profile',
-    settings: 'Instructor Settings',
+    profile: 'Employer Profile',
+    settings: 'Employer Settings',
     support: 'Help & Faculty Support'
   };
 
@@ -162,7 +162,7 @@ export default function InstructorPortal({ onLogout, onSelectCourse }) {
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <div style={{ fontSize: 'clamp(14px, 3.5vw, 15px)', fontWeight: '800', color: '#0B122F', letterSpacing: '-0.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {tabTitles[activeTab] || 'Instructor Dashboard'}
+                  {tabTitles[activeTab] || 'Employer Dashboard'}
                 </div>
               </div>
             </div>
@@ -349,7 +349,7 @@ export default function InstructorPortal({ onLogout, onSelectCourse }) {
                       onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F8FAFC')}
                       onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                     >
-                      <User size={15} /> Instructor Profile & JIS Seal
+                      <User size={15} /> Employer Profile & JIS Seal
                     </button>
 
                     {/* Settings */}
@@ -501,7 +501,7 @@ export default function InstructorPortal({ onLogout, onSelectCourse }) {
               <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '32px', border: '1px solid rgba(226, 228, 238, 0.85)', textAlign: 'center' }}>
                 <ShieldCheck size={40} style={{ color: '#304FE8', margin: '0 auto 16px' }} />
                 <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#0B122F', marginBottom: '8px' }}>
-                  {activeTab === 'settings' ? 'Instructor System Preferences' : 'Faculty Guild Concierge'}
+                  {activeTab === 'settings' ? 'Employer System Preferences' : 'Faculty Guild Concierge'}
                 </h2>
                 <p style={{ fontSize: '13.5px', color: '#687588', maxWidth: '500px', margin: '0 auto 20px', lineHeight: '1.6' }}>
                   {activeTab === 'settings'
