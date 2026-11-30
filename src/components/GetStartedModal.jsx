@@ -92,15 +92,9 @@ export default function GetStartedModal({
     },
     {
       id: 'instructor',
-      title: 'Instructor / Master',
+      title: 'Employer',
       description: 'Teach & guide apprentices',
       icon: Presentation,
-    },
-    {
-      id: 'employer',
-      title: 'Employer / Contractor',
-      description: 'Hire verified technicians',
-      icon: Briefcase,
     },
   ];
 
@@ -670,9 +664,7 @@ export default function GetStartedModal({
               >
                 {role === 'student'
                   ? 'Create Student Account'
-                  : role === 'instructor'
-                  ? 'Apply as Educator'
-                  : 'Register as Employer'}
+                  : 'Create Employer Account'}
               </h2>
               <p style={{ fontSize: '13px', color: 'var(--muted)', margin: 0 }}>
                 {role === 'student'
