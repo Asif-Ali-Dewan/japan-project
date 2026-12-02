@@ -102,16 +102,16 @@ export default function HexBadge({ badge, size = 58 }) {
         >
           <div
             style={{
-              width: `${Math.round(size * 0.48)}px`,
-              height: `${Math.round(size * 0.48)}px`,
-              borderRadius: '8px',
+              width: `${Math.round(size * 0.46)}px`,
+              height: `${Math.round(size * 0.46)}px`,
+              borderRadius: size < 40 ? '5px' : '7px',
               backgroundColor: '#FFFFFF',
-              border: '2px solid #0B122F',
+              border: size < 40 ? '1.5px solid #0B122F' : '2px solid #0B122F',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               color: '#0B122F',
-              boxShadow: '0 2px 4px rgba(0,0,0,0.15)'
+              boxShadow: '0 1px 3px rgba(0,0,0,0.12)'
             }}
           >
             <Icon size={iconSize} strokeWidth={2.4} />

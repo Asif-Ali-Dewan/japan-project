@@ -437,9 +437,9 @@ export default function ProfileView() {
               <div style={{ fontSize: '11.5px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>
                 Earned Course Badges
               </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
                 {earnedBadges.map((b) => (
-                  <HexBadge key={b.id} badge={b} size={58} />
+                  <HexBadge key={b.id} badge={b} size={38} />
                 ))}
               </div>
             </div>

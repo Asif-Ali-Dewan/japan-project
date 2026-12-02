@@ -445,9 +445,9 @@ export default function LearnersDirectoryView() {
                       <div style={{ fontSize: '10.5px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', marginBottom: '7px' }}>
                         Earned Course Badges
                       </div>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}>
                         {lrn.earnedBadges.map((b) => (
-                          <HexBadge key={b.id} badge={b} size={42} />
+                          <HexBadge key={b.id} badge={b} size={30} />
                         ))}
                       </div>
                     </div>
@@ -641,9 +641,9 @@ export default function LearnersDirectoryView() {
                 <div style={{ fontSize: '12.5px', fontWeight: '800', color: '#0B122F', marginBottom: '10px' }}>
                   Earned Course Badges ({selectedLearner.earnedBadges.length})
                 </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
                   {selectedLearner.earnedBadges.map((b) => (
-                    <HexBadge key={b.id} badge={b} size={54} />
+                    <HexBadge key={b.id} badge={b} size={36} />
                   ))}
                 </div>
               </div>
