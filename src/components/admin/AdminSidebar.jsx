@@ -24,6 +24,12 @@ export default function AdminSidebar({
       title: 'Administration',
       items: [
         { id: 'dashboard', label: 'Admin Dashboard', icon: LayoutDashboard },
+        { id: 'access-control', label: 'User Access Control', icon: ShieldAlert }
+      ]
+    },
+    {
+      title: 'Approvals',
+      items: [
         {
           id: 'certificates',
           label: 'Certificate Approvals',
@@ -31,17 +37,21 @@ export default function AdminSidebar({
           badge: pendingCertCount > 0 ? String(pendingCertCount) : null
         },
         {
-          id: 'upload-content',
-          label: 'Upload Content',
-          icon: Upload
-        },
-        {
           id: 'approve-content',
           label: 'Approve Content',
           icon: FileCheck,
           badge: pendingContentCount > 0 ? String(pendingContentCount) : null
-        },
-        { id: 'access-control', label: 'User Access Control', icon: ShieldAlert }
+        }
+      ]
+    },
+    {
+      title: 'Upload',
+      items: [
+        {
+          id: 'upload-content',
+          label: 'Upload Content',
+          icon: Upload
+        }
       ]
     },
     {
