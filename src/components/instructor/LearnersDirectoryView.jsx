@@ -129,8 +129,6 @@ export default function LearnersDirectoryView() {
   const [searchQuery, setSearchQuery] = useState('');
   const [trackFilter, setTrackFilter] = useState('All');
   const [learnerTypeFilter, setLearnerTypeFilter] = useState('All');
-  const [statusFilter, setStatusFilter] = useState('All');
-  const [levelFilter, setLevelFilter] = useState('All');
   const [selectedLearner, setSelectedLearner] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
 
@@ -152,19 +150,15 @@ export default function LearnersDirectoryView() {
 
       const matchesTrack = trackFilter === 'All' || lrn.track === trackFilter;
       const matchesType = learnerTypeFilter === 'All' || lrn.learnerType === learnerTypeFilter;
-      const matchesStatus = statusFilter === 'All' || lrn.status === statusFilter;
-      const matchesLevel = levelFilter === 'All' || lrn.jisLevel === levelFilter;
 
-      return matchesSearch && matchesTrack && matchesType && matchesStatus && matchesLevel;
+      return matchesSearch && matchesTrack && matchesType;
     });
-  }, [searchQuery, trackFilter, learnerTypeFilter, statusFilter, levelFilter]);
+  }, [searchQuery, trackFilter, learnerTypeFilter]);
 
   const resetFilters = () => {
     setSearchQuery('');
     setTrackFilter('All');
     setLearnerTypeFilter('All');
-    setStatusFilter('All');
-    setLevelFilter('All');
   };
 
   const getStatusColors = (status) => {
@@ -288,29 +282,6 @@ export default function LearnersDirectoryView() {
             <option value="All">All Learner Types</option>
             <option value="Company Employee">Company Employees</option>
             <option value="Normal Learner">Normal Learners</option>
-          </select>
-
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}
-          >
-            <option value="All">All Availability</option>
-            <option value="Available for Hire">Available for Hire</option>
-            <option value="Ready for Sponsor">Ready for Sponsor</option>
-            <option value="Active Training">Active Training</option>
-            <option value="Placed / Hired">Placed / Hired</option>
-          </select>
-
-          <select
-            value={levelFilter}
-            onChange={(e) => setLevelFilter(e.target.value)}
-            style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}
-          >
-            <option value="All">All JIS Levels</option>
-            <option value="JIS Master Candidate">JIS Master Candidate</option>
-            <option value="JIS Level 2 Technician">JIS Level 2 Technician</option>
-            <option value="JIS Level 1 Trainee">JIS Level 1 Trainee</option>
           </select>
         </div>
       </div>
