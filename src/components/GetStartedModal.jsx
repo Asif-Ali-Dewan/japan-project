@@ -64,7 +64,7 @@ export default function GetStartedModal({
   };
 
   const handleBack = () => {
-    if (step === 3 && role === 'admin') setStep(1);
+    if (step === 3 && (role === 'admin' || role === 'instructor')) setStep(1);
     else if (step === 3) setStep(2);
     else if (step === 2) setStep(1);
   };
@@ -466,7 +466,7 @@ export default function GetStartedModal({
               type="button"
               onClick={() => {
                 setFocus(null);
-                if (role === 'admin') {
+                if (role === 'admin' || role === 'instructor') {
                   setStep(3);
                 } else {
                   setStep(2);
