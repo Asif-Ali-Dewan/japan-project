@@ -18,7 +18,8 @@ export default function AdminSidebar({
   onLogout,
   onCloseMobile,
   pendingCertCount = 0,
-  pendingContentCount = 0
+  pendingContentCount = 0,
+  pendingJobsCount = 0
 }) {
   const menuGroups = [
     {
@@ -42,6 +43,12 @@ export default function AdminSidebar({
           label: 'Approve Content',
           icon: FileCheck,
           badge: pendingContentCount > 0 ? String(pendingContentCount) : null
+        },
+        {
+          id: 'approve-jobs',
+          label: 'Approve Job Posts',
+          icon: Briefcase,
+          badge: pendingJobsCount > 0 ? String(pendingJobsCount) : null
         }
       ]
     },

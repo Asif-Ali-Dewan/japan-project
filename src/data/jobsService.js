@@ -199,26 +199,58 @@ export const INITIAL_JOBS = [
       'Metropolitan transit expense fully reimbursed',
       'Generous hourly night differential',
       'Public infrastructure contractor credential upon 6 months'
-    ]
+    ],
+    status: 'Approved',
+    submittedBy: 'Admin'
+  },
+  {
+    id: 'job-9',
+    title: 'Hybrid Inverter & Powertrain Calibration Technician',
+    company: 'Toyota Denso Service Japan',
+    initials: 'TD',
+    brandColor: '#304FE8',
+    location: 'Nagoya, Aichi',
+    jobType: 'Full Time',
+    applicants: 0,
+    matchPercentage: 97,
+    salary: '¥5,400,000 - ¥6,900,000 / year',
+    postedTime: '1 hour ago',
+    description: 'Perform inverter cooling circuit diagnostics, dual-trace oscilloscope sensor synchronization, and high-voltage isolation checks.',
+    requirements: [
+      'JIS D 1601 Automotive Diagnostics Certification',
+      'CAT IV 1000V High-Voltage safety qualification'
+    ],
+    benefits: [
+      'Company housing subsidy',
+      'Full health & pension package'
+    ],
+    status: 'Pending',
+    submittedBy: 'Employer (Kenji Takahashi)'
   }
 ];
 
 export const jobsService = {
-  getJobs: () => {
+  getAllJobs: () => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.map((j) => ({ ...j, status: j.status || 'Approved' }));
+        }
       }
     } catch (e) {
       console.error(e);
     }
-    return INITIAL_JOBS;
+    return INITIAL_JOBS.map((j) => ({ ...j, status: j.status || 'Approved' }));
   },
 
-  addJob: (jobData) => {
-    const current = jobsService.getJobs();
+  getJobs: () => {
+    return jobsService.getAllJobs().filter((j) => j.status === 'Approved');
+  },
+
+  addJob: (jobData, status = 'Approved', submittedBy = 'Admin') => {
+    const current = jobsService.getAllJobs();
     const companyWords = (jobData.company || 'ST').trim().split(/\s+/);
     const initials =
       companyWords.length >= 2
@@ -233,6 +265,8 @@ export const jobsService = {
       applicants: 0,
       matchPercentage: 95,
       postedTime: 'Just now',
+      status,
+      submittedBy,
       ...jobData
     };
 
@@ -245,8 +279,21 @@ export const jobsService = {
     return updated;
   },
 
+  updateJobStatus: (jobId, newStatus) => {
+    const current = jobsService.getAllJobs();
+    const updated = current.map((j) =>
+      j.id === jobId ? { ...j, status: newStatus } : j
+    );
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    } catch (e) {
+      console.error(e);
+    }
+    return updated;
+  },
+
   deleteJob: (jobId) => {
-    const current = jobsService.getJobs();
+    const current = jobsService.getAllJobs();
     const updated = current.filter((j) => j.id !== jobId);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));

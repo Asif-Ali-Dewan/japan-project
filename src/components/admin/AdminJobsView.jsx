@@ -8,17 +8,22 @@ import {
   Eye,
   X,
   CheckCircle2,
-  Building2
+  Building2,
+  Check,
+  XCircle
 } from 'lucide-react';
 import { jobsService } from '../../data/jobsService';
 
 export default function AdminJobsView({
+  roleMode = 'admin-upload', // 'admin-upload' | 'admin-approve' | 'employer'
   title: pageTitle = 'Upload & Manage Job Posts',
-  subtitle: pageSubtitle = 'Publish new trade job opportunities directly to the Learner Portal job board.'
+  subtitle: pageSubtitle = 'Publish new trade job opportunities directly to the Learner Portal job board.',
+  onJobsChange
 }) {
-  const [jobs, setJobs] = useState(() => jobsService.getJobs());
+  const [jobs, setJobs] = useState(() => jobsService.getAllJobs());
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState(roleMode === 'admin-approve' ? 'Pending' : 'All');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [previewJob, setPreviewJob] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
@@ -47,9 +52,10 @@ export default function AdminJobsView({
         job.company.toLowerCase().includes(q) ||
         job.location.toLowerCase().includes(q);
       const matchesType = typeFilter === 'All' || job.jobType === typeFilter;
-      return matchesSearch && matchesType;
+      const matchesStatus = statusFilter === 'All' || (job.status || 'Approved') === statusFilter;
+      return matchesSearch && matchesType && matchesStatus;
     });
-  }, [jobs, searchQuery, typeFilter]);
+  }, [jobs, searchQuery, typeFilter, statusFilter]);
 
   const handleUploadJob = (e) => {
     e.preventDefault();
@@ -64,26 +70,34 @@ export default function AdminJobsView({
       .map((s) => s.trim())
       .filter(Boolean);
 
-    const updated = jobsService.addJob({
-      title: title.trim(),
-      company: company.trim(),
-      location: location.trim() || 'Tokyo, Japan',
-      jobType,
-      salary: salary.trim() || '¥4,800,000 - ¥6,200,000 / year',
-      description:
-        description.trim() ||
-        'Technical trade specialist role with certified JIS standards compliance.',
-      requirements:
-        requirements.length > 0
-          ? requirements
-          : ['Certified JIS Trade Qualification or equivalent practical experience'],
-      benefits:
-        benefits.length > 0
-          ? benefits
-          : ['Full social insurance and relocation support']
-    });
+    const initialStatus = roleMode === 'employer' ? 'Pending' : 'Approved';
+    const submittedBy = roleMode === 'employer' ? 'Employer (Kenji Takahashi)' : 'Admin';
+
+    const updated = jobsService.addJob(
+      {
+        title: title.trim(),
+        company: company.trim(),
+        location: location.trim() || 'Tokyo, Japan',
+        jobType,
+        salary: salary.trim() || '¥4,800,000 - ¥6,200,000 / year',
+        description:
+          description.trim() ||
+          'Technical trade specialist role with certified JIS standards compliance.',
+        requirements:
+          requirements.length > 0
+            ? requirements
+            : ['Certified JIS Trade Qualification or equivalent practical experience'],
+        benefits:
+          benefits.length > 0
+            ? benefits
+            : ['Full social insurance and relocation support']
+      },
+      initialStatus,
+      submittedBy
+    );
 
     setJobs(updated);
+    if (onJobsChange) onJobsChange(updated);
     setIsAddModalOpen(false);
     setTitle('');
     setCompany('');
@@ -92,12 +106,28 @@ export default function AdminJobsView({
     setDescription('');
     setRequirementsText('');
     setBenefitsText('');
-    triggerToast(`Published job post "${title.trim()}" to Learner Jobs board.`);
+    triggerToast(
+      roleMode === 'employer'
+        ? `Job post "${title.trim()}" submitted for Admin approval.`
+        : `Published job post "${title.trim()}" to Learner Jobs board.`
+    );
+  };
+
+  const handleUpdateJobStatus = (job, newStatus) => {
+    const updated = jobsService.updateJobStatus(job.id, newStatus);
+    setJobs(updated);
+    if (onJobsChange) onJobsChange(updated);
+    triggerToast(
+      newStatus === 'Approved'
+        ? `Approved "${job.title}". It is now live on the Learner Jobs board.`
+        : `Rejected job post "${job.title}".`
+    );
   };
 
   const handleDeleteJob = (job) => {
     const updated = jobsService.deleteJob(job.id);
     setJobs(updated);
+    if (onJobsChange) onJobsChange(updated);
     triggerToast(`Removed job post "${job.title}".`);
   };
 
@@ -150,25 +180,27 @@ export default function AdminJobsView({
           </p>
         </div>
 
-        <button
-          onClick={() => setIsAddModalOpen(true)}
-          style={{
-            padding: '10px 18px',
-            borderRadius: '10px',
-            backgroundColor: '#304FE8',
-            border: 'none',
-            color: '#FFFFFF',
-            fontSize: '13px',
-            fontWeight: '700',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '7px',
-            boxShadow: '0 2px 10px rgba(48, 79, 232, 0.25)'
-          }}
-        >
-          <Plus size={16} /> Upload Job Post
-        </button>
+        {roleMode !== 'admin-approve' && (
+          <button
+            onClick={() => setIsAddModalOpen(true)}
+            style={{
+              padding: '10px 18px',
+              borderRadius: '10px',
+              backgroundColor: '#304FE8',
+              border: 'none',
+              color: '#FFFFFF',
+              fontSize: '13px',
+              fontWeight: '700',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '7px',
+              boxShadow: '0 2px 10px rgba(48, 79, 232, 0.25)'
+            }}
+          >
+            <Plus size={16} /> {roleMode === 'employer' ? 'Post a Job' : 'Upload Job Post'}
+          </button>
+        )}
       </div>
 
       {/* Search & Filter */}
@@ -205,12 +237,13 @@ export default function AdminJobsView({
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-          {['All', 'Full Time', 'Contractual', 'Part Time', 'Hourly'].map((type) => {
-            const active = typeFilter === type;
+          {['All', 'Pending', 'Approved', 'Rejected'].map((st) => {
+            const active = statusFilter === st;
+            const count = st === 'All' ? jobs.length : jobs.filter((j) => (j.status || 'Approved') === st).length;
             return (
               <button
-                key={type}
-                onClick={() => setTypeFilter(type)}
+                key={st}
+                onClick={() => setStatusFilter(st)}
                 style={{
                   padding: '7px 14px',
                   borderRadius: '8px',
@@ -222,7 +255,7 @@ export default function AdminJobsView({
                   cursor: 'pointer'
                 }}
               >
-                {type}
+                {st} ({count})
               </button>
             );
           })}
@@ -246,7 +279,7 @@ export default function AdminJobsView({
                 <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: '800', color: '#475569', textTransform: 'uppercase' }}>Location</th>
                 <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: '800', color: '#475569', textTransform: 'uppercase' }}>Type</th>
                 <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: '800', color: '#475569', textTransform: 'uppercase' }}>Compensation</th>
-                <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: '800', color: '#475569', textTransform: 'uppercase' }}>Posted</th>
+                <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: '800', color: '#475569', textTransform: 'uppercase' }}>Status</th>
                 <th style={{ padding: '14px 20px', fontSize: '11.5px', fontWeight: '800', color: '#475569', textTransform: 'uppercase', textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
@@ -289,24 +322,67 @@ export default function AdminJobsView({
                   <td style={{ padding: '15px 16px', fontSize: '12.5px', fontWeight: '700', color: '#0B122F' }}>
                     {job.salary}
                   </td>
-                  <td style={{ padding: '15px 16px', fontSize: '12px', color: '#64748B' }}>
-                    {job.postedTime}
+                  <td style={{ padding: '15px 16px' }}>
+                    <span
+                      style={{
+                        fontSize: '11px',
+                        fontWeight: '800',
+                        padding: '3px 9px',
+                        borderRadius: '100px',
+                        backgroundColor:
+                          (job.status || 'Approved') === 'Approved'
+                            ? '#ECFDF5'
+                            : job.status === 'Rejected'
+                            ? '#FEF2F2'
+                            : '#FFF7ED',
+                        color:
+                          (job.status || 'Approved') === 'Approved'
+                            ? '#059669'
+                            : job.status === 'Rejected'
+                            ? '#DC2626'
+                            : '#EA580C'
+                      }}
+                    >
+                      {(job.status || 'Approved') === 'Approved'
+                        ? 'Live'
+                        : job.status === 'Pending'
+                        ? 'Pending Approval'
+                        : 'Rejected'}
+                    </span>
                   </td>
                   <td style={{ padding: '15px 20px', textAlign: 'right' }}>
-                    <div style={{ display: 'inline-flex', gap: '8px' }}>
+                    <div style={{ display: 'inline-flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                       <button
                         onClick={() => setPreviewJob(job)}
                         style={{ padding: '6px 12px', borderRadius: '8px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF', color: '#0B122F', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
                       >
                         View
                       </button>
-                      <button
-                        onClick={() => handleDeleteJob(job)}
-                        style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid #FECACA', backgroundColor: '#FEF2F2', color: '#DC2626', cursor: 'pointer' }}
-                        title="Delete job post"
-                      >
-                        <Trash2 size={14} />
-                      </button>
+                      {roleMode === 'admin-approve' && job.status !== 'Approved' && (
+                        <button
+                          onClick={() => handleUpdateJobStatus(job, 'Approved')}
+                          style={{ padding: '6px 12px', borderRadius: '8px', border: 'none', backgroundColor: '#10B981', color: '#FFFFFF', fontSize: '12px', fontWeight: '700', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                        >
+                          <Check size={13} strokeWidth={2.5} /> Approve
+                        </button>
+                      )}
+                      {roleMode === 'admin-approve' && job.status !== 'Rejected' && (
+                        <button
+                          onClick={() => handleUpdateJobStatus(job, 'Rejected')}
+                          style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid #FECACA', backgroundColor: '#FEF2F2', color: '#DC2626', fontSize: '12px', fontWeight: '700', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                        >
+                          <XCircle size={13} /> Reject
+                        </button>
+                      )}
+                      {roleMode !== 'admin-approve' && (
+                        <button
+                          onClick={() => handleDeleteJob(job)}
+                          style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid #FECACA', backgroundColor: '#FEF2F2', color: '#DC2626', cursor: 'pointer' }}
+                          title="Delete job post"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

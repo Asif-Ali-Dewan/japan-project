@@ -8,6 +8,7 @@ import AdminJobsView from './AdminJobsView';
 import AccessControlView, { INITIAL_ADMIN_USERS } from './AccessControlView';
 import NotificationsView from '../dashboard/NotificationsView';
 import { courseContentService } from '../../data/courseContentService';
+import { jobsService } from '../../data/jobsService';
 import {
   Bell,
   Menu,
@@ -53,6 +54,10 @@ export default function AdminPortal({ onLogout }) {
     return Object.values(all).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
   });
 
+  const [pendingJobsCount, setPendingJobsCount] = useState(() =>
+    jobsService.getAllJobs().filter((j) => j.status === 'Pending').length
+  );
+
   useEffect(() => {
     try {
       localStorage.setItem('samurai_admin_certs_v1', JSON.stringify(certificates));
@@ -91,6 +96,7 @@ export default function AdminPortal({ onLogout }) {
     'upload-content': 'Upload Content',
     'upload-jobs': 'Upload Job Posts',
     'approve-content': 'Approve Content',
+    'approve-jobs': 'Approve Job Posts',
     'access-control': 'User Access Control',
     notifications: 'Notifications',
     profile: 'Admin Profile'
@@ -113,6 +119,7 @@ export default function AdminPortal({ onLogout }) {
           onLogout={onLogout}
           pendingCertCount={pendingCertCount}
           pendingContentCount={pendingContentCount}
+          pendingJobsCount={pendingJobsCount}
         />
       </div>
 
@@ -137,6 +144,7 @@ export default function AdminPortal({ onLogout }) {
               onCloseMobile={() => setMobileSidebarOpen(false)}
               pendingCertCount={pendingCertCount}
               pendingContentCount={pendingContentCount}
+              pendingJobsCount={pendingJobsCount}
             />
           </div>
         </div>
@@ -347,7 +355,23 @@ export default function AdminPortal({ onLogout }) {
           )}
 
           {activeTab === 'upload-jobs' && (
-            <AdminJobsView />
+            <AdminJobsView
+              roleMode="admin-upload"
+              onJobsChange={(updated) =>
+                setPendingJobsCount(updated.filter((j) => j.status === 'Pending').length)
+              }
+            />
+          )}
+
+          {activeTab === 'approve-jobs' && (
+            <AdminJobsView
+              roleMode="admin-approve"
+              title="Approve Employer Job Posts"
+              subtitle="Review job openings submitted by employers. Approved jobs go live on the Learner Portal."
+              onJobsChange={(updated) =>
+                setPendingJobsCount(updated.filter((j) => j.status === 'Pending').length)
+              }
+            />
           )}
 
           {activeTab === 'approve-content' && (

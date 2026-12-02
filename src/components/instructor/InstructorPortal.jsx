@@ -440,8 +440,9 @@ export default function InstructorPortal({ onLogout, onSelectCourse }) {
 
           {activeTab === 'jobs' && (
             <AdminJobsView
+              roleMode="employer"
               title="Employer Job Posts"
-              subtitle="Post trade job openings directly to the Learner Portal job board."
+              subtitle="Submit trade job openings for Admin approval before they go live on the Learner Portal."
             />
           )}
 
