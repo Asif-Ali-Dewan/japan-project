@@ -136,10 +136,10 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout, onCloseMobi
       {/* Segmented Navigation List */}
       <nav
         style={{
-          padding: '12px 12px',
+          padding: '14px 14px',
           display: 'flex',
           flexDirection: 'column',
-          gap: '10px',
+          gap: '14px',
           flex: 1,
           overflowY: 'auto',
         }}
@@ -153,12 +153,12 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout, onCloseMobi
                 color: '#94A3B8',
                 letterSpacing: '0.07em',
                 textTransform: 'uppercase',
-                padding: '0 12px 4px',
+                padding: '0 14px 6px',
               }}
             >
               {group.title}
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
               {group.items.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
@@ -173,9 +173,9 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout, onCloseMobi
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      padding: '8px 14px',
-                      minHeight: '36px',
-                      borderRadius: '10px',
+                      padding: '9px 15px',
+                      minHeight: '40px',
+                      borderRadius: '11px',
                       border: 'none',
                       backgroundColor: isActive ? 'rgba(48, 79, 232, 0.08)' : 'transparent',
                       color: isActive ? 'var(--blue)' : 'var(--muted)',
