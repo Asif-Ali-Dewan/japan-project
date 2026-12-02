@@ -13,6 +13,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { badgesService } from '../../data/badgesService';
+import HexBadge from '../shared/HexBadge';
 
 const INITIAL_PROFILE = {
   firstName: 'Alex',
@@ -430,6 +431,20 @@ export default function ProfileView() {
             </div>
           </div>
 
+          {/* Hexagonal Course Completion Badges right under the Profile section */}
+          {earnedBadges.length > 0 && (
+            <div style={{ padding: '4px 2px' }}>
+              <div style={{ fontSize: '11.5px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '10px' }}>
+                Earned Course Badges
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
+                {earnedBadges.map((b) => (
+                  <HexBadge key={b.id} badge={b} size={58} />
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Basic Information */}
           <div>
             <div style={sectionHeadingStyle}>
@@ -846,53 +861,6 @@ export default function ProfileView() {
                 </div>
               </div>
             )}
-          </div>
-
-          {/* Earned Course Completion Badges */}
-          <div>
-            <div style={sectionHeadingStyle}>
-              <span>Earned Course Badges ({earnedBadges.length})</span>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px' }}>
-              {earnedBadges.map((b) => (
-                <div
-                  key={b.id}
-                  style={{
-                    padding: '10px 12px',
-                    borderRadius: '10px',
-                    backgroundColor: b.bg,
-                    border: `1px solid ${b.border}`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px'
-                  }}
-                >
-                  <div
-                    style={{
-                      width: '32px',
-                      height: '32px',
-                      borderRadius: '8px',
-                      backgroundColor: '#FFFFFF',
-                      color: b.color,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0
-                    }}
-                  >
-                    <Award size={16} />
-                  </div>
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: '12.5px', fontWeight: '800', color: '#0B122F', lineHeight: '1.25' }}>
-                      {b.title}
-                    </div>
-                    <div style={{ fontSize: '11px', color: '#64748B', marginTop: '2px' }}>
-                      {b.courseType} · {b.awardedAt}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
 
           {/* Certifications */}

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { messagesService } from '../../data/messagesService';
 import { badgesService } from '../../data/badgesService';
+import HexBadge from '../shared/HexBadge';
 
 const LEARNERS_PROFILES = [
   {
@@ -441,27 +442,12 @@ export default function LearnersDirectoryView() {
                   {/* Earned Course Badges Preview on Card */}
                   {lrn.earnedBadges && lrn.earnedBadges.length > 0 && (
                     <div style={{ marginBottom: '12px' }}>
-                      <div style={{ fontSize: '10.5px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', marginBottom: '5px' }}>
+                      <div style={{ fontSize: '10.5px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', marginBottom: '7px' }}>
                         Earned Course Badges
                       </div>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
-                        {lrn.earnedBadges.slice(0, 3).map((b) => (
-                          <span
-                            key={b.id}
-                            style={{
-                              fontSize: '11px',
-                              fontWeight: '700',
-                              padding: '3px 8px',
-                              borderRadius: '6px',
-                              backgroundColor: b.bg,
-                              color: b.color,
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px'
-                            }}
-                          >
-                            <Award size={11} /> {b.title}
-                          </span>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+                        {lrn.earnedBadges.map((b) => (
+                          <HexBadge key={b.id} badge={b} size={42} />
                         ))}
                       </div>
                     </div>
@@ -652,28 +638,12 @@ export default function LearnersDirectoryView() {
             {/* Earned Course Completion Badges inside View Profile Modal */}
             {selectedLearner.earnedBadges && selectedLearner.earnedBadges.length > 0 && (
               <div style={{ marginBottom: '20px' }}>
-                <div style={{ fontSize: '12.5px', fontWeight: '800', color: '#0B122F', marginBottom: '8px' }}>
+                <div style={{ fontSize: '12.5px', fontWeight: '800', color: '#0B122F', marginBottom: '10px' }}>
                   Earned Course Badges ({selectedLearner.earnedBadges.length})
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '8px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
                   {selectedLearner.earnedBadges.map((b) => (
-                    <div
-                      key={b.id}
-                      style={{
-                        padding: '9px 12px',
-                        borderRadius: '10px',
-                        backgroundColor: b.bg,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '9px'
-                      }}
-                    >
-                      <Award size={16} color={b.color} style={{ flexShrink: 0 }} />
-                      <div>
-                        <div style={{ fontSize: '12px', fontWeight: '800', color: '#0B122F' }}>{b.title}</div>
-                        <div style={{ fontSize: '10.5px', color: '#64748B' }}>{b.courseType}</div>
-                      </div>
-                    </div>
+                    <HexBadge key={b.id} badge={b} size={54} />
                   ))}
                 </div>
               </div>
