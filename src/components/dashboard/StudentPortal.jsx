@@ -10,6 +10,7 @@ import ProfileView from './ProfileView';
 import JobsView from './JobsView';
 import NotificationsView from './NotificationsView';
 import LearningHistoryView from './LearningHistoryView';
+import LearnerMessagesView from './LearnerMessagesView';
 import CoursesSection from '../CoursesSection';
 import {
   Search,
@@ -531,8 +532,14 @@ export default function StudentPortal({ onLogout, onSelectCourse }) {
             <AssignmentsView />
           )}
 
+          {/* Jobs Tab View */}
           {activeTab === 'jobs' && (
             <JobsView />
+          )}
+
+          {/* Messages Tab View */}
+          {activeTab === 'messages' && (
+            <LearnerMessagesView />
           )}
 
           {activeTab === 'quizzes' && (

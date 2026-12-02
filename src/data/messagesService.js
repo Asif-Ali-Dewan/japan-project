@@ -94,6 +94,7 @@ export const messagesService = {
       const target = {
         ...threads[existingIdx],
         unread: false,
+        learnerUnread: true,
         messages: [...threads[existingIdx].messages, newMsg]
       };
       updated = [target, ...threads.filter((_, idx) => idx !== existingIdx)];
@@ -106,11 +107,58 @@ export const messagesService = {
         learnerTrack: learner.track || 'Technical Trade',
         learnerType: learner.learnerType || 'Learner',
         unread: false,
+        learnerUnread: true,
         messages: [newMsg]
       };
       updated = [newThread, ...threads];
     }
 
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    } catch (e) {
+      console.error(e);
+    }
+    return updated;
+  },
+
+  sendLearnerReply: (threadId, text) => {
+    if (!text || !text.trim()) return messagesService.getThreads();
+    const threads = messagesService.getThreads();
+    const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const newMsg = {
+      id: `m-${Date.now()}`,
+      sender: 'learner',
+      text: text.trim(),
+      time: nowTime
+    };
+
+    const existingIdx = threads.findIndex((t) => t.id === threadId);
+    let updated;
+    if (existingIdx !== -1) {
+      const target = {
+        ...threads[existingIdx],
+        unread: true,
+        learnerUnread: false,
+        messages: [...threads[existingIdx].messages, newMsg]
+      };
+      updated = [target, ...threads.filter((_, idx) => idx !== existingIdx)];
+    } else {
+      updated = threads;
+    }
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    } catch (e) {
+      console.error(e);
+    }
+    return updated;
+  },
+
+  markLearnerRead: (threadId) => {
+    const threads = messagesService.getThreads();
+    const updated = threads.map((t) =>
+      t.id === threadId ? { ...t, learnerUnread: false } : t
+    );
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
     } catch (e) {

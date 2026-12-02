@@ -90,6 +90,16 @@ export default function EmployerMessagesView() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [activeThread?.id, activeThread?.messages?.length]);
 
+  useEffect(() => {
+    const syncMessages = () => setThreads(messagesService.getThreads());
+    window.addEventListener('storage', syncMessages);
+    window.addEventListener('focus', syncMessages);
+    return () => {
+      window.removeEventListener('storage', syncMessages);
+      window.removeEventListener('focus', syncMessages);
+    };
+  }, []);
+
   const handleSelectThread = (thread) => {
     setActiveThreadId(thread.id);
     setMobileShowChat(true);

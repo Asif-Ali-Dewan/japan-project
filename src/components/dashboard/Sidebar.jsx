@@ -14,7 +14,8 @@ import {
   LifeBuoy,
   LogOut,
   Zap,
-  X
+  X,
+  MessageSquare
 } from 'lucide-react';
 
 export default function Sidebar({ activeTab, setActiveTab, onLogout, onCloseMobile }) {
@@ -27,6 +28,7 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout, onCloseMobi
     { id: 'certificates', label: 'Certificates', icon: Award },
     { id: 'history', label: 'Learning History', icon: History },
     { id: 'jobs', label: 'Jobs', icon: Briefcase, badge: 'New' },
+    { id: 'messages', label: 'Messages', icon: MessageSquare },
     { id: 'notifications', label: 'Notifications', icon: Bell, badge: '3' },
     { id: 'profile', label: 'My Profile', icon: User },
     { id: 'settings', label: 'Settings', icon: Settings },
