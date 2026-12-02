@@ -32,17 +32,22 @@ export default function InstructorSidebar({
         { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
         { id: 'courses', label: 'My Courses & Labs', icon: BookOpen, badge: '4' },
         { id: 'workshops', label: 'Live Workshops', icon: Video, badge: 'Live' },
-        { id: 'inspections', label: 'Assignments & Grading', icon: ClipboardCheck, badge: '5' },
-        { id: 'apprentices', label: 'Students & Apprentices', icon: Users },
-        { id: 'learners', label: 'Learners', icon: GraduationCap },
-        { id: 'messages', label: 'Messages', icon: MessageSquare },
-        { id: 'jobs', label: 'Job Posts', icon: Briefcase }
+        { id: 'inspections', label: 'Assignments & Grading', icon: ClipboardCheck, badge: '5' }
       ]
     },
     {
-      title: 'Employee Management',
+      title: 'Learners & Team',
       items: [
+        { id: 'apprentices', label: 'Students & Apprentices', icon: Users },
+        { id: 'learners', label: 'Learners', icon: GraduationCap },
         { id: 'manage-learners', label: 'Manage Learners', icon: ShieldCheck }
+      ]
+    },
+    {
+      title: 'Hiring & Communication',
+      items: [
+        { id: 'jobs', label: 'Job Posts', icon: Briefcase },
+        { id: 'messages', label: 'Messages', icon: MessageSquare }
       ]
     },
     {
