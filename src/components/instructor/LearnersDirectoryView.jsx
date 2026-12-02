@@ -11,8 +11,10 @@ import {
   GraduationCap,
   Briefcase,
   Eye,
-  SlidersHorizontal
+  SlidersHorizontal,
+  MessageSquare
 } from 'lucide-react';
+import { messagesService } from '../../data/messagesService';
 
 const LEARNERS_PROFILES = [
   {
@@ -130,6 +132,7 @@ export default function LearnersDirectoryView() {
   const [trackFilter, setTrackFilter] = useState('All');
   const [learnerTypeFilter, setLearnerTypeFilter] = useState('All');
   const [selectedLearner, setSelectedLearner] = useState(null);
+  const [profileMessage, setProfileMessage] = useState('');
   const [toastMessage, setToastMessage] = useState('');
 
   const triggerToast = (msg) => {
@@ -596,23 +599,57 @@ export default function LearnersDirectoryView() {
               </div>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-              <button
-                onClick={() => setSelectedLearner(null)}
-                style={{ padding: '9px 18px', borderRadius: '8px', border: 'none', backgroundColor: '#F1F5F9', color: '#334155', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
-              >
-                Close
-              </button>
-              <button
-                onClick={() => {
-                  triggerToast(`Invitation sent to ${selectedLearner.name} (${selectedLearner.email})!`);
-                  setSelectedLearner(null);
-                }}
-                style={{ padding: '9px 20px', borderRadius: '8px', border: 'none', backgroundColor: '#304FE8', color: '#FFFFFF', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
-              >
-                Send Invitation
-              </button>
-            </div>
+            {/* Send Message to Learner */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!profileMessage.trim()) return;
+                messagesService.sendMessage(selectedLearner, profileMessage);
+                triggerToast(`Message sent to ${selectedLearner.name}!`);
+                setProfileMessage('');
+                setSelectedLearner(null);
+              }}
+              style={{ display: 'flex', flexDirection: 'column', gap: '10px', paddingTop: '14px', borderTop: '1px solid #E2E8F0' }}
+            >
+              <label style={{ fontSize: '12.5px', fontWeight: '800', color: '#0B122F' }}>
+                Send Direct Message
+              </label>
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <input
+                  type="text"
+                  required
+                  value={profileMessage}
+                  onChange={(e) => setProfileMessage(e.target.value)}
+                  placeholder={`Write a message to ${selectedLearner.name}...`}
+                  style={{
+                    flex: 1,
+                    padding: '10px 14px',
+                    borderRadius: '10px',
+                    border: '1px solid #CBD5E1',
+                    fontSize: '13.5px',
+                    outline: 'none'
+                  }}
+                />
+                <button
+                  type="submit"
+                  style={{
+                    padding: '10px 18px',
+                    borderRadius: '10px',
+                    border: 'none',
+                    backgroundColor: '#304FE8',
+                    color: '#FFFFFF',
+                    fontSize: '13px',
+                    fontWeight: '700',
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px'
+                  }}
+                >
+                  <Send size={14} /> Send Message
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

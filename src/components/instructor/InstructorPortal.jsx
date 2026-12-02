@@ -7,6 +7,7 @@ import InspectionsGradingView from './InspectionsGradingView';
 import LiveWorkshopsView from './LiveWorkshopsView';
 import ApprenticesView from './ApprenticesView';
 import LearnersDirectoryView from './LearnersDirectoryView';
+import EmployerMessagesView from './EmployerMessagesView';
 import ManageLearnersView from './ManageLearnersView';
 import AdminJobsView from '../admin/AdminJobsView';
 import NotificationsView from '../dashboard/NotificationsView';
@@ -52,6 +53,7 @@ export default function InstructorPortal({ onLogout, onSelectCourse }) {
     workshops: 'Live Workshops Studio',
     apprentices: 'Students & Apprentice Roster',
     learners: 'Learners Directory',
+    messages: 'Messages',
     jobs: 'Employer Job Posts',
     'manage-learners': 'Manage Employees & Learners',
     notifications: 'Notifications',
@@ -442,6 +444,10 @@ export default function InstructorPortal({ onLogout, onSelectCourse }) {
 
           {activeTab === 'learners' && (
             <LearnersDirectoryView />
+          )}
+
+          {activeTab === 'messages' && (
+            <EmployerMessagesView />
           )}
 
           {activeTab === 'jobs' && (

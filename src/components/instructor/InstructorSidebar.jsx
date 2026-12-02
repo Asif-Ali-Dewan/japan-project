@@ -8,6 +8,7 @@ import {
   GraduationCap,
   ShieldCheck,
   Briefcase,
+  MessageSquare,
   Award,
   Bell,
   User,
@@ -34,6 +35,7 @@ export default function InstructorSidebar({
         { id: 'inspections', label: 'Assignments & Grading', icon: ClipboardCheck, badge: '5' },
         { id: 'apprentices', label: 'Students & Apprentices', icon: Users },
         { id: 'learners', label: 'Learners', icon: GraduationCap },
+        { id: 'messages', label: 'Messages', icon: MessageSquare },
         { id: 'jobs', label: 'Job Posts', icon: Briefcase }
       ]
     },
