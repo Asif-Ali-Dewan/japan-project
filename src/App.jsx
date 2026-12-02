@@ -16,6 +16,7 @@ import GetStartedModal from './components/GetStartedModal';
 import CourseDetailModal from './components/CourseDetailModal';
 import StudentPortal from './components/dashboard/StudentPortal';
 import InstructorPortal from './components/instructor/InstructorPortal';
+import AdminPortal from './components/admin/AdminPortal';
 
 export default function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -47,6 +48,8 @@ export default function App() {
       'kenji.takahashi@toyota-denso.org': 'instructor',
       'instructor@samuraitalent.io': 'instructor',
       'instructor@gmail.com': 'instructor',
+      'admin@samuraitalent.io': 'admin',
+      'admin@gmail.com': 'admin',
       'alex.student@gmail.com': 'student',
       'alex.morgan@samuraitalent.io': 'student'
     };
@@ -69,6 +72,10 @@ export default function App() {
 
     if (accounts[cleanEmail]) {
       return accounts[cleanEmail];
+    }
+
+    if (cleanEmail.includes('admin')) {
+      return 'admin';
     }
 
     // Heuristics for common instructor patterns if not explicitly registered
@@ -108,8 +115,16 @@ export default function App() {
     setIsLoggedIn(true);
   };
 
-  // If user is logged in, show role-specific Portal (Student or Instructor/Master)
+  // If user is logged in, show role-specific Portal (Student, Employer, or Admin)
   if (isLoggedIn) {
+    if (userRole === 'admin') {
+      return (
+        <div className="samurai-talent-app">
+          <AdminPortal onLogout={() => setIsLoggedIn(false)} />
+        </div>
+      );
+    }
+
     if (userRole === 'instructor') {
       return (
         <div className="samurai-talent-app">

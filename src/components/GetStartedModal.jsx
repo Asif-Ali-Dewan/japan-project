@@ -96,6 +96,12 @@ export default function GetStartedModal({
       description: 'Teach & guide apprentices',
       icon: Presentation,
     },
+    {
+      id: 'admin',
+      title: 'Admin',
+      description: 'Approve certificates, content & user access',
+      icon: ShieldCheck,
+    },
   ];
 
   const focusOptions = {
@@ -175,6 +181,32 @@ export default function GetStartedModal({
         icon: GraduationCap,
         iconBg: '#FFF7ED',
         iconColor: '#EA580C',
+      },
+    ],
+    admin: [
+      {
+        id: 'cert-approvals',
+        title: 'Endorsed Certificates',
+        desc: 'Approve & issue JIS trade certifications',
+        icon: Award,
+        iconBg: '#FEFCE8',
+        iconColor: '#B45309',
+      },
+      {
+        id: 'content-moderation',
+        title: 'Content & Approvals',
+        desc: 'Approve employer modules & publish courses',
+        icon: Sparkles,
+        iconBg: '#EEF2FF',
+        iconColor: '#304FE8',
+      },
+      {
+        id: 'access-control',
+        title: 'User Access Control',
+        desc: 'Add, remove & restrict platform users',
+        icon: ShieldCheck,
+        iconBg: '#ECFDF5',
+        iconColor: '#059669',
       },
     ],
   };
@@ -492,14 +524,14 @@ export default function GetStartedModal({
                   ? 'What is your primary goal?'
                   : role === 'instructor'
                   ? 'What will you teach?'
-                  : 'What are your hiring needs?'}
+                  : 'What is your admin focus?'}
               </h2>
               <p style={{ fontSize: '13px', color: 'var(--muted)', margin: 0 }}>
                 {role === 'instructor'
                   ? 'Select your teaching format.'
                   : role === 'student'
                   ? 'Select your target trade track.'
-                  : 'Select your hiring focus.'}
+                  : 'Select your primary governance area.'}
               </p>
             </div>
 
@@ -664,14 +696,16 @@ export default function GetStartedModal({
               >
                 {role === 'student'
                   ? 'Create Student Account'
+                  : role === 'admin'
+                  ? 'Create Admin Account'
                   : 'Create Employer Account'}
               </h2>
               <p style={{ fontSize: '13px', color: 'var(--muted)', margin: 0 }}>
                 {role === 'student'
                   ? 'Start your practical trade training today.'
-                  : role === 'instructor'
-                  ? 'Share your expertise with trade apprentices.'
-                  : 'Hire certified trade technicians.'}
+                  : role === 'admin'
+                  ? 'Manage certificates, content, and user access.'
+                  : 'Share your expertise with trade apprentices.'}
               </p>
             </div>
 
