@@ -19,20 +19,40 @@ import {
 } from 'lucide-react';
 
 export default function Sidebar({ activeTab, setActiveTab, onLogout, onCloseMobile }) {
-  const menuItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'explore', label: 'Explore Courses', icon: Compass },
-    { id: 'my-learning', label: 'My learning', icon: GraduationCap },
-    { id: 'assignments', label: 'Assignments', icon: ClipboardCheck, badge: '2' },
-    { id: 'quizzes', label: 'Quizzes & Assessments', icon: HelpCircle },
-    { id: 'certificates', label: 'Certificates', icon: Award },
-    { id: 'history', label: 'Learning History', icon: History },
-    { id: 'jobs', label: 'Jobs', icon: Briefcase, badge: 'New' },
-    { id: 'messages', label: 'Messages', icon: MessageSquare },
-    { id: 'notifications', label: 'Notifications', icon: Bell, badge: '3' },
-    { id: 'profile', label: 'My Profile', icon: User },
-    { id: 'settings', label: 'Settings', icon: Settings },
-    { id: 'support', label: 'Support', icon: LifeBuoy },
+  const menuGroups = [
+    {
+      title: 'Learning & Training',
+      items: [
+        { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+        { id: 'explore', label: 'Explore Courses', icon: Compass },
+        { id: 'my-learning', label: 'My learning', icon: GraduationCap },
+        { id: 'assignments', label: 'Assignments', icon: ClipboardCheck, badge: '2' },
+        { id: 'quizzes', label: 'Quizzes & Assessments', icon: HelpCircle }
+      ]
+    },
+    {
+      title: 'Credentials & Progress',
+      items: [
+        { id: 'certificates', label: 'Certificates', icon: Award },
+        { id: 'history', label: 'Learning History', icon: History }
+      ]
+    },
+    {
+      title: 'Career & Communication',
+      items: [
+        { id: 'jobs', label: 'Jobs', icon: Briefcase, badge: 'New' },
+        { id: 'messages', label: 'Messages', icon: MessageSquare }
+      ]
+    },
+    {
+      title: 'Account & Support',
+      items: [
+        { id: 'notifications', label: 'Notifications', icon: Bell, badge: '3' },
+        { id: 'profile', label: 'My Profile', icon: User },
+        { id: 'settings', label: 'Settings', icon: Settings },
+        { id: 'support', label: 'Support', icon: LifeBuoy }
+      ]
+    }
   ];
 
   return (
@@ -113,104 +133,122 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout, onCloseMobi
         )}
       </div>
 
-      {/* Spacious, Re-designed Navigation List */}
+      {/* Segmented Navigation List */}
       <nav
         style={{
           padding: '18px 14px',
           display: 'flex',
           flexDirection: 'column',
-          gap: '6px', // Balanced breathing space between buttons
+          gap: '18px',
           flex: 1,
           overflowY: 'auto',
         }}
       >
-        {menuItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => {
-                setActiveTab(item.id);
-                if (onCloseMobile) onCloseMobile();
-              }}
+        {menuGroups.map((group) => (
+          <div key={group.title}>
+            <div
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '12px 16px', // Generous, comfortable click area
-                minHeight: '48px',    // Slightly larger button size per user request
-                borderRadius: '12px',
-                border: 'none',
-                backgroundColor: isActive ? 'rgba(48, 79, 232, 0.08)' : 'transparent',
-                color: isActive ? 'var(--blue)' : 'var(--muted)',
-                fontSize: '14px',
-                fontWeight: isActive ? '700' : '600',
-                cursor: 'pointer',
-                textAlign: 'left',
-                width: '100%',
-                position: 'relative',
-                transition: 'all 0.18s cubic-bezier(0.16, 1, 0.3, 1)',
-              }}
-              onMouseEnter={(e) => {
-                if (!isActive) {
-                  e.currentTarget.style.backgroundColor = '#F8FAFC';
-                  e.currentTarget.style.color = 'var(--navy)';
-                  e.currentTarget.style.transform = 'translateX(2px)';
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!isActive) {
-                  e.currentTarget.style.backgroundColor = 'transparent';
-                  e.currentTarget.style.color = 'var(--muted)';
-                  e.currentTarget.style.transform = 'none';
-                }
+                fontSize: '10.5px',
+                fontWeight: '700',
+                color: '#94A3B8',
+                letterSpacing: '0.07em',
+                textTransform: 'uppercase',
+                padding: '0 14px 8px',
               }}
             >
-              {/* Subtle left active bar indicator */}
-              {isActive && (
-                <span
-                  style={{
-                    position: 'absolute',
-                    left: '0',
-                    top: '8px',
-                    bottom: '8px',
-                    width: '3.5px',
-                    backgroundColor: 'var(--blue)',
-                    borderRadius: '0 4px 4px 0',
-                  }}
-                />
-              )}
+              {group.title}
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      setActiveTab(item.id);
+                      if (onCloseMobile) onCloseMobile();
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '11px 16px',
+                      minHeight: '44px',
+                      borderRadius: '12px',
+                      border: 'none',
+                      backgroundColor: isActive ? 'rgba(48, 79, 232, 0.08)' : 'transparent',
+                      color: isActive ? 'var(--blue)' : 'var(--muted)',
+                      fontSize: '14px',
+                      fontWeight: isActive ? '700' : '600',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                      width: '100%',
+                      position: 'relative',
+                      transition: 'all 0.18s cubic-bezier(0.16, 1, 0.3, 1)',
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!isActive) {
+                        e.currentTarget.style.backgroundColor = '#F8FAFC';
+                        e.currentTarget.style.color = 'var(--navy)';
+                        e.currentTarget.style.transform = 'translateX(2px)';
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!isActive) {
+                        e.currentTarget.style.backgroundColor = 'transparent';
+                        e.currentTarget.style.color = 'var(--muted)';
+                        e.currentTarget.style.transform = 'none';
+                      }
+                    }}
+                  >
+                    {/* Subtle left active bar indicator */}
+                    {isActive && (
+                      <span
+                        style={{
+                          position: 'absolute',
+                          left: '0',
+                          top: '8px',
+                          bottom: '8px',
+                          width: '3.5px',
+                          backgroundColor: 'var(--blue)',
+                          borderRadius: '0 4px 4px 0',
+                        }}
+                      />
+                    )}
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                <Icon
-                  size={19}
-                  color={isActive ? 'var(--blue)' : 'currentColor'}
-                  strokeWidth={isActive ? 2.2 : 1.9}
-                />
-                <span style={{ letterSpacing: '-0.01em' }}>{item.label}</span>
-              </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                      <Icon
+                        size={19}
+                        color={isActive ? 'var(--blue)' : 'currentColor'}
+                        strokeWidth={isActive ? 2.2 : 1.9}
+                      />
+                      <span style={{ letterSpacing: '-0.01em' }}>{item.label}</span>
+                    </div>
 
-              {item.badge && (
-                <span
-                  style={{
-                    fontSize: '11px',
-                    fontWeight: '700',
-                    padding: '3px 9px',
-                    borderRadius: 'var(--r-pill)',
-                    backgroundColor: item.badge === 'New' ? '#ECFDF5' : 'var(--blue)',
-                    color: item.badge === 'New' ? '#059669' : '#FFFFFF',
-                    border: item.badge === 'New' ? '1px solid rgba(16, 185, 129, 0.25)' : 'none',
-                    boxShadow: item.badge === 'New' ? 'none' : '0 2px 6px rgba(48, 79, 232, 0.25)',
-                    lineHeight: '1',
-                  }}
-                >
-                  {item.badge}
-                </span>
-              )}
-            </button>
-          );
-        })}
+                    {item.badge && (
+                      <span
+                        style={{
+                          fontSize: '11px',
+                          fontWeight: '700',
+                          padding: '3px 9px',
+                          borderRadius: 'var(--r-pill)',
+                          backgroundColor: item.badge === 'New' ? '#ECFDF5' : 'var(--blue)',
+                          color: item.badge === 'New' ? '#059669' : '#FFFFFF',
+                          border: item.badge === 'New' ? '1px solid rgba(16, 185, 129, 0.25)' : 'none',
+                          boxShadow: item.badge === 'New' ? 'none' : '0 2px 6px rgba(48, 79, 232, 0.25)',
+                          lineHeight: '1',
+                        }}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </nav>
 
       {/* Re-designed Bottom Logout Button (Same feature, larger & spacious) */}
