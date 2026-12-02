@@ -55,12 +55,6 @@ const QUICK_LEARNERS = [
   }
 ];
 
-const QUICK_REPLIES = [
-  'Great work on your latest lab submission!',
-  'Please join our upcoming live workshop session.',
-  'Are you available for a quick technical interview?'
-];
-
 export default function EmployerMessagesView() {
   const [threads, setThreads] = useState(() => messagesService.getThreads());
   const [activeThreadId, setActiveThreadId] = useState(() => {
@@ -459,40 +453,8 @@ export default function EmployerMessagesView() {
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* Quick Reply Suggestions + Composer */}
-              <div style={{ borderTop: '1px solid #E2E8F0', backgroundColor: '#FFFFFF', padding: '12px 20px 16px' }}>
-                {/* Quick Reply Chips */}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '7px', marginBottom: '10px' }}>
-                  {QUICK_REPLIES.map((qr) => (
-                    <button
-                      key={qr}
-                      type="button"
-                      onClick={() => setReplyText(qr)}
-                      style={{
-                        padding: '5px 11px',
-                        borderRadius: '100px',
-                        border: '1px solid #E2E8F0',
-                        backgroundColor: '#F8FAFC',
-                        color: '#475569',
-                        fontSize: '11.5px',
-                        fontWeight: '600',
-                        cursor: 'pointer',
-                        transition: 'all 0.15s ease'
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.borderColor = '#304FE8';
-                        e.currentTarget.style.color = '#304FE8';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.borderColor = '#E2E8F0';
-                        e.currentTarget.style.color = '#475569';
-                      }}
-                    >
-                      {qr}
-                    </button>
-                  ))}
-                </div>
-
+              {/* Composer */}
+              <div style={{ borderTop: '1px solid #E2E8F0', backgroundColor: '#FFFFFF', padding: '14px 20px' }}>
                 {/* Input Row */}
                 <form onSubmit={handleSendReply} style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
                   <input
