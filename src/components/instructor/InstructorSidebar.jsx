@@ -6,6 +6,7 @@ import {
   Video,
   Users,
   ShieldCheck,
+  Briefcase,
   Award,
   Bell,
   User,
@@ -30,7 +31,8 @@ export default function InstructorSidebar({
         { id: 'courses', label: 'My Courses & Labs', icon: BookOpen, badge: '4' },
         { id: 'workshops', label: 'Live Workshops', icon: Video, badge: 'Live' },
         { id: 'inspections', label: 'Assignments & Grading', icon: ClipboardCheck, badge: '5' },
-        { id: 'apprentices', label: 'Students & Apprentices', icon: Users }
+        { id: 'apprentices', label: 'Students & Apprentices', icon: Users },
+        { id: 'jobs', label: 'Job Posts', icon: Briefcase }
       ]
     },
     {

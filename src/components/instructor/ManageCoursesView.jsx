@@ -25,7 +25,8 @@ import {
   Layers,
   Sparkles,
   UploadCloud,
-  ArrowRight
+  ArrowRight,
+  UserPlus
 } from 'lucide-react';
 import { assignmentService } from '../../data/assignmentService';
 import { courseContentService } from '../../data/courseContentService';
@@ -86,7 +87,17 @@ const INITIAL_COURSES = [
 ];
 
 export default function ManageCoursesView() {
-  const [courses, setCourses] = useState(INITIAL_COURSES);
+  const [courses, setCourses] = useState(() =>
+    INITIAL_COURSES.map((c, idx) => ({
+      ...c,
+      audience: idx === 1 ? 'employee' : 'all'
+    }))
+  );
+  const [courseAudienceFilter, setCourseAudienceFilter] = useState('all'); // 'all' | 'public' | 'employee'
+  const [newCourseAudience, setNewCourseAudience] = useState('all');
+  const [materialAudience, setMaterialAudience] = useState('all');
+  const [inviteCourseModal, setInviteCourseModal] = useState(null);
+  const [inviteCourseEmail, setInviteCourseEmail] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [newTitle, setNewTitle] = useState('');
@@ -121,6 +132,7 @@ export default function ManageCoursesView() {
       monthlyRevenue: '¥0',
       totalModules: 1,
       capstonesCount: 1,
+      audience: newCourseAudience,
       status: 'Draft'
     };
 
@@ -308,6 +320,7 @@ export default function ManageCoursesView() {
     }
 
     if (newMatData) {
+      newMatData.audience = materialAudience;
       courseContentService.addMaterial(contentModalCourse.title, newMatData);
       setCourseMaterials(courseContentService.getMaterialsByCourse(contentModalCourse.title));
       triggerToast(`Added ${addMaterialType.toUpperCase()} content to ${contentModalCourse.title}!`);
@@ -430,9 +443,45 @@ export default function ManageCoursesView() {
         </div>
       </div>
 
+      {/* Audience Filter Bar */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '18px', flexWrap: 'wrap' }}>
+        {[
+          { id: 'all', label: 'All Courses' },
+          { id: 'public', label: 'For All Learners' },
+          { id: 'employee', label: 'For Company Employees' }
+        ].map((f) => {
+          const active = courseAudienceFilter === f.id;
+          return (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setCourseAudienceFilter(f.id)}
+              style={{
+                padding: '7px 14px',
+                borderRadius: '8px',
+                border: active ? '1px solid #304FE8' : '1px solid #E2E8F0',
+                backgroundColor: active ? '#EEF2FF' : '#FFFFFF',
+                color: active ? '#304FE8' : '#64748B',
+                fontSize: '12.5px',
+                fontWeight: '700',
+                cursor: 'pointer'
+              }}
+            >
+              {f.label}
+            </button>
+          );
+        })}
+      </div>
+
       {/* Courses Cards Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))', gap: '22px' }}>
-        {courses.map((course) => (
+        {courses
+          .filter((course) => {
+            if (courseAudienceFilter === 'public') return course.audience === 'all';
+            if (courseAudienceFilter === 'employee') return course.audience === 'employee';
+            return true;
+          })
+          .map((course) => (
           <div
             key={course.id}
             style={{
@@ -460,6 +509,18 @@ export default function ManageCoursesView() {
                   }}
                 >
                   {course.category}
+                </span>
+                <span
+                  style={{
+                    fontSize: '11px',
+                    fontWeight: '700',
+                    color: course.audience === 'employee' ? '#B45309' : '#059669',
+                    backgroundColor: course.audience === 'employee' ? '#FEFCE8' : '#ECFDF5',
+                    padding: '3px 9px',
+                    borderRadius: '100px'
+                  }}
+                >
+                  {course.audience === 'employee' ? 'Employees Only' : 'For All'}
                 </span>
 
                 <button
@@ -797,6 +858,31 @@ export default function ManageCoursesView() {
                 >
                   <Layers size={14} style={{ color: '#64748B' }} />
                   <span>Manage Content</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInviteCourseModal(course);
+                    setInviteCourseEmail('');
+                  }}
+                  style={{
+                    gridColumn: '1 / -1',
+                    padding: '9px 14px',
+                    backgroundColor: '#EEF2FF',
+                    border: '1px solid rgba(48, 79, 232, 0.25)',
+                    borderRadius: '10px',
+                    fontSize: '12.5px',
+                    fontWeight: '700',
+                    color: '#304FE8',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <UserPlus size={14} />
+                  <span>Invite Employee to Course / Lab</span>
                 </button>
               </div>
             </div>
@@ -1537,6 +1623,37 @@ export default function ManageCoursesView() {
                     </div>
                   )}
 
+                  {/* Content Visibility Filter (For Employee / For All) */}
+                  <div style={{ marginTop: '18px', padding: '14px 16px', borderRadius: '10px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0' }}>
+                    <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#0B122F', marginBottom: '8px' }}>
+                      Who can view this content?
+                    </label>
+                    <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                      {[
+                        { id: 'all', label: 'For All Learners' },
+                        { id: 'employee', label: 'For Company Employees Only' }
+                      ].map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setMaterialAudience(opt.id)}
+                          style={{
+                            padding: '7px 14px',
+                            borderRadius: '8px',
+                            border: materialAudience === opt.id ? '1.5px solid #304FE8' : '1px solid #CBD5E1',
+                            backgroundColor: materialAudience === opt.id ? '#EEF2FF' : '#FFFFFF',
+                            color: materialAudience === opt.id ? '#304FE8' : '#475569',
+                            fontSize: '12.5px',
+                            fontWeight: '700',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   {/* Submit / Cancel Buttons */}
                   <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px', paddingTop: '16px', borderTop: '1px solid #E2E8F0' }}>
                     <button
@@ -2012,6 +2129,29 @@ export default function ManageCoursesView() {
                 </select>
               </div>
 
+              <div style={{ marginBottom: '22px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#0B122F', marginBottom: '6px' }}>
+                  Target Audience
+                </label>
+                <select
+                  value={newCourseAudience}
+                  onChange={(e) => setNewCourseAudience(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '10px 14px',
+                    fontSize: '13.5px',
+                    border: '1px solid #E2E4EE',
+                    borderRadius: '8px',
+                    outline: 'none',
+                    backgroundColor: '#FFFFFF',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <option value="all">For All Learners</option>
+                  <option value="employee">For Company Employees Only</option>
+                </select>
+              </div>
+
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
                 <button
                   type="button"
@@ -2449,6 +2589,81 @@ export default function ManageCoursesView() {
                 )}
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Invite Employee to Course / Lab Modal */}
+      {inviteCourseModal && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(11, 18, 47, 0.6)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1300,
+            padding: '20px'
+          }}
+          onClick={() => setInviteCourseModal(null)}
+        >
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '18px',
+              width: '100%',
+              maxWidth: '460px',
+              padding: '24px',
+              boxShadow: '0 24px 60px rgba(0, 0, 0, 0.28)'
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+              <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0B122F', margin: 0 }}>
+                Invite Employee to Course / Lab
+              </h3>
+              <button onClick={() => setInviteCourseModal(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B' }}>
+                <X size={20} />
+              </button>
+            </div>
+            <p style={{ fontSize: '13px', color: '#64748B', margin: '0 0 16px' }}>
+              Invite an employee to enroll in <strong>{inviteCourseModal.title}</strong>.
+            </p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!inviteCourseEmail.trim()) return;
+                triggerToast(`Invitation sent to ${inviteCourseEmail.trim()} for "${inviteCourseModal.title}".`);
+                setInviteCourseModal(null);
+              }}
+              style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+            >
+              <input
+                type="email"
+                required
+                value={inviteCourseEmail}
+                onChange={(e) => setInviteCourseEmail(e.target.value)}
+                placeholder="employee@company.jp"
+                style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13.5px', boxSizing: 'border-box' }}
+              />
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+                <button
+                  type="button"
+                  onClick={() => setInviteCourseModal(null)}
+                  style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', backgroundColor: '#F1F5F9', color: '#334155', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  style={{ padding: '8px 18px', borderRadius: '8px', border: 'none', backgroundColor: '#304FE8', color: '#FFFFFF', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+                >
+                  Send Invite
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

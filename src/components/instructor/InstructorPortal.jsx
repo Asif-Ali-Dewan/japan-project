@@ -7,6 +7,7 @@ import InspectionsGradingView from './InspectionsGradingView';
 import LiveWorkshopsView from './LiveWorkshopsView';
 import ApprenticesView from './ApprenticesView';
 import ManageLearnersView from './ManageLearnersView';
+import AdminJobsView from '../admin/AdminJobsView';
 import NotificationsView from '../dashboard/NotificationsView';
 import {
   Search,
@@ -49,6 +50,7 @@ export default function InstructorPortal({ onLogout, onSelectCourse }) {
     inspections: 'Assignments & Grading Queue',
     workshops: 'Live Workshops Studio',
     apprentices: 'Students & Apprentice Roster',
+    jobs: 'Employer Job Posts',
     'manage-learners': 'Manage Employees & Learners',
     notifications: 'Notifications',
     profile: 'Employer Profile',
@@ -434,6 +436,13 @@ export default function InstructorPortal({ onLogout, onSelectCourse }) {
 
           {activeTab === 'apprentices' && (
             <ApprenticesView />
+          )}
+
+          {activeTab === 'jobs' && (
+            <AdminJobsView
+              title="Employer Job Posts"
+              subtitle="Post trade job openings directly to the Learner Portal job board."
+            />
           )}
 
           {activeTab === 'manage-learners' && (

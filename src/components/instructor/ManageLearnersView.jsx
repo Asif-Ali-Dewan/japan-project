@@ -15,7 +15,8 @@ import {
   SlidersHorizontal,
   Trash2,
   Check,
-  AlertCircle
+  AlertCircle,
+  Send
 } from 'lucide-react';
 
 const AVAILABLE_COURSES = [
@@ -77,6 +78,7 @@ const INITIAL_EMPLOYEES = [
     avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=80',
     department: 'Automotive & Mechanical',
     roleTitle: 'Senior Diagnostic Technician',
+    learnerType: 'Company Employee',
     status: 'Active',
     allowedCourses: ['crs-1', 'crs-4'],
     allowedContentTypes: ['video', 'pdf', 'text', 'assignment']
@@ -89,6 +91,7 @@ const INITIAL_EMPLOYEES = [
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&h=120&q=80',
     department: 'HVAC & Refrigeration',
     roleTitle: 'Field HVAC Specialist',
+    learnerType: 'Company Employee',
     status: 'Active',
     allowedCourses: ['crs-2'],
     allowedContentTypes: ['video', 'pdf', 'text']
@@ -101,6 +104,7 @@ const INITIAL_EMPLOYEES = [
     avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&h=120&q=80',
     department: 'Welding & Metallurgy',
     roleTitle: 'Plant Fabrication Lead',
+    learnerType: 'Company Employee',
     status: 'Active',
     allowedCourses: ['crs-3', 'crs-4'],
     allowedContentTypes: ['video', 'pdf', 'text', 'assignment']
@@ -113,6 +117,7 @@ const INITIAL_EMPLOYEES = [
     avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&h=120&q=80',
     department: 'Electrical & Automation',
     roleTitle: 'Junior Assembly Trainee',
+    learnerType: 'Normal Learner',
     status: 'Active',
     allowedCourses: ['crs-4'],
     allowedContentTypes: ['pdf', 'text']
@@ -125,6 +130,7 @@ const INITIAL_EMPLOYEES = [
     avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=120&h=120&q=80',
     department: 'Automotive & Mechanical',
     roleTitle: 'Apprentice Mechanic',
+    learnerType: 'Normal Learner',
     status: 'Suspended',
     allowedCourses: ['crs-1'],
     allowedContentTypes: ['text']
@@ -150,6 +156,12 @@ export default function ManageLearnersView() {
   const [searchQuery, setSearchQuery] = useState('');
   const [departmentFilter, setDepartmentFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [learnerTypeFilter, setLearnerTypeFilter] = useState('All');
+
+  // Invite Modal state
+  const [invitingEmployee, setInvitingEmployee] = useState(null);
+  const [inviteTargetType, setInviteTargetType] = useState('Course');
+  const [inviteTargetName, setInviteTargetName] = useState(AVAILABLE_COURSES[0].title);
 
   // Access Control Modal state
   const [editingEmployee, setEditingEmployee] = useState(null);
@@ -193,9 +205,11 @@ export default function ManageLearnersView() {
 
       const matchesDept = departmentFilter === 'All' || emp.department === departmentFilter;
       const matchesStatus = statusFilter === 'All' || emp.status === statusFilter;
-      return matchesSearch && matchesDept && matchesStatus;
+      const empType = emp.learnerType || 'Company Employee';
+      const matchesType = learnerTypeFilter === 'All' || empType === learnerTypeFilter;
+      return matchesSearch && matchesDept && matchesStatus && matchesType;
     });
-  }, [employees, searchQuery, departmentFilter, statusFilter]);
+  }, [employees, searchQuery, departmentFilter, statusFilter, learnerTypeFilter]);
 
   // Open Access Control Modal
   const openAccessModal = (emp) => {
@@ -477,6 +491,25 @@ export default function ManageLearnersView() {
 
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
           <select
+            value={learnerTypeFilter}
+            onChange={(e) => setLearnerTypeFilter(e.target.value)}
+            style={{
+              padding: '9px 12px',
+              borderRadius: '10px',
+              border: '1px solid #E2E8F0',
+              backgroundColor: '#FFFFFF',
+              color: '#0B122F',
+              fontSize: '13px',
+              fontWeight: '600',
+              cursor: 'pointer'
+            }}
+          >
+            <option value="All">All Learners</option>
+            <option value="Company Employee">Company Employees</option>
+            <option value="Normal Learner">Normal Learners</option>
+          </select>
+
+          <select
             value={departmentFilter}
             onChange={(e) => setDepartmentFilter(e.target.value)}
             style={{
@@ -579,7 +612,21 @@ export default function ManageLearnersView() {
                             style={{ width: '38px', height: '38px', borderRadius: '50%', objectFit: 'cover', border: '1px solid #E2E8F0' }}
                           />
                           <div>
-                            <div style={{ fontSize: '14px', fontWeight: '800', color: '#0B122F' }}>{emp.name}</div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                              <span style={{ fontSize: '14px', fontWeight: '800', color: '#0B122F' }}>{emp.name}</span>
+                              <span
+                                style={{
+                                  fontSize: '10.5px',
+                                  fontWeight: '700',
+                                  padding: '2px 7px',
+                                  borderRadius: '4px',
+                                  backgroundColor: (emp.learnerType || 'Company Employee') === 'Company Employee' ? '#EEF2FF' : '#F1F5F9',
+                                  color: (emp.learnerType || 'Company Employee') === 'Company Employee' ? '#304FE8' : '#475569'
+                                }}
+                              >
+                                {emp.learnerType || 'Company Employee'}
+                              </span>
+                            </div>
                             <div style={{ fontSize: '12px', color: '#64748B' }}>
                               {emp.employeeCode} · {emp.email}
                             </div>
@@ -661,6 +708,28 @@ export default function ManageLearnersView() {
                       {/* Actions */}
                       <td style={{ padding: '16px 20px', textAlign: 'right' }}>
                         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                          <button
+                            onClick={() => {
+                              setInvitingEmployee(emp);
+                              setInviteTargetType('Course');
+                              setInviteTargetName(AVAILABLE_COURSES[0].title);
+                            }}
+                            style={{
+                              padding: '7px 11px',
+                              borderRadius: '8px',
+                              backgroundColor: '#ECFDF5',
+                              border: '1px solid rgba(5, 150, 105, 0.25)',
+                              color: '#059669',
+                              fontSize: '12.5px',
+                              fontWeight: '700',
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '5px'
+                            }}
+                          >
+                            <Send size={13} /> Invite
+                          </button>
                           <button
                             onClick={() => openAccessModal(emp)}
                             style={{
@@ -1154,6 +1223,129 @@ export default function ManageLearnersView() {
                   }}
                 >
                   Add Employee
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* =================================================================== */}
+      {/* MODAL 3: INVITE EMPLOYEE TO COURSE / LAB / WORKSHOP                 */}
+      {/* =================================================================== */}
+      {invitingEmployee && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 1000,
+            backgroundColor: 'rgba(11, 18, 47, 0.6)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px'
+          }}
+          onClick={() => setInvitingEmployee(null)}
+        >
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '20px',
+              maxWidth: '480px',
+              width: '100%',
+              padding: '24px',
+              boxShadow: '0 24px 60px rgba(0, 0, 0, 0.28)',
+              border: '1px solid #E2E8F0'
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+              <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0B122F', margin: 0 }}>
+                Invite {invitingEmployee.name}
+              </h3>
+              <button
+                onClick={() => setInvitingEmployee(null)}
+                style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer' }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <p style={{ fontSize: '13px', color: '#64748B', margin: '0 0 16px' }}>
+              Send a direct invitation to <strong>{invitingEmployee.email}</strong> to join a Course, Lab, or Workshop.
+            </p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                triggerToast(`Invited ${invitingEmployee.name} to ${inviteTargetType}: "${inviteTargetName}"`);
+                setInvitingEmployee(null);
+              }}
+              style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}
+            >
+              <div>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#0B122F', marginBottom: '6px' }}>
+                  Invitation Type
+                </label>
+                <select
+                  value={inviteTargetType}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setInviteTargetType(val);
+                    if (val === 'Workshop') setInviteTargetName('ECU Can-Bus Oscilloscope Deep Dive');
+                    else if (val === 'Lab') setInviteTargetName('Dual-Trace Oscilloscope Sensor Lab');
+                    else setInviteTargetName(AVAILABLE_COURSES[0].title);
+                  }}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #CBD5E1', fontSize: '13px', backgroundColor: '#FFFFFF', boxSizing: 'border-box' }}
+                >
+                  <option value="Course">Course</option>
+                  <option value="Lab">Practical Lab</option>
+                  <option value="Workshop">Live Workshop</option>
+                </select>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#0B122F', marginBottom: '6px' }}>
+                  Select {inviteTargetType}
+                </label>
+                <select
+                  value={inviteTargetName}
+                  onChange={(e) => setInviteTargetName(e.target.value)}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #CBD5E1', fontSize: '13px', backgroundColor: '#FFFFFF', boxSizing: 'border-box' }}
+                >
+                  {inviteTargetType === 'Course' &&
+                    AVAILABLE_COURSES.map((c) => (
+                      <option key={c.id} value={c.title}>{c.title}</option>
+                    ))}
+                  {inviteTargetType === 'Lab' && (
+                    <>
+                      <option value="Dual-Trace Oscilloscope Sensor Lab">Dual-Trace Oscilloscope Sensor Lab</option>
+                      <option value="Deep Vacuum Evacuation Under 300 Microns">Deep Vacuum Evacuation Under 300 Microns</option>
+                      <option value="JIS Z 3801 3G Vertical-Up Root Pass Lab">JIS Z 3801 3G Vertical-Up Root Pass Lab</option>
+                    </>
+                  )}
+                  {inviteTargetType === 'Workshop' && (
+                    <>
+                      <option value="ECU Can-Bus Oscilloscope Deep Dive">ECU Can-Bus Oscilloscope Deep Dive</option>
+                      <option value="3-Phase Commercial Power Distribution">3-Phase Commercial Power Distribution</option>
+                      <option value="Master Inspection Q&A: Pipe Welding">Master Inspection Q&A: Pipe Welding</option>
+                    </>
+                  )}
+                </select>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '6px' }}>
+                <button
+                  type="button"
+                  onClick={() => setInvitingEmployee(null)}
+                  style={{ padding: '9px 16px', borderRadius: '8px', border: 'none', backgroundColor: '#F1F5F9', color: '#334155', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  style={{ padding: '9px 18px', borderRadius: '8px', border: 'none', backgroundColor: '#304FE8', color: '#FFFFFF', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+                >
+                  Send Invitation
                 </button>
               </div>
             </form>

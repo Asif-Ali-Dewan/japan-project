@@ -12,7 +12,10 @@ import {
 } from 'lucide-react';
 import { jobsService } from '../../data/jobsService';
 
-export default function AdminJobsView() {
+export default function AdminJobsView({
+  title: pageTitle = 'Upload & Manage Job Posts',
+  subtitle: pageSubtitle = 'Publish new trade job opportunities directly to the Learner Portal job board.'
+}) {
   const [jobs, setJobs] = useState(() => jobsService.getJobs());
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
@@ -140,10 +143,10 @@ export default function AdminJobsView() {
       >
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: '800', color: '#0B122F', margin: '0 0 4px', letterSpacing: '-0.02em' }}>
-            Upload & Manage Job Posts
+            {pageTitle}
           </h1>
           <p style={{ fontSize: '13.5px', color: '#64748B', margin: 0 }}>
-            Publish new trade job opportunities directly to the Learner Portal job board.
+            {pageSubtitle}
           </p>
         </div>
 

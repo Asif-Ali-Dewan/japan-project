@@ -33,7 +33,8 @@ const APPRENTICE_DATA = [
     status: 'Ready for Sponsor',
     employerInterest: 'Toyota Motor Corp (98% Match)',
     logbookSummary: 'Demonstrated superior mastery of high-voltage isolation fault diagnostics and oscilloscope signal analysis.',
-    endorsed: true
+    endorsed: true,
+    learnerType: 'Company Employee'
   },
   {
     id: 'app-2',
@@ -51,7 +52,8 @@ const APPRENTICE_DATA = [
     status: 'Active Training',
     employerInterest: 'Daikin Industries (96% Match)',
     logbookSummary: 'Strong brazing technique under nitrogen purge. Currently completing vacuum decay under 300 microns.',
-    endorsed: false
+    endorsed: false,
+    learnerType: 'Company Employee'
   },
   {
     id: 'app-3',
@@ -69,7 +71,8 @@ const APPRENTICE_DATA = [
     status: 'Placed / Hired',
     employerInterest: 'Komatsu Industrial Ltd (Hired)',
     logbookSummary: 'Radiographic testing 100% defect-free on 6G pipe joints. JIS Z 3801 certification authorized.',
-    endorsed: true
+    endorsed: true,
+    learnerType: 'Company Employee'
   },
   {
     id: 'app-4',
@@ -87,7 +90,8 @@ const APPRENTICE_DATA = [
     status: 'Active Training',
     employerInterest: 'Panasonic Energy Co. (92% Match)',
     logbookSummary: 'Strict adherence to ESD and high-voltage PPE protocols. High precision in busbar torque calibration.',
-    endorsed: false
+    endorsed: false,
+    learnerType: 'Normal Learner'
   },
   {
     id: 'app-5',
@@ -105,7 +109,8 @@ const APPRENTICE_DATA = [
     status: 'Ready for Sponsor',
     employerInterest: 'Denso Corporation (95% Match)',
     logbookSummary: 'High proficiency in CAN FD packet capture and sensor decoding under live dyno runs.',
-    endorsed: true
+    endorsed: true,
+    learnerType: 'Normal Learner'
   }
 ];
 
@@ -113,6 +118,7 @@ export default function ApprenticesView() {
   const [searchTerm, setSearchTerm] = useState('');
   const [trackFilter, setTrackFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [learnerTypeFilter, setLearnerTypeFilter] = useState('All');
   const [selectedApprentice, setSelectedApprentice] = useState(null);
   const [roster, setRoster] = useState(APPRENTICE_DATA);
 
@@ -149,7 +155,8 @@ export default function ApprenticesView() {
       app.track.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesTrack = trackFilter === 'All' || app.track.toLowerCase().includes(trackFilter.toLowerCase());
     const matchesStatus = statusFilter === 'All' || app.status === statusFilter;
-    return matchesSearch && matchesTrack && matchesStatus;
+    const matchesLearnerType = learnerTypeFilter === 'All' || app.learnerType === learnerTypeFilter;
+    return matchesSearch && matchesTrack && matchesStatus && matchesLearnerType;
   });
 
   return (
@@ -265,6 +272,48 @@ export default function ApprenticesView() {
             />
           </div>
 
+          {/* Learner Type Filter (Company Employee vs Normal Learner) */}
+          <div style={{ position: 'relative', minWidth: '185px' }}>
+            <select
+              value={learnerTypeFilter}
+              onChange={(e) => setLearnerTypeFilter(e.target.value)}
+              aria-label="Filter by learner type"
+              style={{
+                width: '100%',
+                height: '42px',
+                paddingLeft: '16px',
+                paddingRight: '36px',
+                borderRadius: '100px',
+                border: '1px solid rgba(226, 228, 238, 0.9)',
+                backgroundColor: '#FFFFFF',
+                color: '#0B122F',
+                fontSize: '13px',
+                fontWeight: '600',
+                outline: 'none',
+                cursor: 'pointer',
+                appearance: 'none',
+                WebkitAppearance: 'none',
+                MozAppearance: 'none',
+                boxShadow: '0 2px 6px rgba(11, 18, 47, 0.02)'
+              }}
+            >
+              <option value="All">All Learners</option>
+              <option value="Company Employee">Company Employees</option>
+              <option value="Normal Learner">Normal Learners</option>
+            </select>
+            <ChevronDown
+              size={15}
+              color="#64748B"
+              style={{
+                position: 'absolute',
+                right: '14px',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                pointerEvents: 'none'
+              }}
+            />
+          </div>
+
           {/* Status Filter Dropdown */}
           <div style={{ position: 'relative', minWidth: '170px' }}>
             <select
@@ -349,8 +398,20 @@ export default function ApprenticesView() {
                   style={{ width: '44px', height: '44px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #FFFFFF', boxShadow: '0 2px 6px rgba(0,0,0,0.1)' }}
                 />
                 <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                     <span style={{ fontSize: '14.5px', fontWeight: '700', color: '#0B122F' }}>{app.name}</span>
+                    <span
+                      style={{
+                        padding: '2px 7px',
+                        borderRadius: '4px',
+                        backgroundColor: app.learnerType === 'Company Employee' ? '#EEF2FF' : '#F1F5F9',
+                        color: app.learnerType === 'Company Employee' ? '#304FE8' : '#475569',
+                        fontSize: '10.5px',
+                        fontWeight: '700'
+                      }}
+                    >
+                      {app.learnerType}
+                    </span>
                     {app.endorsed && (
                       <span title="Master Endorsed" style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', padding: '2px 6px', borderRadius: '4px', backgroundColor: '#ECFDF5', color: '#059669', fontSize: '10.5px', fontWeight: '700' }}>
                         <ShieldCheck size={12} /> Master Seal
