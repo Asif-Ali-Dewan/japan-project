@@ -64,7 +64,8 @@ export default function GetStartedModal({
   };
 
   const handleBack = () => {
-    if (step === 3) setStep(2);
+    if (step === 3 && role === 'admin') setStep(1);
+    else if (step === 3) setStep(2);
     else if (step === 2) setStep(1);
   };
 
@@ -465,7 +466,11 @@ export default function GetStartedModal({
               type="button"
               onClick={() => {
                 setFocus(null);
-                setStep(2);
+                if (role === 'admin') {
+                  setStep(3);
+                } else {
+                  setStep(2);
+                }
               }}
               style={{
                 width: '100%',
@@ -825,8 +830,8 @@ export default function GetStartedModal({
                 </div>
               )}
 
-              {/* Row 3: 2-Column Grid: Password (Left) + Role Selection (Right) */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr', gap: '10px' }}>
+              {/* Row 3: 2-Column Grid: Password (Left) + Role Selection (Right), full width for Admin */}
+              <div style={{ display: 'grid', gridTemplateColumns: role === 'admin' ? '1fr' : '1.1fr 1fr', gap: '10px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--navy)', marginBottom: '4px' }}>
                     Password
