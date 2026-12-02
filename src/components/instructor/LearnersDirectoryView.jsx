@@ -15,6 +15,7 @@ import {
   MessageSquare
 } from 'lucide-react';
 import { messagesService } from '../../data/messagesService';
+import { badgesService } from '../../data/badgesService';
 
 const LEARNERS_PROFILES = [
   {
@@ -33,7 +34,8 @@ const LEARNERS_PROFILES = [
     endorsed: true,
     skills: ['OBD-II Diagnostics', 'Dual-Trace Oscilloscope', 'HV Safety LOTO', 'CAN-FD Bus'],
     bio: 'Certified diagnostic specialist experienced in hybrid Atkinson powertrain waveform synchronization and high-voltage inverter isolation checks.',
-    email: 'alex.morgan@samuraitalent.io'
+    email: 'alex.morgan@samuraitalent.io',
+    earnedBadges: badgesService.getEarnedBadges()
   },
   {
     id: 'lrn-2',
@@ -51,7 +53,11 @@ const LEARNERS_PROFILES = [
     endorsed: false,
     skills: ['R-32 / R-410A Brazing', 'Vacuum < 300 Microns', 'VRF Heat Pumps', 'IPM Diagnostics'],
     bio: 'Field HVAC technician specializing in nitrogen purge brazing, deep vacuum evacuation, and commercial multi-split inverter diagnostics.',
-    email: 'm.vance@samuraitalent.io'
+    email: 'm.vance@samuraitalent.io',
+    earnedBadges: [
+      { id: 'b-m1', title: 'Commercial HVAC & Heat Pump Pro', courseType: 'HVAC & Refrigeration', color: '#0284C7', bg: '#E0F2FE' },
+      { id: 'b-m2', title: 'R-32 Brazing & Vacuum Safety', courseType: 'HVAC Safety', color: '#059669', bg: '#ECFDF5' }
+    ]
   },
   {
     id: 'lrn-3',
@@ -69,7 +75,11 @@ const LEARNERS_PROFILES = [
     endorsed: true,
     skills: ['JIS Z 3801 3G/6G', 'GTAW Argon Backing', 'Radiographic NDE', 'Hydraulic Manifolds'],
     bio: 'Master welding candidate with 100% defect-free radiographic weld inspections across 6G high-pressure hydraulic pipe joints.',
-    email: 'kenzo.s@samuraitalent.io'
+    email: 'kenzo.s@samuraitalent.io',
+    earnedBadges: [
+      { id: 'b-k1', title: 'JIS Low-Hydrogen Welding Certified', courseType: 'Welding & Metallurgy', color: '#D97706', bg: '#FEF3C7' },
+      { id: 'b-k2', title: 'Radiographic NDE Inspector', courseType: 'Quality & Inspection', color: '#304FE8', bg: '#EEF2FF' }
+    ]
   },
   {
     id: 'lrn-4',
@@ -87,7 +97,10 @@ const LEARNERS_PROFILES = [
     endorsed: false,
     skills: ['ESD Cleanroom', 'Busbar Torque Calibration', 'Cell Winding', 'PLC I/O'],
     bio: 'Precision assembly trainee trained in ESD-protected cleanroom battery module assembly and automated 3-phase conveyor troubleshooting.',
-    email: 'e.rostova@samuraitalent.io'
+    email: 'e.rostova@samuraitalent.io',
+    earnedBadges: [
+      { id: 'b-e1', title: 'EV High-Voltage Safety Level 1', courseType: 'EV Battery Assembly', color: '#059669', bg: '#ECFDF5' }
+    ]
   },
   {
     id: 'lrn-5',
@@ -105,7 +118,11 @@ const LEARNERS_PROFILES = [
     endorsed: true,
     skills: ['CAN FD Decoding', 'ECU Calibration', 'Dyno Testing', '4-Stroke Overhaul'],
     bio: 'Automotive technician proficient in live dyno OBD-II telemetry logging, ECU sensor calibration, and timing chain alignment.',
-    email: 't.almansoor@samuraitalent.io'
+    email: 't.almansoor@samuraitalent.io',
+    earnedBadges: [
+      { id: 'b-t1', title: 'Automotive & OBD-II Specialist', courseType: 'Automotive & Mechanical', color: '#304FE8', bg: '#EEF2FF' },
+      { id: 'b-t2', title: 'ECU & Dyno Calibration', courseType: 'Powertrain Diagnostics', color: '#D97706', bg: '#FEF3C7' }
+    ]
   },
   {
     id: 'lrn-6',
@@ -123,7 +140,11 @@ const LEARNERS_PROFILES = [
     endorsed: true,
     skills: ['3-Phase PLC Logic', 'Safety Relay SIL 3', 'Panel Wiring', 'Servo Drives'],
     bio: 'Industrial automation specialist experienced in dual emergency stop safety circuits, ladder logic design, and 3-phase power distribution.',
-    email: 'yuna.k@samuraitalent.io'
+    email: 'yuna.k@samuraitalent.io',
+    earnedBadges: [
+      { id: 'b-y1', title: '3-Phase Electrical & Automation', courseType: 'Electrical & Automation', color: '#059669', bg: '#ECFDF5' },
+      { id: 'b-y2', title: 'SIL 3 Safety PLC Certified', courseType: 'Industrial Safety', color: '#304FE8', bg: '#EEF2FF' }
+    ]
   }
 ];
 
@@ -417,6 +438,35 @@ export default function LearnersDirectoryView() {
                     {lrn.bio}
                   </p>
 
+                  {/* Earned Course Badges Preview on Card */}
+                  {lrn.earnedBadges && lrn.earnedBadges.length > 0 && (
+                    <div style={{ marginBottom: '12px' }}>
+                      <div style={{ fontSize: '10.5px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', marginBottom: '5px' }}>
+                        Earned Course Badges
+                      </div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
+                        {lrn.earnedBadges.slice(0, 3).map((b) => (
+                          <span
+                            key={b.id}
+                            style={{
+                              fontSize: '11px',
+                              fontWeight: '700',
+                              padding: '3px 8px',
+                              borderRadius: '6px',
+                              backgroundColor: b.bg,
+                              color: b.color,
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px'
+                            }}
+                          >
+                            <Award size={11} /> {b.title}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Skills */}
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '14px' }}>
                     {lrn.skills.map((skill) => (
@@ -598,6 +648,36 @@ export default function LearnersDirectoryView() {
                 ))}
               </div>
             </div>
+
+            {/* Earned Course Completion Badges inside View Profile Modal */}
+            {selectedLearner.earnedBadges && selectedLearner.earnedBadges.length > 0 && (
+              <div style={{ marginBottom: '20px' }}>
+                <div style={{ fontSize: '12.5px', fontWeight: '800', color: '#0B122F', marginBottom: '8px' }}>
+                  Earned Course Badges ({selectedLearner.earnedBadges.length})
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '8px' }}>
+                  {selectedLearner.earnedBadges.map((b) => (
+                    <div
+                      key={b.id}
+                      style={{
+                        padding: '9px 12px',
+                        borderRadius: '10px',
+                        backgroundColor: b.bg,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '9px'
+                      }}
+                    >
+                      <Award size={16} color={b.color} style={{ flexShrink: 0 }} />
+                      <div>
+                        <div style={{ fontSize: '12px', fontWeight: '800', color: '#0B122F' }}>{b.title}</div>
+                        <div style={{ fontSize: '10.5px', color: '#64748B' }}>{b.courseType}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Send Message to Learner */}
             <form

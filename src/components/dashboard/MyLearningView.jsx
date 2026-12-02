@@ -18,6 +18,7 @@ import {
   Layers
 } from 'lucide-react';
 import { courseContentService } from '../../data/courseContentService';
+import { badgesService } from '../../data/badgesService';
 
 export default function MyLearningView({ onNavigate }) {
   const [activeFilter, setActiveFilter] = useState('all'); // 'all' | 'in-progress' | 'not-started' | 'completed'
@@ -944,7 +945,14 @@ export default function MyLearningView({ onNavigate }) {
                         </p>
                         <button
                           type="button"
-                          onClick={() => triggerToast(`Marked "${activeLesson.title}" as completed!`)}
+                          onClick={() => {
+                            const res = badgesService.awardBadgeForCourse(selectedCourseForClassroom?.title || activeLesson.title);
+                            if (res.newlyAwarded) {
+                              triggerToast(`Completed! Earned "${res.newlyAwarded.title}" badge on your profile!`);
+                            } else {
+                              triggerToast(`Marked "${activeLesson.title}" as completed!`);
+                            }
+                          }}
                           style={{ padding: '9px 18px', borderRadius: '8px', border: 'none', backgroundColor: '#10B981', color: '#FFFFFF', fontSize: '13px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
                         >
                           <CheckCircle2 size={15} /> Mark Lesson as Watched
