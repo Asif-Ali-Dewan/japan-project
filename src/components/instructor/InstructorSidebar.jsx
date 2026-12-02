@@ -5,6 +5,7 @@ import {
   ClipboardCheck,
   Video,
   Users,
+  GraduationCap,
   ShieldCheck,
   Briefcase,
   Award,
@@ -32,6 +33,7 @@ export default function InstructorSidebar({
         { id: 'workshops', label: 'Live Workshops', icon: Video, badge: 'Live' },
         { id: 'inspections', label: 'Assignments & Grading', icon: ClipboardCheck, badge: '5' },
         { id: 'apprentices', label: 'Students & Apprentices', icon: Users },
+        { id: 'learners', label: 'Learners', icon: GraduationCap },
         { id: 'jobs', label: 'Job Posts', icon: Briefcase }
       ]
     },

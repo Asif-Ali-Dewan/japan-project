@@ -1,0 +1,650 @@
+import React, { useState, useMemo } from 'react';
+import {
+  Search,
+  MapPin,
+  Award,
+  ShieldCheck,
+  Clock,
+  CheckCircle2,
+  X,
+  Send,
+  GraduationCap,
+  Briefcase,
+  Eye,
+  SlidersHorizontal
+} from 'lucide-react';
+
+const LEARNERS_PROFILES = [
+  {
+    id: 'lrn-1',
+    learnerId: 'ST-LRN-2026-9041',
+    name: 'Alex Morgan',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
+    location: 'Yokohama, Kanagawa',
+    track: 'Automotive Diagnostics',
+    jisLevel: 'JIS Level 2 Technician',
+    learnerType: 'Company Employee',
+    status: 'Ready for Sponsor',
+    score: '98.4%',
+    labHours: '148.5 hrs',
+    certificatesCount: 4,
+    endorsed: true,
+    skills: ['OBD-II Diagnostics', 'Dual-Trace Oscilloscope', 'HV Safety LOTO', 'CAN-FD Bus'],
+    bio: 'Certified diagnostic specialist experienced in hybrid Atkinson powertrain waveform synchronization and high-voltage inverter isolation checks.',
+    email: 'alex.morgan@samuraitalent.io'
+  },
+  {
+    id: 'lrn-2',
+    learnerId: 'ST-LRN-2026-9014',
+    name: 'Marcus Vance',
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
+    location: 'Osaka, Japan',
+    track: 'Commercial HVAC & Heat Pumps',
+    jisLevel: 'JIS Level 2 Technician',
+    learnerType: 'Company Employee',
+    status: 'Active Training',
+    score: '94.2%',
+    labHours: '112.0 hrs',
+    certificatesCount: 2,
+    endorsed: false,
+    skills: ['R-32 / R-410A Brazing', 'Vacuum < 300 Microns', 'VRF Heat Pumps', 'IPM Diagnostics'],
+    bio: 'Field HVAC technician specializing in nitrogen purge brazing, deep vacuum evacuation, and commercial multi-split inverter diagnostics.',
+    email: 'm.vance@samuraitalent.io'
+  },
+  {
+    id: 'lrn-3',
+    learnerId: 'ST-LRN-2026-8711',
+    name: 'Kenzo Shiraishi',
+    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80',
+    location: 'Oyama, Tochigi',
+    track: 'Hydraulic & Pressure Welding',
+    jisLevel: 'JIS Master Candidate',
+    learnerType: 'Company Employee',
+    status: 'Placed / Hired',
+    score: '99.1%',
+    labHours: '186.0 hrs',
+    certificatesCount: 5,
+    endorsed: true,
+    skills: ['JIS Z 3801 3G/6G', 'GTAW Argon Backing', 'Radiographic NDE', 'Hydraulic Manifolds'],
+    bio: 'Master welding candidate with 100% defect-free radiographic weld inspections across 6G high-pressure hydraulic pipe joints.',
+    email: 'kenzo.s@samuraitalent.io'
+  },
+  {
+    id: 'lrn-4',
+    learnerId: 'ST-LRN-2026-9120',
+    name: 'Elena Rostova',
+    avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80',
+    location: 'Tokyo, Japan',
+    track: 'EV Battery Assembly',
+    jisLevel: 'JIS Level 1 Trainee',
+    learnerType: 'Normal Learner',
+    status: 'Available for Hire',
+    score: '96.5%',
+    labHours: '94.0 hrs',
+    certificatesCount: 2,
+    endorsed: false,
+    skills: ['ESD Cleanroom', 'Busbar Torque Calibration', 'Cell Winding', 'PLC I/O'],
+    bio: 'Precision assembly trainee trained in ESD-protected cleanroom battery module assembly and automated 3-phase conveyor troubleshooting.',
+    email: 'e.rostova@samuraitalent.io'
+  },
+  {
+    id: 'lrn-5',
+    learnerId: 'ST-LRN-2026-8955',
+    name: 'Tariq Al-Mansoor',
+    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&q=80',
+    location: 'Nagoya, Aichi',
+    track: 'Automotive Diagnostics',
+    jisLevel: 'JIS Level 2 Technician',
+    learnerType: 'Normal Learner',
+    status: 'Available for Hire',
+    score: '95.0%',
+    labHours: '128.0 hrs',
+    certificatesCount: 3,
+    endorsed: true,
+    skills: ['CAN FD Decoding', 'ECU Calibration', 'Dyno Testing', '4-Stroke Overhaul'],
+    bio: 'Automotive technician proficient in live dyno OBD-II telemetry logging, ECU sensor calibration, and timing chain alignment.',
+    email: 't.almansoor@samuraitalent.io'
+  },
+  {
+    id: 'lrn-6',
+    learnerId: 'ST-LRN-2026-9208',
+    name: 'Yuna Kobayashi',
+    avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80',
+    location: 'Kobe, Hyogo',
+    track: 'Electrical & Automation',
+    jisLevel: 'JIS Master Candidate',
+    learnerType: 'Normal Learner',
+    status: 'Ready for Sponsor',
+    score: '97.8%',
+    labHours: '164.0 hrs',
+    certificatesCount: 4,
+    endorsed: true,
+    skills: ['3-Phase PLC Logic', 'Safety Relay SIL 3', 'Panel Wiring', 'Servo Drives'],
+    bio: 'Industrial automation specialist experienced in dual emergency stop safety circuits, ladder logic design, and 3-phase power distribution.',
+    email: 'yuna.k@samuraitalent.io'
+  }
+];
+
+export default function LearnersDirectoryView() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [trackFilter, setTrackFilter] = useState('All');
+  const [learnerTypeFilter, setLearnerTypeFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [levelFilter, setLevelFilter] = useState('All');
+  const [selectedLearner, setSelectedLearner] = useState(null);
+  const [toastMessage, setToastMessage] = useState('');
+
+  const triggerToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(''), 3000);
+  };
+
+  const filteredLearners = useMemo(() => {
+    return LEARNERS_PROFILES.filter((lrn) => {
+      const q = searchQuery.toLowerCase().trim();
+      const matchesSearch =
+        !q ||
+        lrn.name.toLowerCase().includes(q) ||
+        lrn.learnerId.toLowerCase().includes(q) ||
+        lrn.track.toLowerCase().includes(q) ||
+        lrn.location.toLowerCase().includes(q) ||
+        lrn.skills.some((s) => s.toLowerCase().includes(q));
+
+      const matchesTrack = trackFilter === 'All' || lrn.track === trackFilter;
+      const matchesType = learnerTypeFilter === 'All' || lrn.learnerType === learnerTypeFilter;
+      const matchesStatus = statusFilter === 'All' || lrn.status === statusFilter;
+      const matchesLevel = levelFilter === 'All' || lrn.jisLevel === levelFilter;
+
+      return matchesSearch && matchesTrack && matchesType && matchesStatus && matchesLevel;
+    });
+  }, [searchQuery, trackFilter, learnerTypeFilter, statusFilter, levelFilter]);
+
+  const resetFilters = () => {
+    setSearchQuery('');
+    setTrackFilter('All');
+    setLearnerTypeFilter('All');
+    setStatusFilter('All');
+    setLevelFilter('All');
+  };
+
+  const getStatusColors = (status) => {
+    if (status === 'Available for Hire' || status === 'Ready for Sponsor') {
+      return { bg: '#ECFDF5', color: '#059669' };
+    }
+    if (status === 'Placed / Hired') {
+      return { bg: '#EEF2FF', color: '#304FE8' };
+    }
+    return { bg: '#FFF7ED', color: '#EA580C' };
+  };
+
+  return (
+    <div style={{ maxWidth: '1240px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '22px' }}>
+      {toastMessage && (
+        <div
+          style={{
+            position: 'fixed',
+            bottom: '28px',
+            right: '28px',
+            backgroundColor: '#0B122F',
+            color: '#FFFFFF',
+            padding: '14px 22px',
+            borderRadius: '12px',
+            fontSize: '13.5px',
+            fontWeight: '600',
+            boxShadow: '0 8px 30px rgba(0, 0, 0, 0.25)',
+            zIndex: 9999,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px'
+          }}
+        >
+          <CheckCircle2 size={18} color="#10B981" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
+      {/* Header */}
+      <div
+        style={{
+          backgroundColor: '#FFFFFF',
+          borderRadius: '16px',
+          padding: '22px 26px',
+          border: '1px solid #E2E8F0',
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '14px'
+        }}
+      >
+        <div>
+          <h1 style={{ fontSize: '24px', fontWeight: '800', color: '#0B122F', margin: '0 0 4px', letterSpacing: '-0.02em' }}>
+            Learners Directory
+          </h1>
+          <p style={{ fontSize: '13.5px', color: '#64748B', margin: 0 }}>
+            Browse all learner profiles, filter by trade skills or availability, and connect with qualified technicians.
+          </p>
+        </div>
+
+        <div style={{ fontSize: '13px', fontWeight: '700', color: '#304FE8', backgroundColor: '#EEF2FF', padding: '8px 16px', borderRadius: '100px' }}>
+          Showing {filteredLearners.length} of {LEARNERS_PROFILES.length} Learners
+        </div>
+      </div>
+
+      {/* Search & Multi-Filter Bar */}
+      <div
+        style={{
+          backgroundColor: '#FFFFFF',
+          borderRadius: '16px',
+          padding: '18px 20px',
+          border: '1px solid #E2E8F0',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '12px'
+        }}
+      >
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
+          {/* Search Input */}
+          <div style={{ position: 'relative', flex: '1 1 280px' }}>
+            <Search size={16} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
+            <input
+              type="text"
+              placeholder="Search by learner name, skill (e.g. OBD-II, PLC), city, or ID..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '10px 14px 10px 40px',
+                fontSize: '13.5px',
+                borderRadius: '10px',
+                border: '1px solid #E2E8F0',
+                backgroundColor: '#F8FAFC',
+                color: '#0B122F',
+                outline: 'none',
+                boxSizing: 'border-box'
+              }}
+            />
+          </div>
+
+          {/* Filter Dropdowns */}
+          <select
+            value={trackFilter}
+            onChange={(e) => setTrackFilter(e.target.value)}
+            style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}
+          >
+            <option value="All">All Trade Tracks</option>
+            <option value="Automotive Diagnostics">Automotive Diagnostics</option>
+            <option value="Commercial HVAC & Heat Pumps">Commercial HVAC & Heat Pumps</option>
+            <option value="Hydraulic & Pressure Welding">Hydraulic & Pressure Welding</option>
+            <option value="Electrical & Automation">Electrical & Automation</option>
+            <option value="EV Battery Assembly">EV Battery Assembly</option>
+          </select>
+
+          <select
+            value={learnerTypeFilter}
+            onChange={(e) => setLearnerTypeFilter(e.target.value)}
+            style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}
+          >
+            <option value="All">All Learner Types</option>
+            <option value="Company Employee">Company Employees</option>
+            <option value="Normal Learner">Normal Learners</option>
+          </select>
+
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}
+          >
+            <option value="All">All Availability</option>
+            <option value="Available for Hire">Available for Hire</option>
+            <option value="Ready for Sponsor">Ready for Sponsor</option>
+            <option value="Active Training">Active Training</option>
+            <option value="Placed / Hired">Placed / Hired</option>
+          </select>
+
+          <select
+            value={levelFilter}
+            onChange={(e) => setLevelFilter(e.target.value)}
+            style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}
+          >
+            <option value="All">All JIS Levels</option>
+            <option value="JIS Master Candidate">JIS Master Candidate</option>
+            <option value="JIS Level 2 Technician">JIS Level 2 Technician</option>
+            <option value="JIS Level 1 Trainee">JIS Level 1 Trainee</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Card-wise Learner Profiles Grid */}
+      {filteredLearners.length === 0 ? (
+        <div
+          style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: '16px',
+            padding: '56px 24px',
+            textAlign: 'center',
+            border: '1px solid #E2E8F0'
+          }}
+        >
+          <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0B122F', margin: '0 0 8px' }}>
+            No Matching Learner Profiles
+          </h3>
+          <p style={{ fontSize: '13.5px', color: '#64748B', margin: '0 0 16px' }}>
+            Try adjusting your search keywords or clearing your active filters.
+          </p>
+          <button
+            onClick={resetFilters}
+            style={{
+              padding: '9px 18px',
+              borderRadius: '8px',
+              border: 'none',
+              backgroundColor: '#304FE8',
+              color: '#FFFFFF',
+              fontSize: '13px',
+              fontWeight: '700',
+              cursor: 'pointer'
+            }}
+          >
+            Reset All Filters
+          </button>
+        </div>
+      ) : (
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))',
+            gap: '20px'
+          }}
+        >
+          {filteredLearners.map((lrn) => {
+            const st = getStatusColors(lrn.status);
+            return (
+              <div
+                key={lrn.id}
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  borderRadius: '16px',
+                  border: '1px solid #E2E8F0',
+                  padding: '22px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  gap: '16px',
+                  boxShadow: '0 2px 8px rgba(11, 18, 47, 0.03)',
+                  transition: 'all 0.18s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = '#CBD5E1';
+                  e.currentTarget.style.boxShadow = '0 8px 24px rgba(11, 18, 47, 0.07)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = '#E2E8F0';
+                  e.currentTarget.style.boxShadow = '0 2px 8px rgba(11, 18, 47, 0.03)';
+                }}
+              >
+                <div>
+                  {/* Top Row: Avatar + Name + Badges */}
+                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', marginBottom: '12px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <img
+                        src={lrn.avatar}
+                        alt={lrn.name}
+                        style={{ width: '52px', height: '52px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #EEF2FF' }}
+                      />
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                          <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0B122F', margin: 0 }}>{lrn.name}</h3>
+                          {lrn.endorsed && (
+                            <ShieldCheck size={15} color="#059669" title="Endorsed Profile" />
+                          )}
+                        </div>
+                        <div style={{ fontSize: '12px', color: '#64748B', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
+                          <MapPin size={12} /> {lrn.location}
+                        </div>
+                      </div>
+                    </div>
+
+                    <span
+                      style={{
+                        fontSize: '11px',
+                        fontWeight: '700',
+                        padding: '3px 9px',
+                        borderRadius: '100px',
+                        backgroundColor: st.bg,
+                        color: st.color,
+                        whiteSpace: 'nowrap'
+                      }}
+                    >
+                      {lrn.status}
+                    </span>
+                  </div>
+
+                  {/* Track & Type */}
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
+                    <span style={{ fontSize: '11.5px', fontWeight: '700', padding: '3px 9px', borderRadius: '6px', backgroundColor: '#EEF2FF', color: '#304FE8' }}>
+                      {lrn.track}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: '11.5px',
+                        fontWeight: '700',
+                        padding: '3px 9px',
+                        borderRadius: '6px',
+                        backgroundColor: lrn.learnerType === 'Company Employee' ? '#FEFCE8' : '#F1F5F9',
+                        color: lrn.learnerType === 'Company Employee' ? '#B45309' : '#475569'
+                      }}
+                    >
+                      {lrn.learnerType}
+                    </span>
+                  </div>
+
+                  {/* Bio */}
+                  <p style={{ fontSize: '13px', color: '#475569', lineHeight: '1.5', margin: '0 0 14px' }}>
+                    {lrn.bio}
+                  </p>
+
+                  {/* Skills */}
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '14px' }}>
+                    {lrn.skills.map((skill) => (
+                      <span
+                        key={skill}
+                        style={{
+                          fontSize: '11px',
+                          fontWeight: '600',
+                          padding: '3px 8px',
+                          borderRadius: '6px',
+                          backgroundColor: '#F8FAFC',
+                          border: '1px solid #E2E8F0',
+                          color: '#334155'
+                        }}
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Stats Strip */}
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(3, 1fr)',
+                      gap: '8px',
+                      padding: '10px 12px',
+                      borderRadius: '10px',
+                      backgroundColor: '#F8FAFC',
+                      border: '1px solid #F1F5F9',
+                      textAlign: 'center'
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: '10.5px', fontWeight: '700', color: '#64748B' }}>JIS SCORE</div>
+                      <div style={{ fontSize: '14px', fontWeight: '800', color: '#059669' }}>{lrn.score}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '10.5px', fontWeight: '700', color: '#64748B' }}>LAB HOURS</div>
+                      <div style={{ fontSize: '14px', fontWeight: '800', color: '#0B122F' }}>{lrn.labHours}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '10.5px', fontWeight: '700', color: '#64748B' }}>CERTS</div>
+                      <div style={{ fontSize: '14px', fontWeight: '800', color: '#304FE8' }}>{lrn.certificatesCount}</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Card Actions */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', paddingTop: '4px' }}>
+                  <button
+                    onClick={() => setSelectedLearner(lrn)}
+                    style={{
+                      padding: '9px 12px',
+                      borderRadius: '9px',
+                      border: '1px solid #CBD5E1',
+                      backgroundColor: '#FFFFFF',
+                      color: '#0B122F',
+                      fontSize: '12.5px',
+                      fontWeight: '700',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '6px'
+                    }}
+                  >
+                    <Eye size={14} /> View Profile
+                  </button>
+                  <button
+                    onClick={() => triggerToast(`Invitation sent to ${lrn.name} (${lrn.email})!`)}
+                    style={{
+                      padding: '9px 12px',
+                      borderRadius: '9px',
+                      border: 'none',
+                      backgroundColor: '#304FE8',
+                      color: '#FFFFFF',
+                      fontSize: '12.5px',
+                      fontWeight: '700',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '6px'
+                    }}
+                  >
+                    <Send size={14} /> Invite
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Full Learner Profile Modal */}
+      {selectedLearner && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 1000,
+            backgroundColor: 'rgba(11, 18, 47, 0.6)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px'
+          }}
+          onClick={() => setSelectedLearner(null)}
+        >
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '20px',
+              maxWidth: '580px',
+              width: '100%',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+              padding: '28px',
+              boxShadow: '0 24px 60px rgba(0, 0, 0, 0.28)'
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '20px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <img
+                  src={selectedLearner.avatar}
+                  alt={selectedLearner.name}
+                  style={{ width: '64px', height: '64px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #EEF2FF' }}
+                />
+                <div>
+                  <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#0B122F', margin: '0 0 3px' }}>
+                    {selectedLearner.name}
+                  </h2>
+                  <div style={{ fontSize: '12.5px', color: '#64748B' }}>
+                    {selectedLearner.learnerId} · {selectedLearner.email}
+                  </div>
+                  <div style={{ fontSize: '12px', fontWeight: '700', color: '#304FE8', marginTop: '3px' }}>
+                    {selectedLearner.jisLevel} · {selectedLearner.learnerType}
+                  </div>
+                </div>
+              </div>
+              <button
+                onClick={() => setSelectedLearner(null)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B' }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', backgroundColor: '#F8FAFC', padding: '14px', borderRadius: '12px', marginBottom: '18px', textAlign: 'center' }}>
+              <div>
+                <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748B' }}>JIS SCORE</div>
+                <div style={{ fontSize: '18px', fontWeight: '800', color: '#059669' }}>{selectedLearner.score}</div>
+              </div>
+              <div>
+                <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748B' }}>LAB HOURS</div>
+                <div style={{ fontSize: '18px', fontWeight: '800', color: '#0B122F' }}>{selectedLearner.labHours}</div>
+              </div>
+              <div>
+                <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748B' }}>CERTIFICATES</div>
+                <div style={{ fontSize: '18px', fontWeight: '800', color: '#304FE8' }}>{selectedLearner.certificatesCount}</div>
+              </div>
+            </div>
+
+            <div style={{ marginBottom: '16px' }}>
+              <div style={{ fontSize: '12.5px', fontWeight: '800', color: '#0B122F', marginBottom: '6px' }}>Technical Summary</div>
+              <p style={{ fontSize: '13.5px', color: '#475569', lineHeight: '1.6', margin: 0 }}>{selectedLearner.bio}</p>
+            </div>
+
+            <div style={{ marginBottom: '22px' }}>
+              <div style={{ fontSize: '12.5px', fontWeight: '800', color: '#0B122F', marginBottom: '8px' }}>Verified Trade Skills</div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                {selectedLearner.skills.map((skill) => (
+                  <span key={skill} style={{ fontSize: '12px', fontWeight: '700', padding: '5px 11px', borderRadius: '8px', backgroundColor: '#EEF2FF', color: '#304FE8' }}>
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <button
+                onClick={() => setSelectedLearner(null)}
+                style={{ padding: '9px 18px', borderRadius: '8px', border: 'none', backgroundColor: '#F1F5F9', color: '#334155', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+              >
+                Close
+              </button>
+              <button
+                onClick={() => {
+                  triggerToast(`Invitation sent to ${selectedLearner.name} (${selectedLearner.email})!`);
+                  setSelectedLearner(null);
+                }}
+                style={{ padding: '9px 20px', borderRadius: '8px', border: 'none', backgroundColor: '#304FE8', color: '#FFFFFF', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+              >
+                Send Invitation
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
