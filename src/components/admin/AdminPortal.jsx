@@ -87,7 +87,8 @@ export default function AdminPortal({ onLogout }) {
   const tabTitles = {
     dashboard: 'Admin Dashboard',
     certificates: 'Certificate Approvals',
-    content: 'Content & Approvals',
+    'upload-content': 'Upload Content',
+    'approve-content': 'Approve Content',
     'access-control': 'User Access Control',
     notifications: 'Notifications',
     profile: 'Admin Profile'
@@ -334,8 +335,18 @@ export default function AdminPortal({ onLogout }) {
             />
           )}
 
-          {activeTab === 'content' && (
+          {activeTab === 'upload-content' && (
             <AdminContentView
+              mode="upload"
+              employerSubmissions={employerSubmissions}
+              setEmployerSubmissions={setEmployerSubmissions}
+              onPublishedCountChange={setPublishedContentCount}
+            />
+          )}
+
+          {activeTab === 'approve-content' && (
+            <AdminContentView
+              mode="approve"
               employerSubmissions={employerSubmissions}
               setEmployerSubmissions={setEmployerSubmissions}
               onPublishedCountChange={setPublishedContentCount}

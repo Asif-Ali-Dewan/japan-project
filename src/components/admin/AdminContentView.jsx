@@ -64,11 +64,11 @@ export const INITIAL_EMPLOYER_SUBMISSIONS = [
 ];
 
 export default function AdminContentView({
+  mode = 'upload',
   employerSubmissions,
   setEmployerSubmissions,
   onPublishedCountChange
 }) {
-  const [activeSubTab, setActiveSubTab] = useState('pending'); // 'pending' | 'published'
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCourseFilter, setSelectedCourseFilter] = useState('All');
   const [previewItem, setPreviewItem] = useState(null);
@@ -198,7 +198,6 @@ export default function AdminContentView({
     setNewTitle('');
     setNewDescription('');
     setNewTextBody('');
-    setActiveSubTab('published');
     triggerToast(`Published new ${newType} module to "${newCourse}".`);
   };
 
@@ -253,35 +252,39 @@ export default function AdminContentView({
       >
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: '800', color: '#0B122F', margin: '0 0 4px', letterSpacing: '-0.02em' }}>
-            Content Management & Employer Approvals
+            {mode === 'approve' ? 'Approve Employer Content' : 'Upload & Manage Content'}
           </h1>
           <p style={{ fontSize: '13.5px', color: '#64748B', margin: 0 }}>
-            Approve or reject modules posted by employers, manage published course content, and add new training materials.
+            {mode === 'approve'
+              ? 'Review, preview, and approve or reject training modules posted by employers.'
+              : 'Upload new training modules directly and manage all published course content.'}
           </p>
         </div>
 
-        <button
-          onClick={() => setIsAddModalOpen(true)}
-          style={{
-            padding: '10px 18px',
-            borderRadius: '10px',
-            backgroundColor: '#304FE8',
-            border: 'none',
-            color: '#FFFFFF',
-            fontSize: '13px',
-            fontWeight: '700',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '7px',
-            boxShadow: '0 2px 10px rgba(48, 79, 232, 0.25)'
-          }}
-        >
-          <Plus size={16} /> Add Content
-        </button>
+        {mode === 'upload' && (
+          <button
+            onClick={() => setIsAddModalOpen(true)}
+            style={{
+              padding: '10px 18px',
+              borderRadius: '10px',
+              backgroundColor: '#304FE8',
+              border: 'none',
+              color: '#FFFFFF',
+              fontSize: '13px',
+              fontWeight: '700',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '7px',
+              boxShadow: '0 2px 10px rgba(48, 79, 232, 0.25)'
+            }}
+          >
+            <Plus size={16} /> Upload Content
+          </button>
+        )}
       </div>
 
-      {/* Sub-tabs + Search */}
+      {/* Search & Course Filter */}
       <div
         style={{
           backgroundColor: '#FFFFFF',
@@ -289,54 +292,19 @@ export default function AdminContentView({
           padding: '16px 20px',
           border: '1px solid #E2E8F0',
           display: 'flex',
-          flexDirection: 'column',
-          gap: '14px'
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '12px'
         }}
       >
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <button
-              onClick={() => setActiveSubTab('pending')}
-              style={{
-                padding: '9px 16px',
-                borderRadius: '9px',
-                border: activeSubTab === 'pending' ? '1px solid #304FE8' : '1px solid #E2E8F0',
-                backgroundColor: activeSubTab === 'pending' ? '#EEF2FF' : '#FFFFFF',
-                color: activeSubTab === 'pending' ? '#304FE8' : '#475569',
-                fontSize: '13px',
-                fontWeight: '700',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px'
-              }}
-            >
-              <span>Employer Submissions</span>
-              {pendingCount > 0 && (
-                <span style={{ padding: '1px 7px', borderRadius: '100px', backgroundColor: '#EA580C', color: '#FFFFFF', fontSize: '11px', fontWeight: '800' }}>
-                  {pendingCount}
-                </span>
-              )}
-            </button>
+        <div style={{ fontSize: '13.5px', fontWeight: '800', color: '#0B122F' }}>
+          {mode === 'approve'
+            ? `Pending Submissions (${pendingCount}) · Total (${employerSubmissions.length})`
+            : `Published Modules (${publishedList.length})`}
+        </div>
 
-            <button
-              onClick={() => setActiveSubTab('published')}
-              style={{
-                padding: '9px 16px',
-                borderRadius: '9px',
-                border: activeSubTab === 'published' ? '1px solid #304FE8' : '1px solid #E2E8F0',
-                backgroundColor: activeSubTab === 'published' ? '#EEF2FF' : '#FFFFFF',
-                color: activeSubTab === 'published' ? '#304FE8' : '#475569',
-                fontSize: '13px',
-                fontWeight: '700',
-                cursor: 'pointer'
-              }}
-            >
-              All Published Content ({publishedList.length})
-            </button>
-          </div>
-
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', flex: '1 1 320px', justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', flex: '1 1 320px', justifyContent: 'flex-end' }}>
             <div style={{ position: 'relative', flex: '1 1 220px', maxWidth: '300px' }}>
               <Search size={15} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
               <input
@@ -374,12 +342,11 @@ export default function AdminContentView({
                 <option key={c} value={c}>{c}</option>
               ))}
             </select>
-          </div>
         </div>
       </div>
 
-      {/* TAB 1: EMPLOYER SUBMISSIONS */}
-      {activeSubTab === 'pending' && (
+      {/* APPROVE CONTENT MODE: EMPLOYER SUBMISSIONS */}
+      {mode === 'approve' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {filteredSubmissions.map((sub) => (
             <div
@@ -506,8 +473,8 @@ export default function AdminContentView({
         </div>
       )}
 
-      {/* TAB 2: ALL PUBLISHED CONTENT */}
-      {activeSubTab === 'published' && (
+      {/* UPLOAD CONTENT MODE: ALL PUBLISHED CONTENT */}
+      {mode === 'upload' && (
         <div
           style={{
             backgroundColor: '#FFFFFF',

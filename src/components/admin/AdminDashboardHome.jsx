@@ -34,7 +34,7 @@ export default function AdminDashboardHome({
       icon: Clock,
       bg: '#FFF7ED',
       color: '#EA580C',
-      tab: 'content'
+      tab: 'approve-content'
     },
     {
       label: 'Published Content Units',
@@ -43,7 +43,7 @@ export default function AdminDashboardHome({
       icon: Layers,
       bg: '#EEF2FF',
       color: '#304FE8',
-      tab: 'content'
+      tab: 'upload-content'
     },
     {
       label: 'Platform Users',
@@ -99,7 +99,7 @@ export default function AdminDashboardHome({
             Review Certificates
           </button>
           <button
-            onClick={() => onNavigate('content')}
+            onClick={() => onNavigate('upload-content')}
             style={{
               padding: '10px 18px',
               borderRadius: '10px',
@@ -111,7 +111,7 @@ export default function AdminDashboardHome({
               cursor: 'pointer'
             }}
           >
-            Manage & Add Content
+            Upload Content
           </button>
         </div>
       </div>
@@ -239,7 +239,7 @@ export default function AdminDashboardHome({
             </p>
           </div>
           <button
-            onClick={() => onNavigate('content')}
+            onClick={() => onNavigate('approve-content')}
             style={{
               alignSelf: 'flex-start',
               padding: '8px 14px',
@@ -255,7 +255,7 @@ export default function AdminDashboardHome({
               gap: '6px'
             }}
           >
-            Manage Content ({pendingContentCount} pending) <ArrowRight size={14} />
+            Approve Content ({pendingContentCount} pending) <ArrowRight size={14} />
           </button>
         </div>
 

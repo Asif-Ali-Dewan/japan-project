@@ -2,7 +2,8 @@ import React from 'react';
 import {
   LayoutDashboard,
   Award,
-  Layers,
+  Upload,
+  FileCheck,
   ShieldAlert,
   Bell,
   User,
@@ -30,9 +31,14 @@ export default function AdminSidebar({
           badge: pendingCertCount > 0 ? String(pendingCertCount) : null
         },
         {
-          id: 'content',
-          label: 'Content & Approvals',
-          icon: Layers,
+          id: 'upload-content',
+          label: 'Upload Content',
+          icon: Upload
+        },
+        {
+          id: 'approve-content',
+          label: 'Approve Content',
+          icon: FileCheck,
           badge: pendingContentCount > 0 ? String(pendingContentCount) : null
         },
         { id: 'access-control', label: 'User Access Control', icon: ShieldAlert }
