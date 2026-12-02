@@ -136,10 +136,10 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout, onCloseMobi
       {/* Segmented Navigation List */}
       <nav
         style={{
-          padding: '18px 14px',
+          padding: '12px 12px',
           display: 'flex',
           flexDirection: 'column',
-          gap: '18px',
+          gap: '10px',
           flex: 1,
           overflowY: 'auto',
         }}
@@ -148,17 +148,17 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout, onCloseMobi
           <div key={group.title}>
             <div
               style={{
-                fontSize: '10.5px',
+                fontSize: '10px',
                 fontWeight: '700',
                 color: '#94A3B8',
                 letterSpacing: '0.07em',
                 textTransform: 'uppercase',
-                padding: '0 14px 8px',
+                padding: '0 12px 4px',
               }}
             >
               {group.title}
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
               {group.items.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
@@ -173,13 +173,13 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout, onCloseMobi
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      padding: '11px 16px',
-                      minHeight: '44px',
-                      borderRadius: '12px',
+                      padding: '8px 14px',
+                      minHeight: '36px',
+                      borderRadius: '10px',
                       border: 'none',
                       backgroundColor: isActive ? 'rgba(48, 79, 232, 0.08)' : 'transparent',
                       color: isActive ? 'var(--blue)' : 'var(--muted)',
-                      fontSize: '14px',
+                      fontSize: '13.5px',
                       fontWeight: isActive ? '700' : '600',
                       cursor: 'pointer',
                       textAlign: 'left',
