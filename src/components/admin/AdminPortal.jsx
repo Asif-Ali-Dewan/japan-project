@@ -4,6 +4,7 @@ import AdminSidebar from './AdminSidebar';
 import AdminDashboardHome from './AdminDashboardHome';
 import CertificateApprovalsView, { INITIAL_CERT_REQUESTS } from './CertificateApprovalsView';
 import AdminContentView, { INITIAL_EMPLOYER_SUBMISSIONS } from './AdminContentView';
+import AdminJobsView from './AdminJobsView';
 import AccessControlView, { INITIAL_ADMIN_USERS } from './AccessControlView';
 import NotificationsView from '../dashboard/NotificationsView';
 import { courseContentService } from '../../data/courseContentService';
@@ -88,6 +89,7 @@ export default function AdminPortal({ onLogout }) {
     dashboard: 'Admin Dashboard',
     certificates: 'Certificate Approvals',
     'upload-content': 'Upload Content',
+    'upload-jobs': 'Upload Job Posts',
     'approve-content': 'Approve Content',
     'access-control': 'User Access Control',
     notifications: 'Notifications',
@@ -342,6 +344,10 @@ export default function AdminPortal({ onLogout }) {
               setEmployerSubmissions={setEmployerSubmissions}
               onPublishedCountChange={setPublishedContentCount}
             />
+          )}
+
+          {activeTab === 'upload-jobs' && (
+            <AdminJobsView />
           )}
 
           {activeTab === 'approve-content' && (

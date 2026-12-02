@@ -4,6 +4,7 @@ import {
   Award,
   Upload,
   FileCheck,
+  Briefcase,
   ShieldAlert,
   Bell,
   User,
@@ -51,6 +52,11 @@ export default function AdminSidebar({
           id: 'upload-content',
           label: 'Upload Content',
           icon: Upload
+        },
+        {
+          id: 'upload-jobs',
+          label: 'Upload Job Posts',
+          icon: Briefcase
         }
       ]
     },

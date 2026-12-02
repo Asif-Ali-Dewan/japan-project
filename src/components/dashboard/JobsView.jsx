@@ -15,6 +15,7 @@ import {
   Check,
   AlertCircle
 } from 'lucide-react';
+import { jobsService } from '../../data/jobsService';
 
 const INITIAL_JOBS = [
   {
@@ -259,8 +260,10 @@ export default function JobsView() {
     }
   };
 
+  const [jobsList] = useState(() => jobsService.getJobs());
+
   const filteredJobs = useMemo(() => {
-    let result = INITIAL_JOBS.filter((job) => {
+    let result = jobsList.filter((job) => {
       const q = searchQuery.toLowerCase().trim();
       const matchesSearch =
         !q ||
