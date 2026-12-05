@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   Layers,
   Plus,
@@ -12,7 +12,8 @@ import {
   FileText,
   BookOpen,
   ClipboardCheck,
-  Check
+  Check,
+  UploadCloud
 } from 'lucide-react';
 import { courseContentService } from '../../data/courseContentService';
 
@@ -86,6 +87,13 @@ export default function AdminContentView({
   const [newBadge, setNewBadge] = useState('Official JIS Module');
   const [newDescription, setNewDescription] = useState('');
   const [newTextBody, setNewTextBody] = useState('');
+  const [uploadedFileName, setUploadedFileName] = useState('');
+  const [uploadedFileSize, setUploadedFileSize] = useState('');
+  const [uploadedVideoUrl, setUploadedVideoUrl] = useState('');
+
+  const videoInputRef = useRef(null);
+  const pdfInputRef = useRef(null);
+  const textInputRef = useRef(null);
 
   const triggerToast = (msg) => {
     setToastMessage(msg);
@@ -179,14 +187,20 @@ export default function AdminContentView({
       instructorName: 'Admin Curriculum Team'
     };
 
-    if (newType === 'video') payload.duration = newMeta || '30 min';
+    if (newType === 'video') {
+      payload.duration = newMeta || '30 min';
+      if (uploadedVideoUrl) payload.videoUrl = uploadedVideoUrl;
+      if (uploadedFileName) payload.fileName = uploadedFileName;
+      if (uploadedFileSize) payload.fileSize = uploadedFileSize;
+    }
     if (newType === 'pdf') {
-      payload.fileSize = newMeta || '3.2 MB';
-      payload.fileName = `${newTitle.trim().replace(/\s+/g, '_')}.pdf`;
+      payload.fileSize = uploadedFileSize || newMeta || '3.2 MB';
+      payload.fileName = uploadedFileName || `${newTitle.trim().replace(/\s+/g, '_')}.pdf`;
     }
     if (newType === 'text') {
       payload.readTime = newMeta || '10 min read';
       payload.content = newTextBody.trim() || payload.description;
+      if (uploadedFileName) payload.fileName = uploadedFileName;
     }
     if (newType === 'assignment') {
       payload.dueDate = newMeta || 'Open Submission';
@@ -198,6 +212,9 @@ export default function AdminContentView({
     setNewTitle('');
     setNewDescription('');
     setNewTextBody('');
+    setUploadedFileName('');
+    setUploadedFileSize('');
+    setUploadedVideoUrl('');
     triggerToast(`Published new ${newType} module to "${newCourse}".`);
   };
 
@@ -573,6 +590,11 @@ export default function AdminContentView({
             </div>
             <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0B122F', margin: '0 0 8px' }}>{previewItem.title}</h3>
             <p style={{ fontSize: '13px', color: '#64748B', margin: '0 0 14px' }}>{previewItem.courseTitle}</p>
+            {previewItem.type === 'video' && previewItem.videoUrl && (
+              <div style={{ width: '100%', height: '260px', backgroundColor: '#0B122F', borderRadius: '12px', overflow: 'hidden', marginBottom: '14px' }}>
+                <video src={previewItem.videoUrl} controls style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+              </div>
+            )}
             <div style={{ padding: '16px', borderRadius: '12px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', fontSize: '13.5px', color: '#1E293B', lineHeight: '1.6', whiteSpace: 'pre-wrap' }}>
               {previewItem.content || previewItem.description}
             </div>
@@ -636,7 +658,12 @@ export default function AdminContentView({
                   <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#0B122F', marginBottom: '6px' }}>Content Type</label>
                   <select
                     value={newType}
-                    onChange={(e) => setNewType(e.target.value)}
+                    onChange={(e) => {
+                      setNewType(e.target.value);
+                      setUploadedFileName('');
+                      setUploadedFileSize('');
+                      setUploadedVideoUrl('');
+                    }}
                     style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #CBD5E1', fontSize: '13px', backgroundColor: '#FFFFFF', boxSizing: 'border-box' }}
                   >
                     <option value="video">Video Workshop</option>
@@ -693,16 +720,141 @@ export default function AdminContentView({
                 />
               </div>
 
-              {newType === 'text' && (
+              {/* FILE UPLOADER FOR VIDEO / PDF / TEXT */}
+              {newType === 'video' && (
                 <div>
-                  <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#0B122F', marginBottom: '6px' }}>Theory Content Body</label>
-                  <textarea
-                    rows={4}
-                    value={newTextBody}
-                    onChange={(e) => setNewTextBody(e.target.value)}
-                    placeholder="Enter step-by-step instructions or safety notes..."
-                    style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1px solid #CBD5E1', fontSize: '13.5px', boxSizing: 'border-box' }}
+                  <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#0B122F', marginBottom: '6px' }}>
+                    Upload Video File (.mp4, .webm, .mov)
+                  </label>
+                  <input
+                    type="file"
+                    ref={videoInputRef}
+                    accept="video/*"
+                    style={{ display: 'none' }}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      setUploadedFileName(file.name);
+                      setUploadedFileSize(`${(file.size / (1024 * 1024)).toFixed(2)} MB`);
+                      setUploadedVideoUrl(URL.createObjectURL(file));
+                      if (!newTitle) setNewTitle(file.name.replace(/\.[^/.]+$/, ''));
+                    }}
                   />
+                  <div
+                    onClick={() => videoInputRef.current?.click()}
+                    style={{
+                      padding: '16px',
+                      border: '2px dashed #CBD5E1',
+                      borderRadius: '12px',
+                      backgroundColor: uploadedFileName ? '#ECFDF5' : '#F8FAFC',
+                      borderColor: uploadedFileName ? '#10B981' : '#CBD5E1',
+                      textAlign: 'center',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <UploadCloud size={22} color={uploadedFileName ? '#059669' : '#304FE8'} style={{ margin: '0 auto 6px' }} />
+                    <div style={{ fontSize: '13px', fontWeight: '700', color: '#0B122F' }}>
+                      {uploadedFileName ? `${uploadedFileName} (${uploadedFileSize})` : 'Click to select video file from device'}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {newType === 'pdf' && (
+                <div>
+                  <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#0B122F', marginBottom: '6px' }}>
+                    Upload PDF Document (.pdf)
+                  </label>
+                  <input
+                    type="file"
+                    ref={pdfInputRef}
+                    accept=".pdf,application/pdf"
+                    style={{ display: 'none' }}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const sizeStr = `${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+                      setUploadedFileName(file.name);
+                      setUploadedFileSize(sizeStr);
+                      setNewMeta(sizeStr);
+                      if (!newTitle) setNewTitle(file.name.replace(/\.[^/.]+$/, ''));
+                    }}
+                  />
+                  <div
+                    onClick={() => pdfInputRef.current?.click()}
+                    style={{
+                      padding: '16px',
+                      border: '2px dashed #CBD5E1',
+                      borderRadius: '12px',
+                      backgroundColor: uploadedFileName ? '#ECFDF5' : '#F8FAFC',
+                      borderColor: uploadedFileName ? '#10B981' : '#CBD5E1',
+                      textAlign: 'center',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <UploadCloud size={22} color={uploadedFileName ? '#059669' : '#304FE8'} style={{ margin: '0 auto 6px' }} />
+                    <div style={{ fontSize: '13px', fontWeight: '700', color: '#0B122F' }}>
+                      {uploadedFileName ? `${uploadedFileName} (${uploadedFileSize})` : 'Click to select PDF manual or blueprint'}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {newType === 'text' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#0B122F', marginBottom: '6px' }}>
+                      Upload Text / Markdown File (Optional)
+                    </label>
+                    <input
+                      type="file"
+                      ref={textInputRef}
+                      accept=".txt,.md,text/plain,text/markdown"
+                      style={{ display: 'none' }}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        setUploadedFileName(file.name);
+                        if (!newTitle) setNewTitle(file.name.replace(/\.[^/.]+$/, ''));
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                          if (typeof ev.target?.result === 'string') {
+                            setNewTextBody(ev.target.result);
+                          }
+                        };
+                        reader.readAsText(file);
+                      }}
+                    />
+                    <div
+                      onClick={() => textInputRef.current?.click()}
+                      style={{
+                        padding: '12px 14px',
+                        border: '2px dashed #CBD5E1',
+                        borderRadius: '10px',
+                        backgroundColor: uploadedFileName ? '#ECFDF5' : '#F8FAFC',
+                        borderColor: uploadedFileName ? '#10B981' : '#CBD5E1',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '10px',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      <UploadCloud size={18} color={uploadedFileName ? '#059669' : '#304FE8'} />
+                      <span style={{ fontSize: '12.5px', fontWeight: '700', color: '#0B122F' }}>
+                        {uploadedFileName ? `Loaded: ${uploadedFileName}` : 'Click to upload .txt / .md file or type below'}
+                      </span>
+                    </div>
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#0B122F', marginBottom: '6px' }}>Theory Content Body</label>
+                    <textarea
+                      rows={4}
+                      value={newTextBody}
+                      onChange={(e) => setNewTextBody(e.target.value)}
+                      placeholder="Enter step-by-step instructions or safety notes..."
+                      style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1px solid #CBD5E1', fontSize: '13.5px', boxSizing: 'border-box' }}
+                    />
+                  </div>
                 </div>
               )}
 
