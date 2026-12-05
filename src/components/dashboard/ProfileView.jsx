@@ -10,10 +10,15 @@ import {
   Camera,
   X,
   Check,
-  ShieldCheck
+  ShieldCheck,
+  FileText,
+  Upload,
+  ScanText,
+  Copy
 } from 'lucide-react';
 import { badgesService } from '../../data/badgesService';
 import HexBadge from '../shared/HexBadge';
+import { extractTextFromFile, parseProfileFromOcrText } from '../../utils/pdfOcrService';
 
 const INITIAL_PROFILE = {
   firstName: 'Alex',
@@ -106,6 +111,98 @@ export default function ProfileView() {
 
   // Save Feedback Toast
   const [showToast, setShowToast] = useState(false);
+  const [toastMsg, setToastMsg] = useState('Profile changes saved successfully');
+
+  // PDF OCR Scanner State
+  const [ocrFile, setOcrFile] = useState(null);
+  const [ocrLang, setOcrLang] = useState('eng');
+  const [forceOcr, setForceOcr] = useState(false);
+  const [ocrRunning, setOcrRunning] = useState(false);
+  const [ocrProgress, setOcrProgress] = useState({ stage: '', progress: 0 });
+  const [ocrResult, setOcrResult] = useState(null);
+  const [ocrError, setOcrError] = useState('');
+  const [ocrCopied, setOcrCopied] = useState(false);
+  const [isDraggingOcr, setIsDraggingOcr] = useState(false);
+
+  const handleRunOcr = async (fileToScan) => {
+    if (!fileToScan) return;
+    setOcrFile(fileToScan);
+    setOcrError('');
+    setOcrResult(null);
+    setOcrRunning(true);
+    setOcrProgress({ stage: 'Initializing...', progress: 2 });
+
+    try {
+      const extracted = await extractTextFromFile(fileToScan, {
+        ocrLang,
+        forceOcr,
+        onProgress: (p) => setOcrProgress(p)
+      });
+      const parsed = parseProfileFromOcrText(extracted.text);
+      setOcrResult({
+        ...extracted,
+        parsed
+      });
+    } catch (err) {
+      console.error('PDF OCR Error:', err);
+      setOcrError('Could not read text from this file. Please try a clearer PDF or image.');
+    } finally {
+      setOcrRunning(false);
+    }
+  };
+
+  const handleApplyOcrToProfile = () => {
+    if (!ocrResult?.parsed) return;
+    const { firstName: fn, lastName: ln, email: em, skills: sk, certifications: ct, education: ed } =
+      ocrResult.parsed;
+
+    if (fn) setFirstName(fn);
+    if (ln) setLastName(ln);
+    if (em) setEmail(em);
+
+    if (sk.length > 0) {
+      setSkills((prev) => {
+        const merged = [...prev];
+        for (const s of sk) {
+          if (!merged.some((existing) => existing.toLowerCase() === s.toLowerCase())) {
+            merged.push(s);
+          }
+        }
+        return merged;
+      });
+    }
+
+    if (ct.length > 0) {
+      setCertifications((prev) => {
+        const merged = [...prev];
+        for (const c of ct) {
+          if (!merged.some((existing) => existing.title.toLowerCase() === c.title.toLowerCase())) {
+            merged.push({ id: Date.now() + Math.random(), ...c });
+          }
+        }
+        return merged;
+      });
+    }
+
+    if (ed.length > 0) {
+      setEducation((prev) => {
+        const merged = [...prev];
+        for (const e of ed) {
+          if (!merged.some((existing) => existing.school.toLowerCase() === e.school.toLowerCase())) {
+            merged.push({ id: Date.now() + Math.random(), ...e });
+          }
+        }
+        return merged;
+      });
+    }
+
+    setToastMsg('OCR data applied to profile. Click Save Profile to confirm.');
+    setShowToast(true);
+    setTimeout(() => {
+      setShowToast(false);
+      setToastMsg('Profile changes saved successfully');
+    }, 3500);
+  };
 
   // Check if any field has changed compared to savedData
   const isDirty = useMemo(() => {
@@ -304,7 +401,7 @@ export default function ProfileView() {
           }}
         >
           <Check size={16} color="#10B981" />
-          <span>Profile changes saved successfully</span>
+          <span>{toastMsg}</span>
         </div>
       )}
 
@@ -353,6 +450,273 @@ export default function ProfileView() {
           <Check size={14} color={isDirty ? '#FFFFFF' : '#94A3B8'} />
           <span>Save Profile</span>
         </button>
+      </div>
+
+      {/* PDF OCR Document & Resume Scanner */}
+      <div
+        style={{
+          ...cardStyle,
+          marginBottom: '24px',
+          padding: '22px 24px'
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px',
+            marginBottom: '14px'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div
+              style={{
+                width: '36px',
+                height: '36px',
+                borderRadius: '8px',
+                backgroundColor: '#EEF2FF',
+                color: '#304FE8',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              <ScanText size={18} />
+            </div>
+            <div>
+              <div style={{ fontSize: '14.5px', fontWeight: '700', color: '#0B122F' }}>
+                Resume & Certificate Scanner (PDF OCR)
+              </div>
+              <div style={{ fontSize: '12.5px', color: '#64748B' }}>
+                Upload a PDF or scanned image to extract skills, certifications, and contact info directly into your profile.
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', color: '#475569', cursor: 'pointer' }}>
+              <input
+                type="checkbox"
+                checked={forceOcr}
+                onChange={(e) => setForceOcr(e.target.checked)}
+              />
+              <span>Force image OCR</span>
+            </label>
+
+            <select
+              value={ocrLang}
+              onChange={(e) => setOcrLang(e.target.value)}
+              style={{
+                padding: '6px 10px',
+                borderRadius: '6px',
+                border: '1px solid #E2E4EE',
+                fontSize: '12.5px',
+                color: '#0B122F',
+                backgroundColor: '#FFFFFF'
+              }}
+            >
+              <option value="eng">OCR: English</option>
+              <option value="jpn+eng">OCR: Japanese + English</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Upload Dropzone */}
+        <label
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDraggingOcr(true);
+          }}
+          onDragLeave={() => setIsDraggingOcr(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsDraggingOcr(false);
+            const droppedFile = e.dataTransfer.files?.[0];
+            if (droppedFile) handleRunOcr(droppedFile);
+          }}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px',
+            padding: '16px 20px',
+            borderRadius: '10px',
+            border: isDraggingOcr ? '1.5px dashed #304FE8' : '1.5px dashed #CBD5E1',
+            backgroundColor: isDraggingOcr ? '#F0F5FF' : '#F8FAFC',
+            cursor: ocrRunning ? 'wait' : 'pointer',
+            transition: 'all 0.15s ease'
+          }}
+        >
+          <input
+            type="file"
+            accept=".pdf,image/png,image/jpeg,image/webp"
+            disabled={ocrRunning}
+            onChange={(e) => {
+              const selected = e.target.files?.[0];
+              if (selected) handleRunOcr(selected);
+              e.target.value = '';
+            }}
+            style={{ display: 'none' }}
+          />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <Upload size={18} color="#304FE8" />
+            <div>
+              <div style={{ fontSize: '13.5px', fontWeight: '600', color: '#0B122F' }}>
+                {ocrFile ? ocrFile.name : 'Drop PDF, PNG, or JPG here, or click to browse'}
+              </div>
+              <div style={{ fontSize: '12px', color: '#64748B' }}>
+                Supports text PDFs and scanned documents (up to 5 pages) via Tesseract OCR
+              </div>
+            </div>
+          </div>
+
+          <span
+            style={{
+              padding: '7px 14px',
+              borderRadius: '6px',
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #D1D5DB',
+              fontSize: '12.5px',
+              fontWeight: '600',
+              color: '#0B122F'
+            }}
+          >
+            {ocrRunning ? 'Scanning...' : 'Select File'}
+          </span>
+        </label>
+
+        {/* Progress Bar */}
+        {ocrRunning && (
+          <div style={{ marginTop: '14px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: '600', color: '#304FE8', marginBottom: '6px' }}>
+              <span>{ocrProgress.stage}</span>
+              <span>{ocrProgress.progress}%</span>
+            </div>
+            <div style={{ width: '100%', height: '6px', backgroundColor: '#E2E8F0', borderRadius: '999px', overflow: 'hidden' }}>
+              <div
+                style={{
+                  width: `${ocrProgress.progress}%`,
+                  height: '100%',
+                  backgroundColor: '#304FE8',
+                  transition: 'width 0.2s ease'
+                }}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Error */}
+        {ocrError && (
+          <div style={{ marginTop: '12px', padding: '10px 14px', borderRadius: '8px', backgroundColor: '#FEF2F2', color: '#B91C1C', fontSize: '13px', fontWeight: '500' }}>
+            {ocrError}
+          </div>
+        )}
+
+        {/* Extracted Results Preview */}
+        {ocrResult && !ocrRunning && (
+          <div
+            style={{
+              marginTop: '16px',
+              padding: '16px 18px',
+              borderRadius: '10px',
+              border: '1px solid #E2E4EE',
+              backgroundColor: '#FFFFFF'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: '700', color: '#0B122F' }}>
+                <FileText size={15} color="#304FE8" />
+                <span>Extracted via {ocrResult.methodUsed} ({ocrResult.pagesProcessed} page{ocrResult.pagesProcessed > 1 ? 's' : ''})</span>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(ocrResult.text || '');
+                    setOcrCopied(true);
+                    setTimeout(() => setOcrCopied(false), 2000);
+                  }}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    padding: '6px 12px',
+                    borderRadius: '6px',
+                    border: '1px solid #E2E4EE',
+                    backgroundColor: '#FFFFFF',
+                    color: '#475569',
+                    fontSize: '12px',
+                    fontWeight: '600',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {ocrCopied ? <Check size={13} color="#059669" /> : <Copy size={13} />}
+                  <span>{ocrCopied ? 'Copied' : 'Copy Text'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleApplyOcrToProfile}
+                  style={{
+                    padding: '7px 14px',
+                    borderRadius: '6px',
+                    border: 'none',
+                    backgroundColor: '#304FE8',
+                    color: '#FFFFFF',
+                    fontSize: '12.5px',
+                    fontWeight: '600',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Apply Extracted Data to Profile
+                </button>
+              </div>
+            </div>
+
+            {/* Detected Summary Chips */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '12px', fontSize: '12px' }}>
+              {ocrResult.parsed.firstName && (
+                <span style={{ padding: '4px 10px', borderRadius: '6px', backgroundColor: '#F1F5F9', color: '#0B122F', fontWeight: '600' }}>
+                  Name: {ocrResult.parsed.firstName} {ocrResult.parsed.lastName}
+                </span>
+              )}
+              {ocrResult.parsed.email && (
+                <span style={{ padding: '4px 10px', borderRadius: '6px', backgroundColor: '#F1F5F9', color: '#0B122F', fontWeight: '600' }}>
+                  Email: {ocrResult.parsed.email}
+                </span>
+              )}
+              <span style={{ padding: '4px 10px', borderRadius: '6px', backgroundColor: '#EEF2FF', color: '#304FE8', fontWeight: '600' }}>
+                {ocrResult.parsed.skills.length} Skills detected
+              </span>
+              <span style={{ padding: '4px 10px', borderRadius: '6px', backgroundColor: '#ECFDF5', color: '#059669', fontWeight: '600' }}>
+                {ocrResult.parsed.certifications.length} Certifications detected
+              </span>
+            </div>
+
+            {/* Raw OCR Text Preview */}
+            <textarea
+              readOnly
+              rows={4}
+              value={ocrResult.text || 'No readable text detected.'}
+              style={{
+                width: '100%',
+                padding: '10px 12px',
+                borderRadius: '8px',
+                border: '1px solid #E2E4EE',
+                backgroundColor: '#F8FAFC',
+                fontSize: '12px',
+                color: '#334155',
+                fontFamily: 'monospace',
+                resize: 'vertical',
+                boxSizing: 'border-box'
+              }}
+            />
+          </div>
+        )}
       </div>
 
       {/* 2-Column Side-by-Side Cards Layout */}
