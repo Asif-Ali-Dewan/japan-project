@@ -64,6 +64,11 @@ export default function AdminSidebar({
           id: 'upload-jobs',
           label: 'Upload Job Posts',
           icon: Briefcase
+        },
+        {
+          id: 'issue-certificates',
+          label: 'Issue Certificates',
+          icon: Award
         }
       ]
     },

@@ -5,6 +5,7 @@ import AdminDashboardHome from './AdminDashboardHome';
 import CertificateApprovalsView, { INITIAL_CERT_REQUESTS } from './CertificateApprovalsView';
 import AdminContentView, { INITIAL_EMPLOYER_SUBMISSIONS } from './AdminContentView';
 import AdminJobsView from './AdminJobsView';
+import AdminIssueCertificatesView from './AdminIssueCertificatesView';
 import AccessControlView, { INITIAL_ADMIN_USERS } from './AccessControlView';
 import NotificationsView from '../dashboard/NotificationsView';
 import { courseContentService } from '../../data/courseContentService';
@@ -95,6 +96,7 @@ export default function AdminPortal({ onLogout }) {
     certificates: 'Certificate Approvals',
     'upload-content': 'Upload Content',
     'upload-jobs': 'Upload Job Posts',
+    'issue-certificates': 'Issue Course Certificates',
     'approve-content': 'Approve Content',
     'approve-jobs': 'Approve Job Posts',
     'access-control': 'User Access Control',
@@ -361,6 +363,10 @@ export default function AdminPortal({ onLogout }) {
                 setPendingJobsCount(updated.filter((j) => j.status === 'Pending').length)
               }
             />
+          )}
+
+          {activeTab === 'issue-certificates' && (
+            <AdminIssueCertificatesView />
           )}
 
           {activeTab === 'approve-jobs' && (

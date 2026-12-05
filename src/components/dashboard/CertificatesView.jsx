@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Award,
   Download,
@@ -12,45 +12,22 @@ import {
   ShieldCheck,
   FileText
 } from 'lucide-react';
+import { certificatesService } from '../../data/certificatesService';
 
 export default function CertificatesView() {
   const [selectedCert, setSelectedCert] = useState(null);
   const [downloadToast, setDownloadToast] = useState(null);
+  const [certificates, setCertificates] = useState(() => certificatesService.getCertificates());
 
-  const certificates = [
-    {
-      id: 'ST-CERT-2026-8849',
-      title: 'Automotive Mechanic & Engine Diagnostics',
-      issuedTo: 'Olivia Martin',
-      completionDate: 'November 14, 2026',
-      instructor: 'Yuki Matsuoka',
-      hours: '96 Workshop Hours',
-    },
-    {
-      id: 'ST-CERT-2026-7210',
-      title: 'AC & Refrigeration Technician (HVAC)',
-      issuedTo: 'Olivia Martin',
-      completionDate: 'October 28, 2026',
-      instructor: 'Daiki Watanabe',
-      hours: '80 Workshop Hours',
-    },
-    {
-      id: 'ST-CERT-2026-6401',
-      title: 'Welding & Structural Metal Fabrication',
-      issuedTo: 'Olivia Martin',
-      completionDate: 'September 19, 2026',
-      instructor: 'Takeshi Mori',
-      hours: '96 Workshop Hours',
-    },
-    {
-      id: 'ST-CERT-2026-5128',
-      title: 'Electrical Installation & 3-Phase Power Distribution',
-      issuedTo: 'Olivia Martin',
-      completionDate: 'August 05, 2026',
-      instructor: 'Hiroshi Sato',
-      hours: '96 Workshop Hours',
-    },
-  ];
+  useEffect(() => {
+    const syncCerts = () => setCertificates(certificatesService.getCertificates());
+    window.addEventListener('storage', syncCerts);
+    window.addEventListener('focus', syncCerts);
+    return () => {
+      window.removeEventListener('storage', syncCerts);
+      window.removeEventListener('focus', syncCerts);
+    };
+  }, []);
 
   const handleDownload = (cert) => {
     setDownloadToast(`Preparing PDF download for ${cert.id}...`);
