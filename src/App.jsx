@@ -17,9 +17,11 @@ import CourseDetailModal from './components/CourseDetailModal';
 import StudentPortal from './components/dashboard/StudentPortal';
 import InstructorPortal from './components/instructor/InstructorPortal';
 import AdminPortal from './components/admin/AdminPortal';
+import JobsPage from './components/JobsPage';
 
 export default function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [currentPage, setCurrentPage] = useState('home');
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState('login');
   const [getStartedOpen, setGetStartedOpen] = useState(false);
@@ -158,48 +160,74 @@ export default function App() {
     );
   }
 
-  // Public Landing Page
+  const handleNavigatePage = (page, targetHref) => {
+    setCurrentPage(page);
+    if (page === 'jobs') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (page === 'home') {
+      if (!targetHref || targetHref === '#top') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        setTimeout(() => {
+          const elem = document.querySelector(targetHref);
+          if (elem) {
+            elem.scrollIntoView({ behavior: 'smooth' });
+          }
+        }, 60);
+      }
+    }
+  };
+
+  // Public Landing Page & Separate Jobs Page
   return (
     <div className="samurai-talent-app">
       {/* Persistent Sticky Navbar */}
       <Navbar
         onOpenAuth={handleOpenAuth}
+        currentPage={currentPage}
+        onNavigatePage={handleNavigatePage}
       />
 
-      {/* 1. Hero Section */}
-      <Hero onOpenAuth={handleOpenAuth} />
+      {currentPage === 'jobs' ? (
+        <JobsPage onOpenAuth={handleOpenAuth} />
+      ) : (
+        <>
+          {/* 1. Hero Section */}
+          <Hero onOpenAuth={handleOpenAuth} />
 
-      {/* 2. Stats & Coaching Proposition */}
-      <StatsSection onOpenAuth={handleOpenAuth} />
+          {/* 2. Stats & Coaching Proposition */}
+          <StatsSection onOpenAuth={handleOpenAuth} />
 
-      {/* 3. Courses that move careers (Popular Programs) */}
-      <CoursesSection
-        onSelectCourse={handleSelectCourse}
-        onOpenAuth={handleOpenAuth}
-      />
+          {/* 3. Courses that move careers (Popular Programs) */}
+          <CoursesSection
+            onSelectCourse={handleSelectCourse}
+            onOpenAuth={handleOpenAuth}
+          />
 
-      {/* 4. Curriculum Architecture (Accordion & Interactive Live Card) */}
-      <CurriculumSection onOpenAuth={handleOpenAuth} />
+          {/* 4. Curriculum Architecture (Accordion & Interactive Live Card) */}
+          <CurriculumSection onOpenAuth={handleOpenAuth} />
 
-      {/* 5. Four steps from sign-up to first job (Blue numbered circles) */}
-      <StepsSection onOpenAuth={handleOpenAuth} />
+          {/* 5. Four steps from sign-up to first job (Blue numbered circles) */}
+          <StepsSection onOpenAuth={handleOpenAuth} />
 
-      {/* 6. A platform you won't have to chase (Features & Icon Tiles) */}
-      <FeaturesSection onOpenAuth={handleOpenAuth} />
+          {/* 6. A platform you won't have to chase (Features & Icon Tiles) */}
+          <FeaturesSection onOpenAuth={handleOpenAuth} />
 
-      {/* 7. Interactive Free Course Banner */}
-      <FreeCourseBanner onOpenAuth={handleOpenAuth} />
+          {/* 7. Interactive Free Course Banner */}
+          <FreeCourseBanner onOpenAuth={handleOpenAuth} />
 
-      {/* 8. Rated 4.9 out of 5 by learners worldwide (Testimonials) */}
-      <TestimonialsSection />
+          {/* 8. Rated 4.9 out of 5 by learners worldwide (Testimonials) */}
+          <TestimonialsSection />
 
-      {/* 9. Share what you know, reach learners everywhere (Instructors) */}
-      <InstructorSection onOpenAuth={handleOpenAuth} />
+          {/* 9. Share what you know, reach learners everywhere (Instructors) */}
+          <InstructorSection onOpenAuth={handleOpenAuth} />
 
-      {/* 10. Notes from our learners (Learner Story Spotlights) */}
-      <LearnerNotesSection />
+          {/* 10. Notes from our learners (Learner Story Spotlights) */}
+          <LearnerNotesSection />
+        </>
+      )}
 
-      {/* 11. Full-Width Dark Charcoal Footer */}
+      {/* Full-Width Dark Charcoal Footer */}
       <Footer onOpenAuth={handleOpenAuth} />
 
       {/* Interactive Direct Login Modal */}

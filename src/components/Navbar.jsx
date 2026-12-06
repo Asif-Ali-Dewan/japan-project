@@ -3,21 +3,29 @@ import { Menu, X } from 'lucide-react';
 import LanguageToggle from './LanguageToggle';
 import { useLanguage } from '../context/LanguageContext';
 
-export default function Navbar({ onOpenAuth }) {
+export default function Navbar({ onOpenAuth, currentPage = 'home', onNavigatePage }) {
   const { t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolledPastHero, setScrolledPastHero] = useState(false);
   const [activeOption, setActiveOption] = useState('courses');
 
+  const isSolid = scrolledPastHero || currentPage === 'jobs';
+
   const navLinks = [
     { id: 'acceleration', label: t.nav.acceleration, href: '#career-acceleration' },
     { id: 'courses', label: t.nav.courses, href: '#courses' },
     { id: 'certificates', label: t.nav.certificates, href: '#curriculum' },
-    { id: 'jobs', label: t.nav.jobs, href: '#steps' },
+    { id: 'jobs', label: t.nav.jobs, href: '#jobs' },
     { id: 'teach', label: t.nav.teach, href: '#teach' },
   ];
 
   useEffect(() => {
+    if (currentPage === 'jobs') {
+      setActiveOption('jobs');
+      setScrolledPastHero(true);
+      return;
+    }
+
     const handleScroll = () => {
       const heroElem = document.getElementById('top') || document.querySelector('.hero-wrapper');
       const threshold = heroElem ? heroElem.offsetHeight - 90 : Math.max(window.innerHeight - 90, 480);
@@ -27,7 +35,6 @@ export default function Navbar({ onOpenAuth }) {
         { id: 'acceleration', elem: document.getElementById('career-acceleration') },
         { id: 'courses', elem: document.getElementById('courses') },
         { id: 'certificates', elem: document.getElementById('curriculum') },
-        { id: 'jobs', elem: document.getElementById('steps') },
         { id: 'teach', elem: document.getElementById('teach') },
       ];
 
@@ -44,17 +51,37 @@ export default function Navbar({ onOpenAuth }) {
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [currentPage]);
 
   const handleNavClick = (e, item) => {
     e.preventDefault();
     setActiveOption(item.id);
     setMobileMenuOpen(false);
 
+    if (item.id === 'jobs') {
+      if (onNavigatePage) onNavigatePage('jobs');
+      return;
+    }
+
+    if (onNavigatePage && currentPage !== 'home') {
+      onNavigatePage('home', item.href);
+      return;
+    }
+
     const target = document.querySelector(item.href);
     if (target) {
       target.scrollIntoView({ behavior: 'smooth' });
     }
+  };
+
+  const handleLogoClick = (e) => {
+    e.preventDefault();
+    setMobileMenuOpen(false);
+    if (onNavigatePage && currentPage !== 'home') {
+      onNavigatePage('home', '#top');
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -74,10 +101,10 @@ export default function Navbar({ onOpenAuth }) {
           right: 0,
           width: '100%',
           zIndex: 1000,
-          backgroundColor: scrolledPastHero ? '#FFFFFF' : 'transparent',
-          borderBottom: scrolledPastHero ? '1px solid #E5E7EB' : 'none',
-          boxShadow: scrolledPastHero ? '0 1px 4px rgba(0, 0, 0, 0.05)' : 'none',
-          padding: scrolledPastHero ? '12px 46px' : '22px 46px',
+          backgroundColor: isSolid ? '#FFFFFF' : 'transparent',
+          borderBottom: isSolid ? '1px solid #E5E7EB' : 'none',
+          boxShadow: isSolid ? '0 1px 4px rgba(0, 0, 0, 0.05)' : 'none',
+          padding: isSolid ? '12px 46px' : '22px 46px',
           boxSizing: 'border-box',
           transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
         }}
@@ -96,18 +123,19 @@ export default function Navbar({ onOpenAuth }) {
           {/* Brand Logo */}
           <a
             href="#top"
+            onClick={handleLogoClick}
             className="nav-logo"
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: '10px',
               textDecoration: 'none',
-              color: scrolledPastHero ? '#0F172A' : '#FFFFFF',
+              color: isSolid ? '#0F172A' : '#FFFFFF',
               fontWeight: '700',
               fontSize: '18px',
               letterSpacing: '-0.02em',
               transition: 'color 0.25s ease',
-              textShadow: scrolledPastHero ? 'none' : '0 2px 10px rgba(0, 0, 0, 0.4)',
+              textShadow: isSolid ? 'none' : '0 2px 10px rgba(0, 0, 0, 0.4)',
               flexShrink: 0,
             }}
           >
@@ -117,7 +145,7 @@ export default function Navbar({ onOpenAuth }) {
                 width: '34px',
                 height: '34px',
                 borderRadius: '8px',
-                border: scrolledPastHero ? '1px solid #E2E8F0' : '1px solid rgba(255, 255, 255, 0.4)',
+                border: isSolid ? '1px solid #E2E8F0' : '1px solid rgba(255, 255, 255, 0.4)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -147,7 +175,7 @@ export default function Navbar({ onOpenAuth }) {
           >
             {navLinks.map((item) => {
               const isSelected = activeOption === item.id;
-              let linkColor = scrolledPastHero
+              let linkColor = isSolid
                 ? isSelected
                   ? '#304FE8' // Royal Blue on active/click
                   : '#4B5563'
@@ -166,12 +194,12 @@ export default function Navbar({ onOpenAuth }) {
                     fontSize: '14.5px',
                     fontWeight: isSelected ? '700' : '500',
                     transition: 'all 0.2s ease',
-                    textShadow: scrolledPastHero ? 'none' : '0 1px 6px rgba(0, 0, 0, 0.3)',
+                    textShadow: isSolid ? 'none' : '0 1px 6px rgba(0, 0, 0, 0.3)',
                     position: 'relative',
                     paddingBottom: '2px',
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.color = scrolledPastHero ? '#304FE8' : '#FFFFFF';
+                    e.currentTarget.style.color = isSolid ? '#304FE8' : '#FFFFFF';
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.color = linkColor;
@@ -193,7 +221,7 @@ export default function Navbar({ onOpenAuth }) {
               flexShrink: 0,
             }}
           >
-            <LanguageToggle variant={scrolledPastHero ? 'default' : 'transparent'} />
+            <LanguageToggle variant={isSolid ? 'default' : 'transparent'} />
 
             <button
               onClick={() => onOpenAuth('login')}
@@ -201,20 +229,20 @@ export default function Navbar({ onOpenAuth }) {
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: scrolledPastHero ? '#0F172A' : '#FFFFFF',
+                color: isSolid ? '#0F172A' : '#FFFFFF',
                 fontSize: '14.5px',
                 fontWeight: '600',
                 cursor: 'pointer',
                 padding: '8px 12px',
                 transition: 'all 0.2s ease',
-                textShadow: scrolledPastHero ? 'none' : '0 1px 6px rgba(0, 0, 0, 0.3)',
+                textShadow: isSolid ? 'none' : '0 1px 6px rgba(0, 0, 0, 0.3)',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.color = scrolledPastHero ? '#304FE8' : '#FFFFFF';
-                e.currentTarget.style.opacity = scrolledPastHero ? '1' : '0.85';
+                e.currentTarget.style.color = isSolid ? '#304FE8' : '#FFFFFF';
+                e.currentTarget.style.opacity = isSolid ? '1' : '0.85';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.color = scrolledPastHero ? '#0F172A' : '#FFFFFF';
+                e.currentTarget.style.color = isSolid ? '#0F172A' : '#FFFFFF';
                 e.currentTarget.style.opacity = '1';
               }}
             >
@@ -230,15 +258,15 @@ export default function Navbar({ onOpenAuth }) {
               onClick={() => onOpenAuth('get-started')}
               className="nav-action-signup"
               style={{
-                backgroundColor: scrolledPastHero ? '#304FE8' : '#FFFFFF',
-                color: scrolledPastHero ? '#FFFFFF' : '#111827',
+                backgroundColor: isSolid ? '#304FE8' : '#FFFFFF',
+                color: isSolid ? '#FFFFFF' : '#111827',
                 border: 'none',
                 fontSize: '14px',
                 fontWeight: '600',
                 padding: '10px 22px',
                 borderRadius: '6px',
                 cursor: 'pointer',
-                boxShadow: scrolledPastHero
+                boxShadow: isSolid
                   ? '0 4px 14px rgba(48, 79, 232, 0.3)'
                   : '0 4px 14px rgba(0, 0, 0, 0.2)',
                 transition: 'all 0.25s cubic-bezier(0.2, 0, 0, 1)',
@@ -248,15 +276,15 @@ export default function Navbar({ onOpenAuth }) {
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = 'translateY(-1px)';
-                e.currentTarget.style.backgroundColor = scrolledPastHero ? '#203ECC' : '#FFFFFF';
-                e.currentTarget.style.boxShadow = scrolledPastHero
+                e.currentTarget.style.backgroundColor = isSolid ? '#203ECC' : '#FFFFFF';
+                e.currentTarget.style.boxShadow = isSolid
                   ? '0 8px 20px rgba(48, 79, 232, 0.42)'
                   : '0 6px 18px rgba(0, 0, 0, 0.25)';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.backgroundColor = scrolledPastHero ? '#304FE8' : '#FFFFFF';
-                e.currentTarget.style.boxShadow = scrolledPastHero
+                e.currentTarget.style.backgroundColor = isSolid ? '#304FE8' : '#FFFFFF';
+                e.currentTarget.style.boxShadow = isSolid
                   ? '0 4px 14px rgba(48, 79, 232, 0.3)'
                   : '0 4px 14px rgba(0, 0, 0, 0.2)';
               }}
@@ -274,7 +302,7 @@ export default function Navbar({ onOpenAuth }) {
               display: 'none',
               background: 'transparent',
               border: 'none',
-              color: scrolledPastHero ? '#111827' : '#FFFFFF',
+              color: isSolid ? '#111827' : '#FFFFFF',
               cursor: 'pointer',
               padding: '8px',
             }}

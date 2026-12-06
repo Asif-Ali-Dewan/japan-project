@@ -13,7 +13,11 @@ import {
   ChevronDown,
   Filter,
   Check,
-  AlertCircle
+  AlertCircle,
+  Bookmark,
+  Share2,
+  ArrowLeft,
+  ArrowUpRight
 } from 'lucide-react';
 import { jobsService } from '../../data/jobsService';
 
@@ -225,8 +229,32 @@ export default function JobsView() {
   const [jobTypeFilter, setJobTypeFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [appliedJobs, setAppliedJobs] = useState(['job-2']);
+  const [savedJobs, setSavedJobs] = useState(() => {
+    try {
+      const saved = localStorage.getItem('samurai_saved_jobs');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [copiedId, setCopiedId] = useState(null);
   const [selectedJob, setSelectedJob] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
+
+  const handleToggleSave = (jobId) => {
+    setSavedJobs((prev) => {
+      const next = prev.includes(jobId) ? prev.filter((id) => id !== jobId) : [...prev, jobId];
+      try {
+        localStorage.setItem('samurai_saved_jobs', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const handleShareJob = (jobId) => {
+    setCopiedId(jobId);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
 
   const jobTypes = [
     { id: 'all', label: 'All Types' },
@@ -315,6 +343,303 @@ export default function JobsView() {
         </div>
       )}
 
+      {selectedJob ? (
+        <div>
+          <button
+            type="button"
+            onClick={() => setSelectedJob(null)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              background: 'none',
+              border: 'none',
+              color: '#475569',
+              fontSize: '13.5px',
+              fontWeight: '600',
+              cursor: 'pointer',
+              padding: '0 0 16px 0'
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = '#0B122F')}
+            onMouseLeave={(e) => (e.currentTarget.style.color = '#475569')}
+          >
+            <ArrowLeft size={16} />
+            <span>Back to Partner Job Board</span>
+          </button>
+
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '12px',
+              border: '1px solid #E5E7EB',
+              padding: '32px 36px'
+            }}
+          >
+            {/* Header: Company + Actions */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                justifyContent: 'space-between',
+                gap: '16px',
+                flexWrap: 'wrap',
+                marginBottom: '20px'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <div
+                  style={{
+                    width: '48px',
+                    height: '48px',
+                    borderRadius: '10px',
+                    backgroundColor: selectedJob.brandColor || '#304FE8',
+                    color: '#FFFFFF',
+                    fontSize: '15px',
+                    fontWeight: '700',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0
+                  }}
+                >
+                  {selectedJob.initials}
+                </div>
+                <div>
+                  <div style={{ fontSize: '15px', fontWeight: '700', color: '#0B122F' }}>
+                    {selectedJob.company}
+                  </div>
+                  <div style={{ fontSize: '13px', color: '#64748B', marginTop: '2px' }}>
+                    {selectedJob.postedTime} · {selectedJob.applicants} applicants
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => handleShareJob(selectedJob.id)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '8px 12px',
+                    borderRadius: '6px',
+                    border: '1px solid #E5E7EB',
+                    backgroundColor: '#FFFFFF',
+                    color: '#334155',
+                    fontSize: '13px',
+                    fontWeight: '600',
+                    cursor: 'pointer'
+                  }}
+                >
+                  {copiedId === selectedJob.id ? <Check size={14} color="#059669" /> : <Share2 size={14} />}
+                  <span>{copiedId === selectedJob.id ? 'Copied' : 'Share'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleToggleSave(selectedJob.id)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '8px 14px',
+                    borderRadius: '6px',
+                    border: '1px solid #E5E7EB',
+                    backgroundColor: savedJobs.includes(selectedJob.id) ? '#EEF2FF' : '#FFFFFF',
+                    color: savedJobs.includes(selectedJob.id) ? '#304FE8' : '#334155',
+                    fontSize: '13px',
+                    fontWeight: '600',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <Bookmark size={14} fill={savedJobs.includes(selectedJob.id) ? '#304FE8' : 'none'} />
+                  <span>{savedJobs.includes(selectedJob.id) ? 'Saved' : 'Save'}</span>
+                </button>
+
+                {appliedJobs.includes(selectedJob.id) ? (
+                  <button
+                    type="button"
+                    onClick={(e) => handleToggleApply(e, selectedJob)}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '9px 18px',
+                      borderRadius: '6px',
+                      backgroundColor: '#059669',
+                      color: '#FFFFFF',
+                      border: 'none',
+                      fontSize: '13.5px',
+                      fontWeight: '600',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <CheckCircle2 size={15} />
+                    <span>Applied</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={(e) => handleToggleApply(e, selectedJob)}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '9px 20px',
+                      borderRadius: '6px',
+                      backgroundColor: '#304FE8',
+                      color: '#FFFFFF',
+                      border: 'none',
+                      fontSize: '13.5px',
+                      fontWeight: '600',
+                      cursor: 'pointer'
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#203ECC')}
+                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#304FE8')}
+                  >
+                    <span>Apply now</span>
+                    <ArrowUpRight size={15} />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Role Title */}
+            <h2
+              style={{
+                fontSize: '24px',
+                fontWeight: '700',
+                letterSpacing: '-0.02em',
+                color: '#0B122F',
+                lineHeight: '1.25',
+                margin: '0 0 22px 0'
+              }}
+            >
+              {selectedJob.title}
+            </h2>
+
+            {/* Clean 3-Column Spec Grid */}
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+                gap: '16px',
+                padding: '16px 20px',
+                backgroundColor: '#F8FAFC',
+                borderRadius: '10px',
+                border: '1px solid #E5E7EB',
+                marginBottom: '28px'
+              }}
+            >
+              <div>
+                <div style={{ fontSize: '11.5px', fontWeight: '600', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Compensation
+                </div>
+                <div style={{ fontSize: '14px', fontWeight: '700', color: '#0B122F', marginTop: '4px' }}>
+                  {selectedJob.salary}
+                </div>
+              </div>
+              <div>
+                <div style={{ fontSize: '11.5px', fontWeight: '600', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Employment
+                </div>
+                <div style={{ fontSize: '14px', fontWeight: '700', color: '#0B122F', marginTop: '4px' }}>
+                  {selectedJob.jobType}
+                </div>
+              </div>
+              <div>
+                <div style={{ fontSize: '11.5px', fontWeight: '600', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Location
+                </div>
+                <div style={{ fontSize: '14px', fontWeight: '700', color: '#0B122F', marginTop: '4px' }}>
+                  {selectedJob.location}
+                </div>
+              </div>
+            </div>
+
+            {/* Role Overview */}
+            <div style={{ marginBottom: '26px' }}>
+              <h3 style={{ fontSize: '15px', fontWeight: '700', color: '#0B122F', margin: '0 0 10px 0' }}>
+                Role Overview
+              </h3>
+              <p style={{ fontSize: '14.5px', color: '#334155', lineHeight: '1.7', margin: 0 }}>
+                {selectedJob.description}
+              </p>
+            </div>
+
+            {/* Requirements */}
+            {selectedJob.requirements && selectedJob.requirements.length > 0 && (
+              <div style={{ marginBottom: '26px' }}>
+                <h3 style={{ fontSize: '15px', fontWeight: '700', color: '#0B122F', margin: '0 0 12px 0' }}>
+                  What you bring
+                </h3>
+                <ul style={{ margin: 0, paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {selectedJob.requirements.map((req, idx) => (
+                    <li key={idx} style={{ fontSize: '14px', color: '#334155', lineHeight: '1.6' }}>
+                      {req}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Benefits */}
+            {selectedJob.benefits && selectedJob.benefits.length > 0 && (
+              <div style={{ marginBottom: '28px' }}>
+                <h3 style={{ fontSize: '15px', fontWeight: '700', color: '#0B122F', margin: '0 0 12px 0' }}>
+                  Benefits & Support
+                </h3>
+                <ul style={{ margin: 0, paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {selectedJob.benefits.map((ben, idx) => (
+                    <li key={idx} style={{ fontSize: '14px', color: '#334155', lineHeight: '1.6' }}>
+                      {ben}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Company Footer */}
+            <div
+              style={{
+                paddingTop: '20px',
+                borderTop: '1px solid #E5E7EB',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '12px',
+                flexWrap: 'wrap'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#5A6180', fontSize: '13px' }}>
+                <Building2 size={15} />
+                <span>{selectedJob.company} · {selectedJob.location}</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery(selectedJob.company);
+                  setSelectedJob(null);
+                }}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#304FE8',
+                  fontSize: '13px',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                  padding: 0
+                }}
+              >
+                See all roles at {selectedJob.company}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <>
       {/* Clean Header */}
       <div style={{ marginBottom: '20px' }}>
         <h1 style={{ fontSize: '22px', fontWeight: '800', color: '#0B122F', margin: 0 }}>
@@ -732,247 +1057,7 @@ export default function JobsView() {
           </button>
         </div>
       )}
-
-      {/* 3. Job Details Modal */}
-      {selectedJob && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(11, 18, 47, 0.55)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1050,
-            padding: '20px'
-          }}
-          onClick={() => setSelectedJob(null)}
-        >
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '16px',
-              width: '100%',
-              maxWidth: '680px',
-              maxHeight: '90vh',
-              overflowY: 'auto',
-              boxShadow: '0 24px 60px rgba(11, 18, 47, 0.25)',
-              padding: '32px',
-              position: 'relative'
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Modal Close Button */}
-            <button
-              onClick={() => setSelectedJob(null)}
-              style={{
-                position: 'absolute',
-                top: '20px',
-                right: '20px',
-                background: '#F1F5F9',
-                border: 'none',
-                borderRadius: '50%',
-                width: '32px',
-                height: '32px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                color: '#64748B'
-              }}
-            >
-              <X size={16} />
-            </button>
-
-            {/* Modal Header */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '18px' }}>
-              <div
-                style={{
-                  width: '46px',
-                  height: '46px',
-                  borderRadius: '10px',
-                  backgroundColor: `${selectedJob.brandColor}12`,
-                  color: selectedJob.brandColor,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontWeight: '800',
-                  fontSize: '16px',
-                  flexShrink: 0
-                }}
-              >
-                {selectedJob.initials}
-              </div>
-              <div>
-                <div style={{ fontSize: '14px', fontWeight: '700', color: '#0B122F' }}>
-                  {selectedJob.company}
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
-                  <MapPin size={12} color="#64748B" />
-                  <span style={{ fontSize: '12.5px', color: '#64748B' }}>{selectedJob.location}</span>
-                  <span style={{ color: '#CBD5E1' }}>•</span>
-                  <span style={{ fontSize: '12.5px', color: '#64748B' }}>Posted {selectedJob.postedTime}</span>
-                </div>
-              </div>
-            </div>
-
-            <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#0B122F', marginBottom: '14px' }}>
-              {selectedJob.title}
-            </h2>
-
-            {/* Badges Bar */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '22px' }}>
-              <span
-                style={{
-                  fontSize: '12px',
-                  fontWeight: '700',
-                  color: selectedJob.matchPercentage >= 95 ? '#047857' : '#304FE8',
-                  backgroundColor: selectedJob.matchPercentage >= 95 ? '#ECFDF5' : '#EEF2FF',
-                  border: selectedJob.matchPercentage >= 95 ? '1px solid #A7F3D0' : '1px solid #C7D2FE',
-                  padding: '4px 10px',
-                  borderRadius: '6px'
-                }}
-              >
-                {selectedJob.matchPercentage}% Profile Match
-              </span>
-              <span
-                style={{
-                  fontSize: '12px',
-                  fontWeight: '600',
-                  color: '#334155',
-                  backgroundColor: '#F1F5F9',
-                  padding: '4px 10px',
-                  borderRadius: '6px',
-                  border: '1px solid #E2E8F0'
-                }}
-              >
-                {selectedJob.jobType}
-              </span>
-              <span
-                style={{
-                  fontSize: '12px',
-                  color: '#475569',
-                  backgroundColor: '#F8FAFC',
-                  padding: '4px 10px',
-                  borderRadius: '6px',
-                  border: '1px solid #E2E8F0'
-                }}
-              >
-                {selectedJob.applicants} applied applicants
-              </span>
-              <span
-                style={{
-                  fontSize: '12px',
-                  fontWeight: '700',
-                  color: '#0B122F',
-                  backgroundColor: '#F8FAFC',
-                  padding: '4px 10px',
-                  borderRadius: '6px',
-                  border: '1px solid #E2E8F0'
-                }}
-              >
-                {selectedJob.salary}
-              </span>
-            </div>
-
-            {/* Role Overview */}
-            <div style={{ marginBottom: '22px' }}>
-              <div style={{ fontSize: '13px', fontWeight: '700', color: '#0B122F', textTransform: 'uppercase', marginBottom: '6px' }}>
-                Role Overview
-              </div>
-              <p style={{ fontSize: '13.5px', color: '#475569', lineHeight: '1.55' }}>
-                {selectedJob.description}
-              </p>
-            </div>
-
-            {/* Requirements */}
-            <div style={{ marginBottom: '22px' }}>
-              <div style={{ fontSize: '13px', fontWeight: '700', color: '#0B122F', textTransform: 'uppercase', marginBottom: '8px' }}>
-                Requirements & Trade Credentials
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {selectedJob.requirements.map((req, i) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '13px', color: '#334155' }}>
-                    <CheckCircle2 size={15} color="#304FE8" style={{ flexShrink: 0, marginTop: '2px' }} />
-                    <span>{req}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Benefits */}
-            <div style={{ marginBottom: '28px' }}>
-              <div style={{ fontSize: '13px', fontWeight: '700', color: '#0B122F', textTransform: 'uppercase', marginBottom: '8px' }}>
-                Apprentice Benefits & Placement
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {selectedJob.benefits.map((ben, i) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '13px', color: '#334155' }}>
-                    <Check size={14} color="#10B981" style={{ flexShrink: 0, marginTop: '2px' }} />
-                    <span>{ben}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Modal Actions */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'flex-end',
-                gap: '12px',
-                paddingTop: '16px',
-                borderTop: '1px solid #E2E4EE'
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => setSelectedJob(null)}
-                style={{
-                  padding: '9px 18px',
-                  fontSize: '13px',
-                  fontWeight: '600',
-                  color: '#475569',
-                  backgroundColor: '#F8FAFC',
-                  border: '1px solid #CBD5E1',
-                  borderRadius: '8px',
-                  cursor: 'pointer'
-                }}
-              >
-                Close
-              </button>
-              <button
-                type="button"
-                onClick={(e) => {
-                  handleToggleApply(e, selectedJob);
-                }}
-                style={{
-                  padding: '9px 24px',
-                  fontSize: '13px',
-                  fontWeight: '600',
-                  color: '#FFFFFF',
-                  backgroundColor: appliedJobs.includes(selectedJob.id) ? '#10B981' : '#304FE8',
-                  border: 'none',
-                  borderRadius: '8px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  boxShadow: '0 2px 8px rgba(48, 79, 232, 0.25)'
-                }}
-              >
-                {appliedJobs.includes(selectedJob.id) ? (
-                  <>
-                    <Check size={14} /> Applied
-                  </>
-                ) : (
-                  'Apply with JIS Profile'
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
+        </>
       )}
     </div>
   );
