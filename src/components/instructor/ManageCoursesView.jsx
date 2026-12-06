@@ -474,7 +474,7 @@ export default function ManageCoursesView() {
       </div>
 
       {/* Courses Cards Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))', gap: '22px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))', gap: '20px' }}>
         {courses
           .filter((course) => {
             if (courseAudienceFilter === 'public') return course.audience === 'all';
@@ -488,39 +488,38 @@ export default function ManageCoursesView() {
               backgroundColor: '#FFFFFF',
               borderRadius: '16px',
               border: '1px solid #E2E8F0',
-              boxShadow: '0 2px 10px rgba(11, 18, 47, 0.04)',
-              padding: '24px',
+              boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
+              padding: '22px',
               display: 'flex',
               flexDirection: 'column',
-              justifyContent: 'space-between'
+              justifyContent: 'space-between',
+              gap: '18px'
             }}
           >
             <div>
-              {/* Category Pill + Status Badge Row */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+              {/* 1. Eyebrow Row: Quiet Category Label + Status Toggle */}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                  marginBottom: '10px'
+                }}
+              >
                 <span
                   style={{
-                    fontSize: '12px',
+                    fontSize: '11.5px',
                     fontWeight: '600',
-                    color: '#475569',
-                    backgroundColor: '#F1F5F9',
-                    padding: '4px 12px',
-                    borderRadius: '100px'
+                    color: '#64748B',
+                    letterSpacing: '0.01em',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap'
                   }}
+                  title={course.category}
                 >
                   {course.category}
-                </span>
-                <span
-                  style={{
-                    fontSize: '11px',
-                    fontWeight: '700',
-                    color: course.audience === 'employee' ? '#B45309' : '#059669',
-                    backgroundColor: course.audience === 'employee' ? '#FEFCE8' : '#ECFDF5',
-                    padding: '3px 9px',
-                    borderRadius: '100px'
-                  }}
-                >
-                  {course.audience === 'employee' ? 'Employees Only' : 'For All'}
                 </span>
 
                 <button
@@ -531,28 +530,28 @@ export default function ManageCoursesView() {
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '6px',
-                    fontSize: '12px',
+                    fontSize: '11.5px',
                     fontWeight: '600',
-                    color: course.status === 'Published' ? '#059669' : '#64748B',
-                    backgroundColor: course.status === 'Published' ? '#ECFDF5' : '#F1F5F9',
-                    padding: '4px 12px',
-                    borderRadius: '100px',
-                    border: course.status === 'Published' ? '1px solid #A7F3D0' : '1px solid #E2E8F0',
+                    color: course.status === 'Published' ? '#047857' : '#64748B',
+                    backgroundColor: course.status === 'Published' ? '#F0FDF4' : '#F8FAFC',
+                    padding: '3px 10px',
+                    borderRadius: '999px',
+                    border: course.status === 'Published' ? '1px solid #BBF7D0' : '1px solid #E2E8F0',
                     cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0,
                     transition: 'all 0.15s ease'
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.transform = 'scale(1.04)';
                     if (course.status === 'Draft') {
-                      e.currentTarget.style.backgroundColor = '#ECFDF5';
-                      e.currentTarget.style.color = '#059669';
-                      e.currentTarget.style.borderColor = '#A7F3D0';
+                      e.currentTarget.style.backgroundColor = '#F0FDF4';
+                      e.currentTarget.style.color = '#047857';
+                      e.currentTarget.style.borderColor = '#BBF7D0';
                     }
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = 'scale(1)';
                     if (course.status === 'Draft') {
-                      e.currentTarget.style.backgroundColor = '#F1F5F9';
+                      e.currentTarget.style.backgroundColor = '#F8FAFC';
                       e.currentTarget.style.color = '#64748B';
                       e.currentTarget.style.borderColor = '#E2E8F0';
                     }
@@ -570,218 +569,204 @@ export default function ManageCoursesView() {
                 </button>
               </div>
 
-              {/* Course Title */}
+              {/* 2. Course Title */}
               <h3
                 style={{
-                  fontSize: '18px',
-                  fontWeight: '800',
-                  color: '#0B122F',
+                  fontSize: '17px',
+                  fontWeight: '700',
+                  color: '#0F172A',
                   lineHeight: '1.35',
-                  letterSpacing: '-0.01em',
-                  marginBottom: '8px'
+                  letterSpacing: '-0.015em',
+                  margin: '0 0 8px 0'
                 }}
               >
                 {course.title}
               </h3>
 
-              {/* Curriculum Structure / Details */}
+              {/* 3. Curriculum & Audience Metadata */}
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '7px',
+                  flexWrap: 'wrap',
+                  gap: '6px',
                   fontSize: '12.5px',
                   color: '#64748B',
-                  marginBottom: '18px'
+                  marginBottom: '16px'
                 }}
               >
-                <BookOpen size={14} style={{ color: '#64748B', flexShrink: 0 }} />
+                <BookOpen size={13.5} style={{ color: '#94A3B8', flexShrink: 0 }} />
                 <span>
-                  Curriculum Structure: <strong>{course.totalModules} modules</strong> • <strong>{course.capstonesCount} JIS capstones</strong>
+                  <strong style={{ color: '#334155', fontWeight: '600' }}>{course.totalModules}</strong> modules
+                </span>
+                <span style={{ color: '#CBD5E1' }}>•</span>
+                <span>
+                  <strong style={{ color: '#334155', fontWeight: '600' }}>{course.capstonesCount}</strong> JIS capstones
+                </span>
+                <span style={{ color: '#CBD5E1' }}>•</span>
+                <span
+                  style={{
+                    fontWeight: '600',
+                    color: course.audience === 'employee' ? '#B45309' : '#475569'
+                  }}
+                >
+                  {course.audience === 'employee' ? 'Employees Only' : 'Open to All'}
                 </span>
               </div>
 
-              {/* 2x2 Stats Grid */}
+              {/* 4. Clean Performance Strip (replaces 4 heavy boxes) */}
               <div
                 style={{
-                  display: 'grid',
-                  gridTemplateColumns: '1fr 1fr',
-                  gap: '12px',
-                  marginBottom: '20px'
+                  backgroundColor: '#F8FAFC',
+                  border: '1px solid #F1F5F9',
+                  borderRadius: '12px',
+                  padding: '12px 14px'
                 }}
               >
-                {/* 1. APPRENTICES */}
                 <div
                   style={{
-                    backgroundColor: '#F8FAFC',
-                    borderRadius: '12px',
-                    padding: '12px 16px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '4px'
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                    gap: '8px',
+                    paddingBottom: '10px',
+                    borderBottom: '1px solid #E2E8F0'
                   }}
                 >
-                  <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748B', letterSpacing: '0.05em' }}>
-                    APPRENTICES
+                  <div>
+                    <div style={{ fontSize: '10.5px', fontWeight: '600', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                      Apprentices
+                    </div>
+                    <div style={{ fontSize: '16px', fontWeight: '700', color: '#0F172A', marginTop: '2px' }}>
+                      {course.apprenticesCount}
+                    </div>
                   </div>
-                  <div style={{ fontSize: '20px', fontWeight: '800', color: '#0B122F', letterSpacing: '-0.01em' }}>
-                    {course.apprenticesCount}
+
+                  <div style={{ borderLeft: '1px solid #E2E8F0', paddingLeft: '10px' }}>
+                    <div style={{ fontSize: '10.5px', fontWeight: '600', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                      Pass Rate
+                    </div>
+                    <div
+                      style={{
+                        fontSize: '16px',
+                        fontWeight: '700',
+                        color: course.status === 'Draft' ? '#64748B' : '#059669',
+                        marginTop: '2px'
+                      }}
+                    >
+                      {course.status === 'Draft' ? 'Draft' : course.completionRate}
+                    </div>
+                  </div>
+
+                  <div style={{ borderLeft: '1px solid #E2E8F0', paddingLeft: '10px' }}>
+                    <div style={{ fontSize: '10.5px', fontWeight: '600', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                      Rating
+                    </div>
+                    <div style={{ fontSize: '16px', fontWeight: '700', color: '#0F172A', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
+                      {course.rating > 0 ? (
+                        <>
+                          <span style={{ color: '#F59E0B', fontSize: '14px' }}>★</span>
+                          <span>{course.rating}</span>
+                        </>
+                      ) : (
+                        <span style={{ color: '#64748B', fontSize: '14px' }}>New</span>
+                      )}
+                    </div>
                   </div>
                 </div>
 
-                {/* 2. PASS RATE */}
                 <div
                   style={{
-                    backgroundColor: '#F8FAFC',
-                    borderRadius: '12px',
-                    padding: '12px 16px',
                     display: 'flex',
-                    flexDirection: 'column',
-                    gap: '4px'
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    paddingTop: '10px'
                   }}
                 >
-                  <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748B', letterSpacing: '0.05em' }}>
-                    PASS RATE
-                  </div>
-                  <div
-                    style={{
-                      fontSize: '20px',
-                      fontWeight: '800',
-                      color: course.status === 'Draft' ? '#64748B' : '#059669',
-                      letterSpacing: '-0.01em'
-                    }}
-                  >
-                    {course.status === 'Draft' ? 'Draft' : course.completionRate}
-                  </div>
-                </div>
-
-                {/* 3. RATING */}
-                <div
-                  style={{
-                    backgroundColor: '#F8FAFC',
-                    borderRadius: '12px',
-                    padding: '12px 16px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '4px'
-                  }}
-                >
-                  <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748B', letterSpacing: '0.05em' }}>
-                    RATING
-                  </div>
-                  <div style={{ fontSize: '20px', fontWeight: '800', color: '#0B122F', display: 'flex', alignItems: 'center', gap: '5px', letterSpacing: '-0.01em' }}>
-                    {course.rating > 0 ? (
-                      <>
-                        <span style={{ color: '#F59E0B' }}>★</span>
-                        <span>{course.rating}</span>
-                      </>
-                    ) : (
-                      <span style={{ color: '#64748B', fontSize: '16px' }}>New</span>
-                    )}
-                  </div>
-                </div>
-
-                {/* 4. MONTHLY REVENUE */}
-                <div
-                  style={{
-                    backgroundColor: '#F8FAFC',
-                    borderRadius: '12px',
-                    padding: '12px 16px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '4px'
-                  }}
-                >
-                  <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748B', letterSpacing: '0.05em' }}>
-                    MONTHLY REVENUE
-                  </div>
-                  <div style={{ fontSize: '20px', fontWeight: '800', color: '#0B122F', letterSpacing: '-0.01em' }}>
+                  <span style={{ fontSize: '11.5px', fontWeight: '600', color: '#64748B' }}>
+                    Monthly Revenue
+                  </span>
+                  <span style={{ fontSize: '14px', fontWeight: '700', color: '#0F172A' }}>
                     {course.monthlyRevenue}
-                  </div>
+                  </span>
                 </div>
               </div>
             </div>
 
-            {/* Action Buttons */}
-            <div>
+            {/* 5. Action Hierarchy: 1 Primary CTA + 1 Compact Secondary Row */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {course.status === 'Draft' ? (
-                /* Draft Status: Publish to Learners Primary CTA */
                 <button
                   type="button"
                   onClick={() => handleTogglePublish(course.id)}
                   style={{
                     width: '100%',
-                    padding: '12px 16px',
+                    padding: '10px 14px',
                     backgroundColor: '#059669',
                     color: '#FFFFFF',
                     borderRadius: '10px',
                     border: 'none',
-                    fontSize: '13.5px',
-                    fontWeight: '700',
+                    fontSize: '13px',
+                    fontWeight: '600',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: '8px',
+                    gap: '7px',
                     cursor: 'pointer',
-                    marginBottom: '10px',
-                    boxShadow: '0 4px 14px rgba(5, 150, 105, 0.25)',
-                    transition: 'all 0.15s ease'
+                    transition: 'background-color 0.15s ease'
                   }}
                   onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#047857')}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#059669')}
                 >
-                  <Send size={15} />
-                  <span>Publish Curriculum to Learners</span>
+                  <Send size={14} />
+                  <span>Publish to Learners</span>
                 </button>
               ) : (
-                /* Published Status: Apprentice View Primary Action */
                 <button
                   type="button"
                   onClick={() => handleOpenApprenticePreview(course)}
                   style={{
                     width: '100%',
-                    padding: '12px 16px',
+                    padding: '10px 14px',
                     backgroundColor: '#0F172A',
                     color: '#FFFFFF',
                     borderRadius: '10px',
                     border: 'none',
-                    fontSize: '13.5px',
-                    fontWeight: '700',
+                    fontSize: '13px',
+                    fontWeight: '600',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: '8px',
+                    gap: '7px',
                     cursor: 'pointer',
-                    marginBottom: '10px',
                     transition: 'background-color 0.15s ease'
                   }}
                   onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#1E293B')}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#0F172A')}
                 >
                   <span>Apprentice View</span>
-                  <ArrowRight size={15} />
+                  <ArrowRight size={14} />
                 </button>
               )}
 
-              {/* Two split buttons */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: '8px' }}>
                 {course.status === 'Draft' ? (
                   <button
                     type="button"
                     onClick={() => handleOpenApprenticePreview(course)}
                     style={{
-                      padding: '10px 14px',
+                      padding: '8px 10px',
                       backgroundColor: '#FFFFFF',
                       border: '1px solid #E2E8F0',
-                      borderRadius: '10px',
-                      fontSize: '12.5px',
+                      borderRadius: '9px',
+                      fontSize: '12px',
                       fontWeight: '600',
                       color: '#334155',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: '6px',
+                      gap: '5px',
                       cursor: 'pointer',
+                      whiteSpace: 'nowrap',
                       transition: 'all 0.15s ease'
                     }}
                     onMouseEnter={(e) => {
@@ -793,26 +778,27 @@ export default function ManageCoursesView() {
                       e.currentTarget.style.borderColor = '#E2E8F0';
                     }}
                   >
-                    <Eye size={14} style={{ color: '#64748B' }} />
-                    <span>Preview Draft</span>
+                    <Eye size={13.5} style={{ color: '#64748B' }} />
+                    <span>Preview</span>
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={() => handleOpenAssignForCourse(course.title)}
                     style={{
-                      padding: '10px 14px',
+                      padding: '8px 10px',
                       backgroundColor: '#FFFFFF',
                       border: '1px solid #E2E8F0',
-                      borderRadius: '10px',
-                      fontSize: '12.5px',
+                      borderRadius: '9px',
+                      fontSize: '12px',
                       fontWeight: '600',
                       color: '#334155',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: '6px',
+                      gap: '5px',
                       cursor: 'pointer',
+                      whiteSpace: 'nowrap',
                       transition: 'all 0.15s ease'
                     }}
                     onMouseEnter={(e) => {
@@ -824,7 +810,7 @@ export default function ManageCoursesView() {
                       e.currentTarget.style.borderColor = '#E2E8F0';
                     }}
                   >
-                    <Plus size={14} style={{ color: '#64748B' }} />
+                    <Plus size={13.5} style={{ color: '#64748B' }} />
                     <span>Assign Lab</span>
                   </button>
                 )}
@@ -833,18 +819,19 @@ export default function ManageCoursesView() {
                   type="button"
                   onClick={() => handleOpenContentModal(course)}
                   style={{
-                    padding: '10px 14px',
+                    padding: '8px 10px',
                     backgroundColor: '#FFFFFF',
                     border: '1px solid #E2E8F0',
-                    borderRadius: '10px',
-                    fontSize: '12.5px',
+                    borderRadius: '9px',
+                    fontSize: '12px',
                     fontWeight: '600',
                     color: '#334155',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: '6px',
+                    gap: '5px',
                     cursor: 'pointer',
+                    whiteSpace: 'nowrap',
                     transition: 'all 0.15s ease'
                   }}
                   onMouseEnter={(e) => {
@@ -856,33 +843,44 @@ export default function ManageCoursesView() {
                     e.currentTarget.style.borderColor = '#E2E8F0';
                   }}
                 >
-                  <Layers size={14} style={{ color: '#64748B' }} />
-                  <span>Manage Content</span>
+                  <Layers size={13.5} style={{ color: '#64748B' }} />
+                  <span>Content</span>
                 </button>
+
                 <button
                   type="button"
+                  title="Invite Employee to Course / Lab"
                   onClick={() => {
                     setInviteCourseModal(course);
                     setInviteCourseEmail('');
                   }}
                   style={{
-                    gridColumn: '1 / -1',
-                    padding: '9px 14px',
-                    backgroundColor: '#EEF2FF',
-                    border: '1px solid rgba(48, 79, 232, 0.25)',
-                    borderRadius: '10px',
-                    fontSize: '12.5px',
-                    fontWeight: '700',
+                    padding: '8px 11px',
+                    backgroundColor: '#F8FAFC',
+                    border: '1px solid #E2E8F0',
+                    borderRadius: '9px',
+                    fontSize: '12px',
+                    fontWeight: '600',
                     color: '#304FE8',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: '6px',
-                    cursor: 'pointer'
+                    gap: '5px',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                    transition: 'all 0.15s ease'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = '#EEF2FF';
+                    e.currentTarget.style.borderColor = '#C7D2FE';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = '#F8FAFC';
+                    e.currentTarget.style.borderColor = '#E2E8F0';
                   }}
                 >
-                  <UserPlus size={14} />
-                  <span>Invite Employee to Course / Lab</span>
+                  <UserPlus size={13.5} />
+                  <span>Invite</span>
                 </button>
               </div>
             </div>
