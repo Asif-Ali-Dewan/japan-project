@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { assignmentService } from '../../data/assignmentService';
 import { courseContentService } from '../../data/courseContentService';
+import { videoProgressService, VIDEO_PROGRESS_EVENT } from '../../data/videoProgressService';
 
 const INITIAL_COURSES = [
   {
@@ -584,112 +585,139 @@ export default function ManageCoursesView() {
               </h3>
 
               {/* 3. Curriculum & Audience Metadata */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: '6px',
-                  fontSize: '12.5px',
-                  color: '#64748B',
-                  marginBottom: '16px'
-                }}
-              >
-                <BookOpen size={13.5} style={{ color: '#94A3B8', flexShrink: 0 }} />
-                <span>
-                  <strong style={{ color: '#334155', fontWeight: '600' }}>{course.totalModules}</strong> modules
-                </span>
-                <span style={{ color: '#CBD5E1' }}>•</span>
-                <span>
-                  <strong style={{ color: '#334155', fontWeight: '600' }}>{course.capstonesCount}</strong> JIS capstones
-                </span>
-                <span style={{ color: '#CBD5E1' }}>•</span>
-                <span
-                  style={{
-                    fontWeight: '600',
-                    color: course.audience === 'employee' ? '#B45309' : '#475569'
-                  }}
-                >
-                  {course.audience === 'employee' ? 'Employees Only' : 'Open to All'}
-                </span>
-              </div>
-
-              {/* 4. Clean Performance Strip (replaces 4 heavy boxes) */}
-              <div
-                style={{
-                  backgroundColor: '#F8FAFC',
-                  border: '1px solid #F1F5F9',
-                  borderRadius: '12px',
-                  padding: '12px 14px'
-                }}
-              >
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-                    gap: '8px',
-                    paddingBottom: '10px',
-                    borderBottom: '1px solid #E2E8F0'
-                  }}
-                >
-                  <div>
-                    <div style={{ fontSize: '10.5px', fontWeight: '600', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                      Apprentices
-                    </div>
-                    <div style={{ fontSize: '16px', fontWeight: '700', color: '#0F172A', marginTop: '2px' }}>
-                      {course.apprenticesCount}
-                    </div>
-                  </div>
-
-                  <div style={{ borderLeft: '1px solid #E2E8F0', paddingLeft: '10px' }}>
-                    <div style={{ fontSize: '10.5px', fontWeight: '600', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                      Pass Rate
-                    </div>
+              {(() => {
+                const videoAnalytics = videoProgressService.getProviderCourseAnalytics(course.title, course.apprenticesCount);
+                return (
+                  <>
                     <div
                       style={{
-                        fontSize: '16px',
-                        fontWeight: '700',
-                        color: course.status === 'Draft' ? '#64748B' : '#059669',
-                        marginTop: '2px'
+                        display: 'flex',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: '6px',
+                        fontSize: '12.5px',
+                        color: '#64748B',
+                        marginBottom: '16px'
                       }}
                     >
-                      {course.status === 'Draft' ? 'Draft' : course.completionRate}
+                      <BookOpen size={13.5} style={{ color: '#94A3B8', flexShrink: 0 }} />
+                      <span>
+                        <strong style={{ color: '#334155', fontWeight: '600' }}>{course.totalModules}</strong> modules
+                      </span>
+                      <span style={{ color: '#CBD5E1' }}>•</span>
+                      <span>
+                        <strong style={{ color: '#334155', fontWeight: '600' }}>{videoAnalytics.totalVideos}</strong> videos
+                      </span>
+                      <span style={{ color: '#CBD5E1' }}>•</span>
+                      <span>
+                        <strong style={{ color: '#334155', fontWeight: '600' }}>{course.capstonesCount}</strong> JIS capstones
+                      </span>
+                      <span style={{ color: '#CBD5E1' }}>•</span>
+                      <span
+                        style={{
+                          fontWeight: '600',
+                          color: course.audience === 'employee' ? '#B45309' : '#475569'
+                        }}
+                      >
+                        {course.audience === 'employee' ? 'Employees Only' : 'Open to All'}
+                      </span>
                     </div>
-                  </div>
 
-                  <div style={{ borderLeft: '1px solid #E2E8F0', paddingLeft: '10px' }}>
-                    <div style={{ fontSize: '10.5px', fontWeight: '600', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                      Rating
-                    </div>
-                    <div style={{ fontSize: '16px', fontWeight: '700', color: '#0F172A', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
-                      {course.rating > 0 ? (
-                        <>
-                          <span style={{ color: '#F59E0B', fontSize: '14px' }}>★</span>
-                          <span>{course.rating}</span>
-                        </>
-                      ) : (
-                        <span style={{ color: '#64748B', fontSize: '14px' }}>New</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                    {/* 4. Clean Performance Strip (replaces 4 heavy boxes) */}
+                    <div
+                      style={{
+                        backgroundColor: '#F8FAFC',
+                        border: '1px solid #F1F5F9',
+                        borderRadius: '12px',
+                        padding: '12px 14px'
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                          gap: '8px',
+                          paddingBottom: '10px',
+                          borderBottom: '1px solid #E2E8F0'
+                        }}
+                      >
+                        <div>
+                          <div style={{ fontSize: '10.5px', fontWeight: '600', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                            Apprentices
+                          </div>
+                          <div style={{ fontSize: '16px', fontWeight: '700', color: '#0F172A', marginTop: '2px' }}>
+                            {course.apprenticesCount}
+                          </div>
+                        </div>
 
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    paddingTop: '10px'
-                  }}
-                >
-                  <span style={{ fontSize: '11.5px', fontWeight: '600', color: '#64748B' }}>
-                    Monthly Revenue
-                  </span>
-                  <span style={{ fontSize: '14px', fontWeight: '700', color: '#0F172A' }}>
-                    {course.monthlyRevenue}
-                  </span>
-                </div>
-              </div>
+                        <div style={{ borderLeft: '1px solid #E2E8F0', paddingLeft: '10px' }}>
+                          <div style={{ fontSize: '10.5px', fontWeight: '600', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                            Pass Rate
+                          </div>
+                          <div
+                            style={{
+                              fontSize: '16px',
+                              fontWeight: '700',
+                              color: course.status === 'Draft' ? '#64748B' : '#059669',
+                              marginTop: '2px'
+                            }}
+                          >
+                            {course.status === 'Draft' ? 'Draft' : course.completionRate}
+                          </div>
+                        </div>
+
+                        <div style={{ borderLeft: '1px solid #E2E8F0', paddingLeft: '10px' }}>
+                          <div style={{ fontSize: '10.5px', fontWeight: '600', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                            Rating
+                          </div>
+                          <div style={{ fontSize: '16px', fontWeight: '700', color: '#0F172A', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
+                            {course.rating > 0 ? (
+                              <>
+                                <span style={{ color: '#F59E0B', fontSize: '14px' }}>★</span>
+                                <span>{course.rating}</span>
+                              </>
+                            ) : (
+                              <span style={{ color: '#64748B', fontSize: '14px' }}>New</span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Video Watch Completion Bar */}
+                      <div style={{ paddingTop: '10px', paddingBottom: '10px', borderBottom: '1px solid #E2E8F0' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '11.5px', marginBottom: '5px' }}>
+                          <span style={{ fontWeight: '600', color: '#64748B', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                            <Video size={12} style={{ color: '#304FE8' }} />
+                            Avg Video Watch ({videoAnalytics.totalVideos} videos)
+                          </span>
+                          <span style={{ fontWeight: '700', color: '#304FE8' }}>
+                            {videoAnalytics.avgCompletionPercent}%
+                          </span>
+                        </div>
+                        <div style={{ width: '100%', height: '5px', backgroundColor: '#E2E8F0', borderRadius: '999px', overflow: 'hidden' }}>
+                          <div style={{ width: `${videoAnalytics.avgCompletionPercent}%`, height: '100%', backgroundColor: '#304FE8', borderRadius: '999px', transition: 'width 0.3s ease' }} />
+                        </div>
+                      </div>
+
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          paddingTop: '10px'
+                        }}
+                      >
+                        <span style={{ fontSize: '11.5px', fontWeight: '600', color: '#64748B' }}>
+                          Monthly Revenue
+                        </span>
+                        <span style={{ fontSize: '14px', fontWeight: '700', color: '#0F172A' }}>
+                          {course.monthlyRevenue}
+                        </span>
+                      </div>
+                    </div>
+                  </>
+                );
+              })()}
             </div>
 
             {/* 5. Action Hierarchy: 1 Primary CTA + 1 Compact Secondary Row */}
@@ -1100,6 +1128,19 @@ export default function ManageCoursesView() {
                                     <span>{item.duration}</span>
                                   </span>
                                 )}
+                                {item.type === 'video' && contentModalCourse && (() => {
+                                  const analytics = videoProgressService.getProviderCourseAnalytics(
+                                    contentModalCourse.title,
+                                    contentModalCourse.apprenticesCount,
+                                    courseMaterials
+                                  );
+                                  const vStat = analytics.perVideoStats[item.id];
+                                  return vStat ? (
+                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#304FE8', fontWeight: '700', backgroundColor: '#EEF2FF', padding: '2px 8px', borderRadius: '999px', fontSize: '11px' }}>
+                                      Avg Watch: {vStat.avgWatchPercent}% • {vStat.viewersCount} learners
+                                    </span>
+                                  ) : null;
+                                })()}
                                 {item.readTime && (
                                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                                     <BookOpen size={13} style={{ color: '#94A3B8' }} />

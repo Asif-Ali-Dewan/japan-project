@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Search,
   Filter,
@@ -13,8 +13,10 @@ import {
   ShieldCheck,
   Star,
   X,
-  FileText
+  FileText,
+  Video
 } from 'lucide-react';
+import { videoProgressService, VIDEO_PROGRESS_EVENT } from '../../data/videoProgressService';
 
 const APPRENTICE_DATA = [
   {
@@ -424,16 +426,25 @@ export default function ApprenticesView() {
                 </div>
               </div>
 
-              {/* Col 2: Milestone & Labs */}
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px', maxWidth: '180px' }}>
-                  <span style={{ fontSize: '12px', fontWeight: '600', color: '#0B122F' }}>{app.level}</span>
-                  <span style={{ fontSize: '11.5px', fontWeight: '700', color: '#304FE8' }}>{app.completedLabs}/{app.totalLabs} Labs</span>
-                </div>
-                <div style={{ width: '180px', height: '6px', borderRadius: '100px', backgroundColor: '#F1F5F9', overflow: 'hidden' }}>
-                  <div style={{ width: `${app.progress}%`, height: '100%', backgroundColor: app.progress >= 90 ? '#10B981' : '#304FE8', borderRadius: '100px' }} />
-                </div>
-              </div>
+              {/* Col 2: Milestone, Labs & Video Watch Progress */}
+              {(() => {
+                const vidSummary = videoProgressService.getApprenticeVideoSummary(app.id, app.track, app.progress);
+                return (
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px', maxWidth: '200px' }}>
+                      <span style={{ fontSize: '12px', fontWeight: '600', color: '#0B122F' }}>{app.level}</span>
+                      <span style={{ fontSize: '11.5px', fontWeight: '700', color: '#304FE8' }}>{app.completedLabs}/{app.totalLabs} Labs</span>
+                    </div>
+                    <div style={{ width: '200px', height: '6px', borderRadius: '100px', backgroundColor: '#F1F5F9', overflow: 'hidden' }}>
+                      <div style={{ width: `${vidSummary.watchPercent}%`, height: '100%', backgroundColor: vidSummary.watchPercent >= 90 ? '#10B981' : '#304FE8', borderRadius: '100px' }} />
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', color: '#64748B', fontWeight: '600', marginTop: '5px' }}>
+                      <Video size={11.5} style={{ color: '#304FE8', flexShrink: 0 }} />
+                      <span>{vidSummary.watchedVideos}/{vidSummary.totalVideos} videos • {vidSummary.watchPercent}% ({vidSummary.watchedMinutes}/{vidSummary.totalMinutes}m)</span>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Col 3: Quality Index */}
               <div>

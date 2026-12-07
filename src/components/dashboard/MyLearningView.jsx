@@ -19,10 +19,18 @@ import {
 } from 'lucide-react';
 import { courseContentService } from '../../data/courseContentService';
 import { badgesService } from '../../data/badgesService';
+import { videoProgressService, VIDEO_PROGRESS_EVENT, parseDurationSeconds, formatMinutes } from '../../data/videoProgressService';
 
 export default function MyLearningView({ onNavigate }) {
   const [activeFilter, setActiveFilter] = useState('all'); // 'all' | 'in-progress' | 'not-started' | 'completed'
   const [searchQuery, setSearchQuery] = useState('');
+  const [progressTick, setProgressTick] = useState(0);
+
+  useEffect(() => {
+    const onProgressUpdate = () => setProgressTick((t) => t + 1);
+    window.addEventListener(VIDEO_PROGRESS_EVENT, onProgressUpdate);
+    return () => window.removeEventListener(VIDEO_PROGRESS_EVENT, onProgressUpdate);
+  }, []);
 
   // Classroom viewer modal state
   const [selectedCourseForClassroom, setSelectedCourseForClassroom] = useState(null);
@@ -597,42 +605,72 @@ export default function MyLearningView({ onNavigate }) {
                       </div>
                     </div>
 
-                    {/* Progress bar */}
-                    <div>
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          fontSize: '12px',
-                          fontWeight: '700',
-                          marginBottom: '6px',
-                        }}
-                      >
-                        <span style={{ color: 'var(--muted)' }}>Progress</span>
-                        <span style={{ color: isCompleted ? '#059669' : isNotStarted ? 'var(--muted)' : 'var(--blue)' }}>
-                          {c.progress}%
-                        </span>
-                      </div>
-                      <div
-                        style={{
-                          width: '100%',
-                          height: '6px',
-                          backgroundColor: 'var(--surface)',
-                          borderRadius: 'var(--r-pill)',
-                          overflow: 'hidden',
-                        }}
-                      >
-                        <div
-                          style={{
-                            width: `${c.progress}%`,
-                            height: '100%',
-                            backgroundColor: isCompleted ? '#059669' : 'var(--blue)',
-                            borderRadius: 'var(--r-pill)',
-                            transition: 'width 0.4s ease',
-                          }}
-                        />
-                      </div>
-                    </div>
+                    {/* Progress bar + Video Watch Count */}
+                    {(() => {
+                      const videoSummary = videoProgressService.getCourseVideoSummary(c.title);
+                      const effectiveProgress = c.progress === 0 && videoSummary.watchedSeconds === 0
+                        ? 0
+                        : (videoSummary.totalVideos > 0 ? videoSummary.percent : c.progress);
+                      return (
+                        <div>
+                          <div
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              fontSize: '12px',
+                              fontWeight: '700',
+                              marginBottom: '6px',
+                            }}
+                          >
+                            <span style={{ color: 'var(--muted)' }}>Video Progress</span>
+                            <span style={{ color: effectiveProgress === 100 ? '#059669' : effectiveProgress === 0 ? 'var(--muted)' : 'var(--blue)' }}>
+                              {effectiveProgress}%
+                            </span>
+                          </div>
+                          <div
+                            style={{
+                              width: '100%',
+                              height: '6px',
+                              backgroundColor: 'var(--surface)',
+                              borderRadius: 'var(--r-pill)',
+                              overflow: 'hidden',
+                            }}
+                          >
+                            <div
+                              style={{
+                                width: `${effectiveProgress}%`,
+                                height: '100%',
+                                backgroundColor: effectiveProgress === 100 ? '#059669' : 'var(--blue)',
+                                borderRadius: 'var(--r-pill)',
+                                transition: 'width 0.4s ease',
+                              }}
+                            />
+                          </div>
+                          {videoSummary.totalVideos > 0 && (
+                            <div
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                fontSize: '11px',
+                                color: '#64748B',
+                                fontWeight: '600',
+                                marginTop: '7px'
+                              }}
+                            >
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                <Video size={12} style={{ color: '#304FE8' }} />
+                                {c.progress === 0 && videoSummary.watchedSeconds === 0 ? 0 : videoSummary.completedVideos}/{videoSummary.totalVideos} videos watched
+                              </span>
+                              <span>
+                                {c.progress === 0 && videoSummary.watchedSeconds === 0 ? 0 : videoSummary.watchedMinutes}/{videoSummary.totalMinutes} min
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
 
                     {/* Dynamic Action Button:
                         - start learning if progress 0 (Dark Navy for fresh start)
@@ -838,13 +876,39 @@ export default function MyLearningView({ onNavigate }) {
                   flexShrink: 0
                 }}
               >
-                <div style={{ padding: '14px 18px', borderBottom: '1px solid #F1F5F9', fontSize: '12px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  Course Syllabus ({classroomMaterials.length} Lessons)
+                <div style={{ padding: '14px 18px', borderBottom: '1px solid #F1F5F9' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    <span>Course Syllabus ({classroomMaterials.length})</span>
+                    {(() => {
+                      const summary = videoProgressService.getCourseVideoSummary(selectedCourseForClassroom.title, classroomMaterials);
+                      return summary.totalVideos > 0 ? (
+                        <span style={{ color: summary.percent === 100 ? '#059669' : '#304FE8', fontSize: '11px', fontWeight: '700', textTransform: 'none' }}>
+                          {summary.completedVideos}/{summary.totalVideos} Videos · {summary.percent}%
+                        </span>
+                      ) : null;
+                    })()}
+                  </div>
+                  {(() => {
+                    const summary = videoProgressService.getCourseVideoSummary(selectedCourseForClassroom.title, classroomMaterials);
+                    return summary.totalVideos > 0 ? (
+                      <div style={{ marginTop: '8px' }}>
+                        <div style={{ width: '100%', height: '5px', backgroundColor: '#E2E8F0', borderRadius: '999px', overflow: 'hidden' }}>
+                          <div style={{ width: `${summary.percent}%`, height: '100%', backgroundColor: summary.percent === 100 ? '#10B981' : '#304FE8', borderRadius: '999px', transition: 'width 0.3s ease' }} />
+                        </div>
+                        <div style={{ fontSize: '11px', color: '#64748B', marginTop: '4px', fontWeight: '600' }}>
+                          Watched {summary.watchedMinutes} of {summary.totalMinutes} min video content
+                        </div>
+                      </div>
+                    ) : null;
+                  })()}
                 </div>
 
                 <div style={{ flex: 1, overflowY: 'auto', padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                   {classroomMaterials.map((mat, idx) => {
                     const isSelected = activeLesson && activeLesson.id === mat.id;
+                    const vidProg = mat.type === 'video'
+                      ? videoProgressService.getVideoProgress(selectedCourseForClassroom.title, mat.id, mat.duration)
+                      : null;
                     return (
                       <button
                         key={mat.id}
@@ -878,27 +942,41 @@ export default function MyLearningView({ onNavigate }) {
                             flexShrink: 0,
                             marginTop: '2px',
                             backgroundColor:
+                              vidProg?.completed ? '#D1FAE5' :
                               mat.type === 'video' ? '#DBEAFE' :
                               mat.type === 'pdf' ? '#FEE2E2' :
                               mat.type === 'text' ? '#D1FAE5' : '#FEF3C7',
                             color:
+                              vidProg?.completed ? '#059669' :
                               mat.type === 'video' ? '#2563EB' :
                               mat.type === 'pdf' ? '#DC2626' :
                               mat.type === 'text' ? '#059669' : '#D97706',
                           }}
                         >
-                          {mat.type === 'video' && <Video size={14} />}
-                          {mat.type === 'pdf' && <FileText size={14} />}
-                          {mat.type === 'text' && <BookOpen size={14} />}
-                          {mat.type === 'assignment' && <ClipboardCheck size={14} />}
+                          {vidProg?.completed ? <CheckCircle2 size={14} /> : (
+                            <>
+                              {mat.type === 'video' && <Video size={14} />}
+                              {mat.type === 'pdf' && <FileText size={14} />}
+                              {mat.type === 'text' && <BookOpen size={14} />}
+                              {mat.type === 'assignment' && <ClipboardCheck size={14} />}
+                            </>
+                          )}
                         </div>
 
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontSize: '13px', fontWeight: isSelected ? '800' : '600', lineHeight: '1.35' }}>
                             {idx + 1}. {mat.title}
                           </div>
-                          <div style={{ fontSize: '11px', color: '#64748B', marginTop: '3px' }}>
-                            {mat.duration || mat.readTime || mat.fileSize || mat.dueDate}
+                          <div style={{ fontSize: '11px', color: '#64748B', marginTop: '3px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
+                            <span>{mat.duration || mat.readTime || mat.fileSize || mat.dueDate}</span>
+                            {vidProg && (
+                              <span style={{
+                                fontWeight: '700',
+                                color: vidProg.completed ? '#059669' : vidProg.percent > 0 ? '#304FE8' : '#94A3B8'
+                              }}>
+                                {vidProg.completed ? 'Watched' : vidProg.percent > 0 ? `${vidProg.percent}%` : 'Unwatched'}
+                              </span>
+                            )}
                           </div>
                         </div>
                       </button>
@@ -926,39 +1004,150 @@ export default function MyLearningView({ onNavigate }) {
                     </h2>
 
                     {/* 1. VIDEO VIEWER */}
-                    {activeLesson.type === 'video' && (
-                      <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '24px', border: '1px solid #E2E8F0', boxShadow: '0 2px 8px rgba(11, 18, 47, 0.04)' }}>
-                        {activeLesson.videoUrl && (activeLesson.videoUrl.startsWith('blob:') || activeLesson.videoUrl.match(/\.(mp4|webm|ogg)$/i)) && (
-                          <div style={{ position: 'relative', width: '100%', height: '360px', backgroundColor: '#0B122F', borderRadius: '12px', overflow: 'hidden', marginBottom: '16px' }}>
-                            <video
-                              src={activeLesson.videoUrl}
-                              controls
-                              style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                            />
+                    {activeLesson.type === 'video' && (() => {
+                      const vidProg = videoProgressService.getVideoProgress(selectedCourseForClassroom.title, activeLesson.id, activeLesson.duration);
+                      const totalSec = vidProg.durationSeconds || parseDurationSeconds(activeLesson.duration);
+                      return (
+                        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '24px', border: '1px solid #E2E8F0', boxShadow: '0 2px 8px rgba(11, 18, 47, 0.04)' }}>
+                          {activeLesson.videoUrl && (activeLesson.videoUrl.startsWith('blob:') || activeLesson.videoUrl.match(/\.(mp4|webm|ogg)$/i)) ? (
+                            <div style={{ position: 'relative', width: '100%', height: '360px', backgroundColor: '#0B122F', borderRadius: '12px', overflow: 'hidden', marginBottom: '16px' }}>
+                              <video
+                                src={activeLesson.videoUrl}
+                                controls
+                                onTimeUpdate={(e) => {
+                                  const el = e.currentTarget;
+                                  if (el.duration > 0) {
+                                    videoProgressService.updateVideoWatchTime(
+                                      selectedCourseForClassroom.title,
+                                      activeLesson.id,
+                                      el.currentTime,
+                                      el.duration
+                                    );
+                                  }
+                                }}
+                                onEnded={(e) => {
+                                  const dur = e.currentTarget.duration || totalSec;
+                                  videoProgressService.updateVideoWatchTime(selectedCourseForClassroom.title, activeLesson.id, dur, dur);
+                                  triggerToast(`Completed "${activeLesson.title}"!`);
+                                }}
+                                style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                              />
+                            </div>
+                          ) : (
+                            <div style={{ backgroundColor: '#0F172A', borderRadius: '12px', padding: '24px', color: '#FFFFFF', marginBottom: '16px' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '11.5px', fontWeight: '700', color: '#93C5FD' }}>
+                                  <Play size={14} /> Workshop Studio Stream • {activeLesson.duration || '30 min'}
+                                </span>
+                                <span style={{ fontSize: '12px', fontWeight: '700', color: vidProg.completed ? '#34D399' : '#E2E8F0' }}>
+                                  {formatMinutes(vidProg.watchedSeconds)} / {formatMinutes(totalSec)} ({vidProg.percent}%)
+                                </span>
+                              </div>
+                              <input
+                                type="range"
+                                min={0}
+                                max={100}
+                                value={vidProg.percent}
+                                onChange={(e) => {
+                                  const pct = Number(e.target.value);
+                                  videoProgressService.updateVideoWatchTime(
+                                    selectedCourseForClassroom.title,
+                                    activeLesson.id,
+                                    (pct / 100) * totalSec,
+                                    totalSec
+                                  );
+                                }}
+                                style={{ width: '100%', accentColor: '#3B82F6', cursor: 'pointer' }}
+                                aria-label="Video watch progress"
+                              />
+                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#94A3B8', marginTop: '6px' }}>
+                                <span>Drag slider to simulate watch time or use controls below</span>
+                                <span>{vidProg.completed ? 'Completed' : 'In Progress'}</span>
+                              </div>
+                            </div>
+                          )}
+
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: '10px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', marginBottom: '16px' }}>
+                            <span style={{ fontSize: '12.5px', fontWeight: '700', color: '#334155' }}>
+                              Watched: {formatMinutes(vidProg.watchedSeconds)} of {formatMinutes(totalSec)}
+                            </span>
+                            <span style={{ fontSize: '12.5px', fontWeight: '800', color: vidProg.completed ? '#059669' : '#304FE8' }}>
+                              {vidProg.percent}% Complete
+                            </span>
                           </div>
-                        )}
-                        <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#0B122F', margin: '0 0 8px' }}>
-                          Instructor Laboratory Briefing
-                        </h4>
-                        <p style={{ fontSize: '13.5px', color: '#475569', lineHeight: '1.6', margin: '0 0 16px' }}>
-                          {activeLesson.description}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const res = badgesService.awardBadgeForCourse(selectedCourseForClassroom?.title || activeLesson.title);
-                            if (res.newlyAwarded) {
-                              triggerToast(`Completed! Earned "${res.newlyAwarded.title}" badge on your profile!`);
-                            } else {
-                              triggerToast(`Marked "${activeLesson.title}" as completed!`);
-                            }
-                          }}
-                          style={{ padding: '9px 18px', borderRadius: '8px', border: 'none', backgroundColor: '#10B981', color: '#FFFFFF', fontSize: '13px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
-                        >
-                          <CheckCircle2 size={15} /> Mark Lesson as Watched
-                        </button>
-                      </div>
-                    )}
+
+                          <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#0B122F', margin: '0 0 8px' }}>
+                            Instructor Laboratory Briefing
+                          </h4>
+                          <p style={{ fontSize: '13.5px', color: '#475569', lineHeight: '1.6', margin: '0 0 16px' }}>
+                            {activeLesson.description}
+                          </p>
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const updated = videoProgressService.toggleVideoCompleted(
+                                  selectedCourseForClassroom.title,
+                                  activeLesson.id,
+                                  activeLesson.duration
+                                );
+                                if (updated.completed) {
+                                  const res = badgesService.awardBadgeForCourse(selectedCourseForClassroom?.title || activeLesson.title);
+                                  if (res.newlyAwarded) {
+                                    triggerToast(`Completed! Earned "${res.newlyAwarded.title}" badge on your profile!`);
+                                  } else {
+                                    triggerToast(`Marked "${activeLesson.title}" as watched!`);
+                                  }
+                                } else {
+                                  triggerToast(`Reset watch progress for "${activeLesson.title}".`);
+                                }
+                              }}
+                              style={{
+                                padding: '9px 18px',
+                                borderRadius: '8px',
+                                border: 'none',
+                                backgroundColor: vidProg.completed ? '#059669' : '#10B981',
+                                color: '#FFFFFF',
+                                fontSize: '13px',
+                                fontWeight: '700',
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '6px'
+                              }}
+                            >
+                              <CheckCircle2 size={15} /> {vidProg.completed ? 'Watched (Click to Reset)' : 'Mark Lesson as Watched'}
+                            </button>
+                            {!vidProg.completed && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const nextPct = Math.min(100, vidProg.percent + 25);
+                                  videoProgressService.updateVideoWatchTime(
+                                    selectedCourseForClassroom.title,
+                                    activeLesson.id,
+                                    (nextPct / 100) * totalSec,
+                                    totalSec
+                                  );
+                                }}
+                                style={{
+                                  padding: '9px 14px',
+                                  borderRadius: '8px',
+                                  border: '1px solid #CBD5E1',
+                                  backgroundColor: '#FFFFFF',
+                                  color: '#334155',
+                                  fontSize: '12.5px',
+                                  fontWeight: '600',
+                                  cursor: 'pointer'
+                                }}
+                              >
+                                +25% Watch Time
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })()}
 
                     {/* 2. TEXT THEORY VIEWER */}
                     {activeLesson.type === 'text' && (

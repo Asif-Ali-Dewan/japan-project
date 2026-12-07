@@ -14,6 +14,28 @@ const INITIAL_COURSE_MATERIALS = {
       badge: '4K Workshop Studio'
     },
     {
+      id: 'mat-auto-v2',
+      type: 'video',
+      title: 'OBD-II Mode $06 Misfire Counters & Fuel Trim Diagnostics',
+      duration: '26 min',
+      instructorName: 'Kenji Takahashi',
+      videoUrl: '',
+      description: 'Live scan-tool walkthrough analyzing Short-Term and Long-Term Fuel Trim (STFT/LTFT) anomalies, O2 sensor switching latency, and Mode $06 cylinder misfire thresholds.',
+      uploadedAt: 'Nov 16, 2026',
+      badge: 'Live Scan Lab'
+    },
+    {
+      id: 'mat-auto-v3',
+      type: 'video',
+      title: 'CAN-FD Bus Termination & Differential Signal Integrity Testing',
+      duration: '31 min',
+      instructorName: 'Kenji Takahashi',
+      videoUrl: '',
+      description: 'Measuring 60-ohm bus termination resistance, diagnosing shorted CAN-H/CAN-L lines, and isolating faulty gateway ECUs on modern hybrid vehicles.',
+      uploadedAt: 'Nov 14, 2026',
+      badge: 'ECU Bench Lab'
+    },
+    {
       id: 'mat-2',
       type: 'pdf',
       title: 'JIS D 1601: Automotive Electronic Diagnostics & Fault Code Matrix',
@@ -68,6 +90,28 @@ Before servicing high-voltage hybrid or electric vehicle powertrain components:
       badge: 'Studio Stream'
     },
     {
+      id: 'mat-hvac-v2',
+      type: 'video',
+      title: 'Subcooling & Superheat Charging on R-32 Inverter Heat Pumps',
+      duration: '29 min',
+      instructorName: 'Kenji Takahashi',
+      videoUrl: '',
+      description: 'Step-by-step manifold gauge calibration, digital thermometer clamp placement, and target subcooling verification under varying ambient loads.',
+      uploadedAt: 'Nov 17, 2026',
+      badge: 'Field Calibration'
+    },
+    {
+      id: 'mat-hvac-v3',
+      type: 'video',
+      title: 'VRF Inverter IPM Fault Codes & Compressor Winding Megger Test',
+      duration: '34 min',
+      instructorName: 'Kenji Takahashi',
+      videoUrl: '',
+      description: 'Using a 500V insulation tester to verify compressor stator health and interpreting DC bus overcurrent fault LEDs on commercial outdoor units.',
+      uploadedAt: 'Nov 15, 2026',
+      badge: 'Diagnostic Lab'
+    },
+    {
       id: 'mat-hvac-2',
       type: 'pdf',
       title: 'JIS B 8607: Refrigerant Pipe Flare Connection & Pressure Standards',
@@ -109,6 +153,28 @@ Modern heat pump systems utilize 3-phase permanent magnet synchronous motors (PM
       badge: 'Macro Arc 4K'
     },
     {
+      id: 'mat-weld-v2',
+      type: 'video',
+      title: 'Low-Hydrogen SMAW (E7016) Hot Pass & Cap Weaving Control',
+      duration: '28 min',
+      instructorName: 'Kenji Takahashi',
+      videoUrl: '',
+      description: 'Electrode baking temperature compliance, arc length control, slag removal inspection, and eliminating undercut on 16mm carbon steel plates.',
+      uploadedAt: 'Nov 14, 2026',
+      badge: 'JIS Z 3801 Lab'
+    },
+    {
+      id: 'mat-weld-v3',
+      type: 'video',
+      title: 'Hydraulic Pipe Bending, Swaging & Pressure Burst Verification',
+      duration: '32 min',
+      instructorName: 'Kenji Takahashi',
+      videoUrl: '',
+      description: 'Precision mandrel bending radii, ferrule bite inspection, and 21 MPa hydrostatic leak testing for industrial hydraulic lines.',
+      uploadedAt: 'Nov 12, 2026',
+      badge: 'Hydraulic Lab'
+    },
+    {
       id: 'mat-weld-2',
       type: 'pdf',
       title: 'Radiographic Non-Destructive Weld Inspection Acceptance Criteria',
@@ -133,18 +199,51 @@ const sanitizeMaterials = (materialsList) => {
   });
 };
 
+const resolveCourseKey = (courseTitle = '', availableKeys = Object.keys(INITIAL_COURSE_MATERIALS)) => {
+  if (!courseTitle) return availableKeys[0] || '';
+  if (availableKeys.includes(courseTitle)) return courseTitle;
+  const lower = courseTitle.toLowerCase();
+  if (lower.includes('automotive') || lower.includes('obd') || lower.includes('motorcycle') || lower.includes('engine')) {
+    return 'Automotive Diagnostic Specialist & OBD-II Mastery';
+  }
+  if (lower.includes('hvac') || lower.includes('refrigeration') || lower.includes('electrical') || lower.includes('ac ')) {
+    return 'Commercial HVAC & Inverter Heat Pump Systems';
+  }
+  if (lower.includes('weld') || lower.includes('hydraulic') || lower.includes('pipe') || lower.includes('plumbing') || lower.includes('carpentry')) {
+    return 'Hydraulic Pipework & JIS Low-Hydrogen Welding';
+  }
+  const firstWord = lower.split(' ')[0];
+  return availableKeys.find((k) => k.toLowerCase().includes(firstWord)) || availableKeys[0] || courseTitle;
+};
+
+const mergeDefaultMaterials = (courseKey, storedList = []) => {
+  const defaults = INITIAL_COURSE_MATERIALS[courseKey] || [];
+  const existingIds = new Set(storedList.map((m) => m.id));
+  const missingDefaults = defaults.filter((d) => !existingIds.has(d.id));
+  return sanitizeMaterials([...storedList, ...missingDefaults]);
+};
+
 export const courseContentService = {
+  resolveCourseKey,
+
   getMaterialsByCourse: (courseTitle) => {
     try {
       const stored = localStorage.getItem('samurai_course_materials');
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (parsed[courseTitle]) return sanitizeMaterials(parsed[courseTitle]);
+        const key = resolveCourseKey(courseTitle, Object.keys({ ...INITIAL_COURSE_MATERIALS, ...parsed }));
+        if (parsed[key]) return mergeDefaultMaterials(key, parsed[key]);
+        return sanitizeMaterials(INITIAL_COURSE_MATERIALS[key] || []);
       }
     } catch (e) {
       console.error(e);
     }
-    return sanitizeMaterials(INITIAL_COURSE_MATERIALS[courseTitle] || []);
+    const key = resolveCourseKey(courseTitle);
+    return sanitizeMaterials(INITIAL_COURSE_MATERIALS[key] || []);
+  },
+
+  getVideosByCourse: (courseTitle) => {
+    return courseContentService.getMaterialsByCourse(courseTitle).filter((m) => m.type === 'video');
   },
 
   getAllMaterials: () => {
@@ -153,8 +252,9 @@ export const courseContentService = {
       if (stored) {
         const parsed = JSON.parse(stored);
         const cleaned = {};
-        Object.keys(parsed).forEach((k) => {
-          cleaned[k] = sanitizeMaterials(parsed[k]);
+        const allKeys = new Set([...Object.keys(INITIAL_COURSE_MATERIALS), ...Object.keys(parsed)]);
+        allKeys.forEach((k) => {
+          cleaned[k] = parsed[k] ? mergeDefaultMaterials(k, parsed[k]) : sanitizeMaterials(INITIAL_COURSE_MATERIALS[k] || []);
         });
         return cleaned;
       }

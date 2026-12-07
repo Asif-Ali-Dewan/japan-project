@@ -16,6 +16,7 @@ import {
   UploadCloud
 } from 'lucide-react';
 import { courseContentService } from '../../data/courseContentService';
+import { videoProgressService } from '../../data/videoProgressService';
 
 const COURSE_LIST = [
   'Automotive Diagnostic Specialist & OBD-II Mastery',
@@ -521,9 +522,20 @@ export default function AdminContentView({
                       {item.courseTitle}
                     </td>
                     <td style={{ padding: '15px 16px' }}>
-                      <span style={{ fontSize: '11px', fontWeight: '800', padding: '3px 8px', borderRadius: '6px', backgroundColor: '#EEF2FF', color: '#304FE8', textTransform: 'uppercase' }}>
-                        {item.type}
-                      </span>
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px' }}>
+                        <span style={{ fontSize: '11px', fontWeight: '800', padding: '3px 8px', borderRadius: '6px', backgroundColor: '#EEF2FF', color: '#304FE8', textTransform: 'uppercase' }}>
+                          {item.type}
+                        </span>
+                        {item.type === 'video' && (() => {
+                          const analytics = videoProgressService.getProviderCourseAnalytics(item.courseTitle, 420);
+                          const stat = analytics.perVideoStats[item.id];
+                          return stat ? (
+                            <span style={{ fontSize: '11px', fontWeight: '600', color: '#059669' }}>
+                              {stat.avgWatchPercent}% avg watched
+                            </span>
+                          ) : null;
+                        })()}
+                      </div>
                     </td>
                     <td style={{ padding: '15px 16px', fontSize: '12.5px', color: '#475569' }}>
                       {item.instructorName || 'Kenji Takahashi'}
