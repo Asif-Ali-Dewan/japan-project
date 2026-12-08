@@ -32,6 +32,15 @@ export default function MyLearningView({ onNavigate }) {
     return () => window.removeEventListener(VIDEO_PROGRESS_EVENT, onProgressUpdate);
   }, []);
 
+  useEffect(() => {
+    if (!selectedCourseForClassroom) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setSelectedCourseForClassroom(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedCourseForClassroom]);
+
   // Classroom viewer modal state
   const [selectedCourseForClassroom, setSelectedCourseForClassroom] = useState(null);
   const [classroomMaterials, setClassroomMaterials] = useState([]);
@@ -135,15 +144,23 @@ export default function MyLearningView({ onNavigate }) {
     },
   ];
 
-  // Dynamic KPI counts based on courses
-  const activeEnrollmentsCount = courses.length;
-  const inProgressCount = courses.filter((c) => c.progress > 0 && c.progress < 100).length;
-  const notStartedCount = courses.filter((c) => c.progress === 0).length;
-  const completedCount = courses.filter((c) => c.progress === 100).length;
+  // Dynamic KPI counts & live video progress sync
+  const coursesWithLiveProgress = courses.map((c) => {
+    const videoSummary = videoProgressService.getCourseVideoSummary(c.title);
+    const liveProgress = c.progress === 0 && videoSummary.watchedSeconds === 0
+      ? 0
+      : (videoSummary.totalVideos > 0 ? videoSummary.percent : c.progress);
+    return { ...c, progress: liveProgress };
+  });
+
+  const activeEnrollmentsCount = coursesWithLiveProgress.length;
+  const inProgressCount = coursesWithLiveProgress.filter((c) => c.progress > 0 && c.progress < 100).length;
+  const notStartedCount = coursesWithLiveProgress.filter((c) => c.progress === 0).length;
+  const completedCount = coursesWithLiveProgress.filter((c) => c.progress === 100).length;
   const pendingAssessmentsCount = 2;
 
   // Filter items
-  const filteredCourses = courses.filter((c) => {
+  const filteredCourses = coursesWithLiveProgress.filter((c) => {
     if (activeFilter === 'in-progress' && !(c.progress > 0 && c.progress < 100)) return false;
     if (activeFilter === 'not-started' && c.progress !== 0) return false;
     if (activeFilter === 'completed' && c.progress !== 100) return false;
@@ -864,9 +881,10 @@ export default function MyLearningView({ onNavigate }) {
             </div>
 
             {/* Classroom Body (Left Syllabus, Right Player / Viewer) */}
-            <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
+            <div className="classroom-body" style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
               {/* Left Column: Syllabus Material List */}
               <div
+                className="classroom-syllabus"
                 style={{
                   width: '320px',
                   borderRight: '1px solid #E2E8F0',
@@ -1241,6 +1259,20 @@ export default function MyLearningView({ onNavigate }) {
           </div>
         </div>
       )}
+
+      <style>{`
+        @media (max-width: 768px) {
+          .classroom-body {
+            flex-direction: column !important;
+          }
+          .classroom-syllabus {
+            width: 100% !important;
+            max-height: 210px !important;
+            border-right: none !important;
+            border-bottom: 1px solid #E2E8F0 !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }
