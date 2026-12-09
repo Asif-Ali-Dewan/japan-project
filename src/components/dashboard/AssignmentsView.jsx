@@ -148,10 +148,10 @@ export default function AssignmentsView() {
         {/* KPI 1: Total Assignments */}
         <div
           style={{
-            background: 'linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%)',
+            background: '#FFFFFF',
             borderRadius: 'var(--r-lg)',
             padding: '22px 24px',
-            border: '1px solid rgba(99, 102, 241, 0.2)',
+            border: '1px solid #E2E8F0',
             boxShadow: '0 4px 16px rgba(11, 18, 47, 0.04)',
             display: 'flex',
             flexDirection: 'column',
@@ -206,10 +206,10 @@ export default function AssignmentsView() {
         {/* KPI 2: Pending (Not Taken) */}
         <div
           style={{
-            background: 'linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%)',
+            background: '#FFFFFF',
             borderRadius: 'var(--r-lg)',
             padding: '22px 24px',
-            border: '1px solid rgba(249, 115, 22, 0.22)',
+            border: '1px solid #E2E8F0',
             boxShadow: '0 4px 16px rgba(11, 18, 47, 0.04)',
             display: 'flex',
             flexDirection: 'column',
@@ -264,10 +264,10 @@ export default function AssignmentsView() {
         {/* KPI 3: Completed & Graded (Taken) */}
         <div
           style={{
-            background: 'linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)',
+            background: '#FFFFFF',
             borderRadius: 'var(--r-lg)',
             padding: '22px 24px',
-            border: '1px solid rgba(16, 185, 129, 0.22)',
+            border: '1px solid #E2E8F0',
             boxShadow: '0 4px 16px rgba(11, 18, 47, 0.04)',
             display: 'flex',
             flexDirection: 'column',
@@ -322,10 +322,10 @@ export default function AssignmentsView() {
         {/* KPI 4: Average Score */}
         <div
           style={{
-            background: 'linear-gradient(135deg, #FEFCE8 0%, #FEF08A 100%)',
+            background: '#FFFFFF',
             borderRadius: 'var(--r-lg)',
             padding: '22px 24px',
-            border: '1px solid rgba(234, 179, 8, 0.28)',
+            border: '1px solid #E2E8F0',
             boxShadow: '0 4px 16px rgba(11, 18, 47, 0.04)',
             display: 'flex',
             flexDirection: 'column',

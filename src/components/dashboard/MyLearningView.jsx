@@ -32,6 +32,12 @@ export default function MyLearningView({ onNavigate }) {
     return () => window.removeEventListener(VIDEO_PROGRESS_EVENT, onProgressUpdate);
   }, []);
 
+  // Classroom viewer modal state
+  const [selectedCourseForClassroom, setSelectedCourseForClassroom] = useState(null);
+  const [classroomMaterials, setClassroomMaterials] = useState([]);
+  const [activeLesson, setActiveLesson] = useState(null);
+  const [toastMessage, setToastMessage] = useState('');
+
   useEffect(() => {
     if (!selectedCourseForClassroom) return;
     const onKeyDown = (e) => {
@@ -40,12 +46,6 @@ export default function MyLearningView({ onNavigate }) {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedCourseForClassroom]);
-
-  // Classroom viewer modal state
-  const [selectedCourseForClassroom, setSelectedCourseForClassroom] = useState(null);
-  const [classroomMaterials, setClassroomMaterials] = useState([]);
-  const [activeLesson, setActiveLesson] = useState(null);
-  const [toastMessage, setToastMessage] = useState('');
 
   const triggerToast = (msg) => {
     setToastMessage(msg);
@@ -147,10 +147,10 @@ export default function MyLearningView({ onNavigate }) {
   // Dynamic KPI counts & live video progress sync
   const coursesWithLiveProgress = courses.map((c) => {
     const videoSummary = videoProgressService.getCourseVideoSummary(c.title);
-    const liveProgress = c.progress === 0 && videoSummary.watchedSeconds === 0
-      ? 0
-      : (videoSummary.totalVideos > 0 ? videoSummary.percent : c.progress);
-    return { ...c, progress: liveProgress };
+    const liveProgress = videoSummary.watchedSeconds > 0
+      ? videoSummary.percent
+      : c.progress;
+    return { ...c, progress: liveProgress, videoSummary };
   });
 
   const activeEnrollmentsCount = coursesWithLiveProgress.length;
@@ -184,10 +184,10 @@ export default function MyLearningView({ onNavigate }) {
       value: activeEnrollmentsCount,
       icon: BookOpen,
       iconColor: '#304FE8',
-      bg: 'linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%)',
-      border: '1px solid rgba(99, 102, 241, 0.2)',
+      bg: '#FFFFFF',
+      border: '1px solid #E2E8F0',
       badge: 'All Tracks',
-      badgeBg: 'rgba(255, 255, 255, 0.9)',
+      badgeBg: '#FFFFFF',
       badgeColor: '#304FE8',
     },
     {
@@ -196,10 +196,10 @@ export default function MyLearningView({ onNavigate }) {
       value: inProgressCount,
       icon: Play,
       iconColor: '#EA580C',
-      bg: 'linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%)',
-      border: '1px solid rgba(249, 115, 22, 0.22)',
+      bg: '#FFFFFF',
+      border: '1px solid #E2E8F0',
       badge: 'Active',
-      badgeBg: 'rgba(255, 255, 255, 0.9)',
+      badgeBg: '#FFFFFF',
       badgeColor: '#EA580C',
     },
     {
@@ -208,10 +208,10 @@ export default function MyLearningView({ onNavigate }) {
       value: pendingAssessmentsCount,
       icon: Clock,
       iconColor: '#7C3AED',
-      bg: 'linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%)',
-      border: '1px solid rgba(139, 92, 246, 0.22)',
+      bg: '#FFFFFF',
+      border: '1px solid #E2E8F0',
       badge: 'This Week',
-      badgeBg: 'rgba(255, 255, 255, 0.9)',
+      badgeBg: '#FFFFFF',
       badgeColor: '#7C3AED',
     },
     {
@@ -220,10 +220,10 @@ export default function MyLearningView({ onNavigate }) {
       value: completedCount,
       icon: Award,
       iconColor: '#059669',
-      bg: 'linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)',
-      border: '1px solid rgba(16, 185, 129, 0.22)',
+      bg: '#FFFFFF',
+      border: '1px solid #E2E8F0',
       badge: 'Verified',
-      badgeBg: 'rgba(255, 255, 255, 0.9)',
+      badgeBg: '#FFFFFF',
       badgeColor: '#059669',
     },
   ];
@@ -380,8 +380,8 @@ export default function MyLearningView({ onNavigate }) {
                 paddingBottom: '7px',
                 borderRadius: 'var(--r-pill)',
                 fontSize: '13px',
-                backgroundColor: 'var(--surface)',
-                border: '1px solid var(--line)',
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #E2E8F0',
               }}
             />
           </div>
@@ -463,9 +463,9 @@ export default function MyLearningView({ onNavigate }) {
             style={{
               padding: '60px 20px',
               textAlign: 'center',
-              backgroundColor: 'var(--surface)',
+              backgroundColor: '#FFFFFF',
               borderRadius: 'var(--r-lg)',
-              border: '1px dashed var(--line)',
+              border: '1px dashed #CBD5E1',
             }}
           >
             <BookOpen size={36} color="var(--muted)" style={{ margin: '0 auto 12px' }} />
@@ -624,10 +624,8 @@ export default function MyLearningView({ onNavigate }) {
 
                     {/* Progress bar + Video Watch Count */}
                     {(() => {
-                      const videoSummary = videoProgressService.getCourseVideoSummary(c.title);
-                      const effectiveProgress = c.progress === 0 && videoSummary.watchedSeconds === 0
-                        ? 0
-                        : (videoSummary.totalVideos > 0 ? videoSummary.percent : c.progress);
+                      const videoSummary = c.videoSummary || videoProgressService.getCourseVideoSummary(c.title);
+                      const effectiveProgress = c.progress;
                       return (
                         <div>
                           <div

@@ -52,7 +52,7 @@ export default function StudentPortal({ onLogout, onSelectCourse }) {
       style={{
         display: 'flex',
         minHeight: '100vh',
-        backgroundColor: 'var(--surface)',
+        backgroundColor: '#FFFFFF',
         fontFamily: 'var(--font)',
       }}
     >
@@ -179,7 +179,8 @@ export default function StudentPortal({ onLogout, onSelectCourse }) {
                     paddingBottom: '7px',
                     borderRadius: 'var(--r-pill)',
                     fontSize: '13px',
-                    backgroundColor: 'var(--surface)',
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #E2E8F0',
                   }}
                 />
               </div>
@@ -190,7 +191,7 @@ export default function StudentPortal({ onLogout, onSelectCourse }) {
                   width: '36px',
                   height: '36px',
                   borderRadius: '50%',
-                  backgroundColor: 'var(--surface)',
+                  backgroundColor: '#FFFFFF',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -201,8 +202,8 @@ export default function StudentPortal({ onLogout, onSelectCourse }) {
                   transition: 'background-color 0.2s',
                 }}
                 onClick={() => setActiveTab('notifications')}
-                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#FFFFFF')}
-                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--surface)')}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F8FAFC')}
+                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#FFFFFF')}
               >
                 <Bell size={16} />
                 <span
@@ -347,10 +348,8 @@ export default function StudentPortal({ onLogout, onSelectCourse }) {
                       top: 'calc(100% + 12px)',
                       right: 0,
                       width: '270px',
-                      background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.90) 0%, rgba(247, 249, 255, 0.84) 100%)',
-                      backdropFilter: 'blur(36px) saturate(190%)',
-                      WebkitBackdropFilter: 'blur(36px) saturate(190%)',
-                      border: '1px solid rgba(255, 255, 255, 0.95)',
+                      background: '#FFFFFF',
+                      border: '1px solid #E2E8F0',
                       borderRadius: '22px',
                       boxShadow:
                         '0 24px 50px -10px rgba(11, 18, 47, 0.16), 0 8px 24px -4px rgba(48, 79, 232, 0.08), inset 0 1.5px 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 1px 0 rgba(11, 18, 47, 0.03)',

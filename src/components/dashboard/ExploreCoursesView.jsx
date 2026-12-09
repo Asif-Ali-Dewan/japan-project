@@ -185,7 +185,7 @@ const initialCourses = [
     enrolledCount: 980,
     rating: 4.89,
     ratingCount: 290,
-    image: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=700&q=80',
+    image: 'https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=700&q=80',
     description: 'From timber framing and wall stud layouts to fine finish carpentry, cabinetry joints, roof truss assembly, and Japanese joinery techniques.',
     whatYoullLearn: [
       'Execute platform framing for floors, walls, headers, and rough openings',
@@ -215,7 +215,7 @@ const initialCourses = [
     enrolledCount: 820,
     rating: 4.88,
     ratingCount: 245,
-    image: 'https://images.unsplash.com/photo-1590381105924-c72589b9ef3f?auto=format&fit=crop&w=700&q=80',
+    image: 'https://images.unsplash.com/photo-1541888946425-d0fbb186c5f7?auto=format&fit=crop&w=700&q=80',
     description: 'Master mortar mixing ratios, brick bonding patterns, cinder block laying, concrete foundation pouring, stone veneer, and structural reinforcement.',
     whatYoullLearn: [
       'Mix consistent mortar batches (Type M, S, N) for varying structural loads',
@@ -620,7 +620,7 @@ export default function ExploreCoursesView() {
   };
 
   return (
-    <div style={{ maxWidth: '1240px', margin: '0 auto' }}>
+    <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto' }}>
       {/* 1. Header Section: Course Catalogue */}
       <div style={{ marginBottom: '24px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
@@ -845,8 +845,8 @@ export default function ExploreCoursesView() {
             position: 'relative',
             zIndex: 1, // Crucial: Keeps grid below filter dropdowns (zIndex 100/2500)
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
-            gap: '28px',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))',
+            gap: '22px',
           }}
         >
           {filteredCourses.map((c) => {
@@ -862,150 +862,110 @@ export default function ExploreCoursesView() {
                 key={c.id}
                 style={{
                   backgroundColor: '#FFFFFF',
-                  borderRadius: '20px',
-                  border: '1px solid var(--line)',
+                  borderRadius: '16px',
+                  border: '1.5px solid #D5DCE6',
                   overflow: 'hidden',
-                  boxShadow: '0 4px 20px rgba(11, 18, 47, 0.05)',
+                  boxShadow: '0 6px 20px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04)',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+                  transition: 'transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease',
                   cursor: 'pointer',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-5px)';
-                  e.currentTarget.style.boxShadow = '0 20px 38px rgba(11, 18, 47, 0.1)';
-                  e.currentTarget.style.borderColor = 'rgba(48, 79, 232, 0.35)';
+                  e.currentTarget.style.transform = 'translateY(-4px)';
+                  e.currentTarget.style.boxShadow = '0 16px 34px rgba(15, 23, 42, 0.12), 0 4px 10px rgba(48, 79, 232, 0.08)';
+                  e.currentTarget.style.borderColor = '#304FE8';
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = '0 4px 20px rgba(11, 18, 47, 0.05)';
-                  e.currentTarget.style.borderColor = 'var(--line)';
+                  e.currentTarget.style.boxShadow = '0 6px 20px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04)';
+                  e.currentTarget.style.borderColor = '#D5DCE6';
                 }}
                 onClick={() => setViewingCourse(c)}
               >
-                {/* 1. Media Header with Badges */}
-                <div style={{ position: 'relative', height: '180px', width: '100%', overflow: 'hidden' }}>
+                {/* 1. Crisp Thumbnail with Category & Status */}
+                <div style={{ position: 'relative', height: '164px', width: '100%', overflow: 'hidden', backgroundColor: '#0B122F' }}>
                   <img
                     src={c.image}
                     alt={c.title}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=700&q=80';
+                    }}
                     style={{
                       width: '100%',
                       height: '100%',
                       objectFit: 'cover',
                       display: 'block',
-                      transition: 'transform 0.4s ease',
+                      transition: 'transform 0.35s ease',
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.05)')}
+                    onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.04)')}
                     onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
                   />
-                  {/* Subtle vignette gradient for high contrast */}
                   <div
                     style={{
                       position: 'absolute',
                       inset: 0,
-                      background: 'linear-gradient(180deg, rgba(11, 18, 47, 0.35) 0%, rgba(11, 18, 47, 0.08) 40%, rgba(11, 18, 47, 0.55) 100%)',
+                      background: 'linear-gradient(180deg, rgba(11, 18, 47, 0.18) 0%, rgba(11, 18, 47, 0.04) 45%, rgba(11, 18, 47, 0.42) 100%)',
+                      pointerEvents: 'none',
                     }}
                   />
-
-                  {/* Top-Left Badges: Category & Level */}
-                  <div style={{ position: 'absolute', top: '14px', left: '14px', display: 'flex', gap: '8px', zIndex: 2 }}>
+                  <div style={{ position: 'absolute', top: '12px', left: '12px', zIndex: 2 }}>
                     <span
                       style={{
                         backgroundColor: 'rgba(255, 255, 255, 0.96)',
-                        backdropFilter: 'blur(8px)',
-                        color: 'var(--navy)',
+                        color: '#0B122F',
                         fontSize: '11px',
-                        fontWeight: '800',
-                        padding: '4px 12px',
-                        borderRadius: 'var(--r-pill)',
-                        boxShadow: '0 2px 6px rgba(11, 18, 47, 0.12)',
-                        letterSpacing: '0.02em',
+                        fontWeight: '700',
+                        padding: '4px 10px',
+                        borderRadius: '999px',
+                        border: '1px solid #E2E8F0',
+                        boxShadow: '0 2px 6px rgba(15, 23, 42, 0.12)',
                       }}
                     >
                       {c.category}
                     </span>
-
+                  </div>
+                  <div style={{ position: 'absolute', top: '12px', right: '12px', zIndex: 2 }}>
                     <span
                       style={{
-                        backgroundColor: 'rgba(11, 18, 47, 0.82)',
-                        backdropFilter: 'blur(6px)',
-                        color: '#FFFFFF',
+                        backgroundColor: '#FFFFFF',
+                        color: isEnrolled ? '#059669' : '#0B122F',
                         fontSize: '11px',
                         fontWeight: '700',
-                        padding: '4px 11px',
-                        borderRadius: 'var(--r-pill)',
-                        border: '1px solid rgba(255, 255, 255, 0.2)',
-                      }}
-                    >
-                      {c.level}
-                    </span>
-                  </div>
-
-                  {/* Top-Right Badge: Status */}
-                  <div style={{ position: 'absolute', top: '14px', right: '14px', zIndex: 2 }}>
-                    <span
-                      style={{
-                        backgroundColor: statusBadge.bg,
-                        color: statusBadge.color,
-                        fontSize: '11px',
-                        fontWeight: '800',
-                        padding: '4px 12px',
-                        borderRadius: 'var(--r-pill)',
-                        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
-                        border: '1px solid rgba(0, 0, 0, 0.04)',
+                        padding: '4px 10px',
+                        borderRadius: '999px',
+                        border: isEnrolled ? '1px solid #BBF7D0' : '1px solid #E2E8F0',
+                        boxShadow: '0 2px 6px rgba(15, 23, 42, 0.12)',
                       }}
                     >
                       {statusBadge.label}
                     </span>
                   </div>
-
-                  {/* Bottom-Right Duration */}
-                  <div
-                    style={{
-                      position: 'absolute',
-                      bottom: '12px',
-                      right: '14px',
-                      color: '#FFFFFF',
-                      fontSize: '11.5px',
-                      fontWeight: '700',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '5px',
-                      backgroundColor: 'rgba(11, 18, 47, 0.75)',
-                      backdropFilter: 'blur(6px)',
-                      padding: '3px 10px',
-                      borderRadius: 'var(--r-pill)',
-                      border: '1px solid rgba(255, 255, 255, 0.15)',
-                      zIndex: 2,
-                    }}
-                  >
-                    <Clock size={12} color="#38BDF8" />
-                    <span>{c.duration}</span>
-                  </div>
                 </div>
 
-                {/* 2. Card Body: Generous padding, clean whitespace, and strong hierarchy */}
+                {/* 2. Pure White Body with Depth, Hierarchy & Essential Info */}
                 <div
                   style={{
-                    padding: '24px 22px',
+                    padding: '18px 20px 20px 20px',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between',
                     flex: 1,
+                    gap: '12px',
                   }}
                 >
                   <div>
-                    {/* Course Title */}
                     <h3
                       style={{
-                        fontSize: '17px',
+                        fontSize: '16.5px',
                         fontWeight: '800',
-                        color: 'var(--navy)',
+                        color: '#0B122F',
                         lineHeight: '1.35',
                         letterSpacing: '-0.015em',
-                        marginBottom: '14px',
-                        minHeight: '46px',
+                        margin: '0 0 14px 0',
+                        minHeight: '44px',
                         display: '-webkit-box',
                         WebkitLineClamp: 2,
                         WebkitBoxOrient: 'vertical',
@@ -1015,95 +975,81 @@ export default function ExploreCoursesView() {
                       {c.title}
                     </h3>
 
-                    {/* Instructor Row with Circular Profile Picture */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-                      <div
-                        style={{
-                          width: '40px',
-                          height: '40px',
-                          borderRadius: '50%',
-                          border: '2px solid var(--line)',
-                          overflow: 'hidden',
-                          flexShrink: 0,
-                          backgroundColor: 'var(--surface)',
-                          boxShadow: '0 2px 6px rgba(11, 18, 47, 0.08)',
-                        }}
-                      >
+                    {/* Structured Spec Strip */}
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '8px',
+                        padding: '9px 0',
+                        borderTop: '1px solid #E2E8F0',
+                        borderBottom: '1px solid #E2E8F0',
+                        fontSize: '12px',
+                        color: '#334155',
+                        fontWeight: '600',
+                        marginBottom: '12px',
+                      }}
+                    >
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                        <Clock size={13} color="#304FE8" />
+                        {c.duration}
+                      </span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                        <BookOpen size={13} color="#304FE8" />
+                        {c.syllabus?.length || 6} modules
+                      </span>
+                      <span style={{ color: '#64748B', fontWeight: '600' }}>
+                        {c.level}
+                      </span>
+                    </div>
+
+                    {/* Instructor & Rating */}
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '8px',
+                        fontSize: '12.5px',
+                        color: '#475569',
+                      }}
+                    >
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
                         <img
                           src={avatarUrl}
                           alt={c.instructor}
-                          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                          style={{ width: '26px', height: '26px', borderRadius: '50%', objectFit: 'cover', border: '1px solid #CBD5E1', flexShrink: 0 }}
                         />
-                      </div>
-                      <div style={{ minWidth: 0, flex: 1 }}>
-                        <div
+                        <span
                           style={{
-                            fontSize: '13.5px',
                             fontWeight: '700',
-                            color: 'var(--navy)',
+                            color: '#1E293B',
                             whiteSpace: 'nowrap',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                           }}
                         >
                           {c.instructor}
-                        </div>
-                        <div
-                          style={{
-                            fontSize: '11.5px',
-                            color: 'var(--muted)',
-                            fontWeight: '500',
-                            marginTop: '1px',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}
-                        >
-                          {c.instructorRole}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Rating & Enrolled Stats Bar */}
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        padding: '10px 14px',
-                        backgroundColor: 'var(--surface)',
-                        borderRadius: '12px',
-                        marginBottom: '18px',
-                        border: '1px solid rgba(226, 228, 238, 0.7)',
-                      }}
-                    >
-                      {/* Rating with Gold Star */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <Star size={15} fill="#F59E0B" color="#F59E0B" />
-                        <span style={{ fontSize: '13.5px', fontWeight: '800', color: 'var(--navy)' }}>
-                          {c.rating}
                         </span>
-                        <span style={{ fontSize: '11.5px', color: 'var(--muted)', fontWeight: '500' }}>
-                          ({c.ratingCount})
-                        </span>
-                      </div>
+                      </span>
 
-                      {/* Enrolled Students */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--muted)', fontWeight: '600' }}>
-                        <Users size={13} color="var(--muted)" />
-                        <span>{c.enrolledCount.toLocaleString()} enrolled</span>
-                      </div>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', flexShrink: 0, fontWeight: '700', color: '#0B122F' }}>
+                        <Star size={13.5} fill="#F59E0B" color="#F59E0B" />
+                        <span>{c.rating}</span>
+                        <span style={{ color: '#64748B', fontWeight: '500' }}>({c.enrolledCount.toLocaleString()})</span>
+                      </span>
                     </div>
                   </div>
 
-                  {/* 3. Action Buttons (View course & Enroll) INSIDE the Card */}
+                  {/* 3. Action Footer */}
                   <div
                     style={{
                       display: 'grid',
                       gridTemplateColumns: '1fr 1fr',
                       gap: '10px',
-                      paddingTop: '16px',
-                      borderTop: '1px solid var(--line)',
+                      paddingTop: '12px',
+                      borderTop: '1px solid #E2E8F0',
                     }}
                   >
                     <button
@@ -1112,18 +1058,21 @@ export default function ExploreCoursesView() {
                         e.stopPropagation();
                         setViewingCourse(c);
                       }}
-                      className="btn btn-secondary"
                       style={{
                         fontSize: '12.5px',
                         padding: '9px 12px',
-                        minHeight: '40px',
+                        minHeight: '38px',
                         fontWeight: '700',
                         width: '100%',
-                        justifyContent: 'center',
-                        borderRadius: 'var(--r-pill)',
+                        borderRadius: '9px',
+                        border: '1.5px solid #CBD5E1',
+                        backgroundColor: '#FFFFFF',
+                        color: '#0B122F',
+                        cursor: 'pointer',
+                        boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
                       }}
                     >
-                      <span>View course</span>
+                      View Details
                     </button>
 
                     <button
@@ -1132,19 +1081,22 @@ export default function ExploreCoursesView() {
                         e.stopPropagation();
                         handleToggleEnroll(c.id);
                       }}
-                      className={isEnrolled ? 'btn btn-secondary' : 'btn btn-primary'}
                       style={{
                         fontSize: '12.5px',
                         padding: '9px 12px',
-                        minHeight: '40px',
+                        minHeight: '38px',
                         fontWeight: '700',
                         width: '100%',
+                        borderRadius: '9px',
+                        border: isEnrolled ? '1.5px solid #86EFAC' : 'none',
+                        backgroundColor: isEnrolled ? '#ECFDF5' : '#304FE8',
+                        color: isEnrolled ? '#047857' : '#FFFFFF',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
                         justifyContent: 'center',
-                        borderRadius: 'var(--r-pill)',
-                        backgroundColor: isEnrolled ? 'var(--mint)' : 'var(--blue)',
-                        color: isEnrolled ? 'var(--green)' : '#FFFFFF',
-                        borderColor: isEnrolled ? 'transparent' : 'var(--blue)',
-                        boxShadow: isEnrolled ? 'none' : '0 4px 12px rgba(48, 79, 232, 0.25)',
+                        gap: '5px',
+                        boxShadow: isEnrolled ? '0 1px 2px rgba(5, 150, 105, 0.08)' : '0 4px 10px rgba(48, 79, 232, 0.25)',
                       }}
                     >
                       {isEnrolled ? (

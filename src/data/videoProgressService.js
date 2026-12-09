@@ -40,6 +40,22 @@ const INITIAL_PROGRESS = {
   }
 };
 
+const resolveProgressKey = (courseTitle = '') => {
+  if (!courseTitle) return '';
+  if (INITIAL_PROGRESS[courseTitle]) return courseTitle;
+  const lower = courseTitle.toLowerCase();
+  if (lower.includes('automotive mechanic') || lower.includes('obd-ii mastery')) {
+    return 'Automotive Diagnostic Specialist & OBD-II Mastery';
+  }
+  if (lower.includes('ac & refrigeration') || lower.includes('commercial hvac')) {
+    return 'Commercial HVAC & Inverter Heat Pump Systems';
+  }
+  if (lower.includes('hydraulic pipework') || lower.includes('plumbing systems')) {
+    return 'Hydraulic Pipework & JIS Low-Hydrogen Welding';
+  }
+  return courseTitle;
+};
+
 const readStore = () => {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -65,7 +81,7 @@ const writeStore = (data) => {
 
 export const videoProgressService = {
   getVideoProgress: (courseTitle, videoId, durationLabel = '30 min') => {
-    const key = courseContentService.resolveCourseKey(courseTitle);
+    const key = resolveProgressKey(courseTitle);
     const store = readStore();
     const courseMap = store[key] || {};
     const entry = courseMap[videoId];
@@ -91,7 +107,7 @@ export const videoProgressService = {
   },
 
   updateVideoWatchTime: (courseTitle, videoId, watchedSeconds, durationLabelOrSeconds) => {
-    const key = courseContentService.resolveCourseKey(courseTitle);
+    const key = resolveProgressKey(courseTitle);
     const store = readStore();
     if (!store[key]) store[key] = {};
 
@@ -114,7 +130,7 @@ export const videoProgressService = {
 
   toggleVideoCompleted: (courseTitle, videoId, durationLabelOrSeconds) => {
     const current = videoProgressService.getVideoProgress(courseTitle, videoId, durationLabelOrSeconds);
-    const key = courseContentService.resolveCourseKey(courseTitle);
+    const key = resolveProgressKey(courseTitle);
     const store = readStore();
     if (!store[key]) store[key] = {};
 

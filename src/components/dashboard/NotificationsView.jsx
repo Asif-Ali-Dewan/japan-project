@@ -132,7 +132,8 @@ export default function NotificationsView({ onNavigateTab }) {
                 fontSize: '12px',
                 fontWeight: '700',
                 color: '#304FE8',
-                backgroundColor: '#EEF2FF',
+                backgroundColor: '#FFFFFF',
+border: '1px solid #E2E8F0',
                 padding: '3px 10px',
                 borderRadius: '999px'
               }}
@@ -152,8 +153,8 @@ export default function NotificationsView({ onNavigateTab }) {
             fontSize: '13px',
             fontWeight: '600',
             color: unreadCount > 0 ? '#304FE8' : '#94A3B8',
-            backgroundColor: unreadCount > 0 ? '#EEF2FF' : '#F1F5F9',
-            border: unreadCount > 0 ? '1px solid #D9E2FF' : '1px solid #E2E8F0',
+            backgroundColor: '#FFFFFF',
+            border: unreadCount > 0 ? '1px solid #CBD5E1' : '1px solid #E2E8F0',
             borderRadius: '8px',
             cursor: unreadCount > 0 ? 'pointer' : 'default',
             transition: 'all 0.15s ease'
