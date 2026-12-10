@@ -368,153 +368,153 @@ export default function ApprenticesView() {
         <div style={{ overflowX: 'auto', width: '100%', WebkitOverflowScrolling: 'touch' }}>
           <div style={{ minWidth: '820px' }}>
             <div style={{ padding: '16px 24px', borderBottom: '1px solid rgba(226, 228, 238, 0.7)', display: 'grid', gridTemplateColumns: '2.5fr 2fr 1.5fr 1.5fr 1.5fr', fontSize: '12px', fontWeight: '700', color: '#687588', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-          <div>Apprentice & Track</div>
-          <div>JIS Milestone & Labs</div>
-          <div>Quality & Pass Rate</div>
-          <div>Employer Placement</div>
-          <div style={{ textAlign: 'right' }}>Master Actions</div>
-        </div>
+              <div>Apprentice & Track</div>
+              <div>JIS Milestone & Labs</div>
+              <div>Quality & Pass Rate</div>
+              <div>Employer Placement</div>
+              <div style={{ textAlign: 'right' }}>Master Actions</div>
+            </div>
 
-        <div style={{ divideY: '1px solid rgba(226, 228, 238, 0.6)' }}>
-          {filteredApprentices.map((app) => (
-            <div
-              key={app.id}
-              style={{
-                padding: '18px 24px',
-                display: 'grid',
-                gridTemplateColumns: '2.5fr 2fr 1.5fr 1.5fr 1.5fr',
-                alignItems: 'center',
-                borderBottom: '1px solid rgba(226, 228, 238, 0.6)',
-                transition: 'background-color 0.15s ease',
-                cursor: 'pointer'
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'rgba(248, 250, 252, 0.75)')}
-              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
-              onClick={() => setSelectedApprentice(app)}
-            >
-              {/* Col 1: Apprentice info */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                <img
-                  src={app.avatar}
-                  alt={app.name}
-                  style={{ width: '44px', height: '44px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #FFFFFF', boxShadow: '0 2px 6px rgba(0,0,0,0.1)' }}
-                />
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                    <span style={{ fontSize: '14.5px', fontWeight: '700', color: '#0B122F' }}>{app.name}</span>
-                    <span
-                      style={{
-                        padding: '2px 7px',
-                        borderRadius: '4px',
-                        backgroundColor: app.learnerType === 'Company Employee' ? '#EEF2FF' : '#F1F5F9',
-                        color: app.learnerType === 'Company Employee' ? '#304FE8' : '#475569',
-                        fontSize: '10.5px',
-                        fontWeight: '700'
-                      }}
-                    >
-                      {app.learnerType}
-                    </span>
-                    {app.endorsed && (
-                      <span title="Master Endorsed" style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', padding: '2px 6px', borderRadius: '4px', backgroundColor: '#ECFDF5', color: '#059669', fontSize: '10.5px', fontWeight: '700' }}>
-                        <ShieldCheck size={12} /> Master Seal
-                      </span>
-                    )}
-                  </div>
-                  <div style={{ fontSize: '12px', color: '#687588', marginTop: '2px' }}>
-                    {app.apprenticeId} • {app.track}
-                  </div>
-                </div>
-              </div>
-
-              {/* Col 2: Milestone, Labs & Video Watch Progress */}
-              {(() => {
-                const vidSummary = videoProgressService.getApprenticeVideoSummary(app.id, app.track, app.progress);
-                return (
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px', maxWidth: '200px' }}>
-                      <span style={{ fontSize: '12px', fontWeight: '600', color: '#0B122F' }}>{app.level}</span>
-                      <span style={{ fontSize: '11.5px', fontWeight: '700', color: '#304FE8' }}>{app.completedLabs}/{app.totalLabs} Labs</span>
-                    </div>
-                    <div style={{ width: '200px', height: '6px', borderRadius: '100px', backgroundColor: '#F1F5F9', overflow: 'hidden' }}>
-                      <div style={{ width: `${vidSummary.watchPercent}%`, height: '100%', backgroundColor: vidSummary.watchPercent >= 90 ? '#10B981' : '#304FE8', borderRadius: '100px' }} />
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', color: '#64748B', fontWeight: '600', marginTop: '5px' }}>
-                      <Video size={11.5} style={{ color: '#304FE8', flexShrink: 0 }} />
-                      <span>{vidSummary.watchedVideos}/{vidSummary.totalVideos} videos • {vidSummary.watchPercent}% ({vidSummary.watchedMinutes}/{vidSummary.totalMinutes}m)</span>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {/* Col 3: Quality Index */}
-              <div>
-                <div style={{ fontSize: '14px', fontWeight: '800', color: '#0B122F' }}>{app.qualityRating}</div>
-                <div style={{ fontSize: '11px', color: '#10B981', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
-                  <CheckCircle2 size={12} /> {app.passRate} first-time pass
-                </div>
-              </div>
-
-              {/* Col 4: Employer Placement */}
-              <div>
-                <div style={{ fontSize: '12.5px', fontWeight: '600', color: '#0B122F' }}>
-                  {app.employerInterest}
-                </div>
-                <div style={{ marginTop: '4px' }}>
-                  <span style={{
-                    fontSize: '11px',
-                    fontWeight: '700',
-                    padding: '3px 8px',
-                    borderRadius: '100px',
-                    backgroundColor: app.status === 'Placed / Hired' ? '#ECFDF5' : app.status === 'Ready for Sponsor' ? '#EFF6FF' : '#F1F5F9',
-                    color: app.status === 'Placed / Hired' ? '#059669' : app.status === 'Ready for Sponsor' ? '#2563EB' : '#4B5563'
-                  }}>
-                    {app.status}
-                  </span>
-                </div>
-              </div>
-
-              {/* Col 5: Actions */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px' }} onClick={(e) => e.stopPropagation()}>
-                <button
-                  onClick={() => toggleEndorsement(app.id)}
+            <div style={{ divideY: '1px solid rgba(226, 228, 238, 0.6)' }}>
+              {filteredApprentices.map((app) => (
+                <div
+                  key={app.id}
                   style={{
-                    padding: '7px 14px',
-                    borderRadius: '8px',
-                    border: '1px solid',
-                    borderColor: app.endorsed ? '#10B981' : '#304FE8',
-                    backgroundColor: app.endorsed ? '#ECFDF5' : '#FFFFFF',
-                    color: app.endorsed ? '#059669' : '#304FE8',
-                    fontSize: '12px',
-                    fontWeight: '700',
-                    cursor: 'pointer',
-                    display: 'flex',
+                    padding: '18px 24px',
+                    display: 'grid',
+                    gridTemplateColumns: '2.5fr 2fr 1.5fr 1.5fr 1.5fr',
                     alignItems: 'center',
-                    gap: '6px'
-                  }}
-                >
-                  <Award size={13} />
-                  {app.endorsed ? 'Endorsed' : 'Endorse'}
-                </button>
-                <button
-                  onClick={() => setSelectedApprentice(app)}
-                  style={{
-                    padding: '7px 10px',
-                    borderRadius: '8px',
-                    border: '1px solid rgba(226, 228, 238, 0.85)',
-                    backgroundColor: '#FFFFFF',
-                    color: '#687588',
-                    fontSize: '12px',
-                    fontWeight: '600',
+                    borderBottom: '1px solid rgba(226, 228, 238, 0.6)',
+                    transition: 'background-color 0.15s ease',
                     cursor: 'pointer'
                   }}
-                  title="View Logbook"
+                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'rgba(248, 250, 252, 0.75)')}
+                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                  onClick={() => setSelectedApprentice(app)}
                 >
-                  <FileText size={15} />
-                </button>
-              </div>
+                  {/* Col 1: Apprentice info */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                    <img
+                      src={app.avatar}
+                      alt={app.name}
+                      style={{ width: '44px', height: '44px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #FFFFFF', boxShadow: '0 2px 6px rgba(0,0,0,0.1)' }}
+                    />
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '14.5px', fontWeight: '700', color: '#0B122F' }}>{app.name}</span>
+                        <span
+                          style={{
+                            padding: '2px 7px',
+                            borderRadius: '4px',
+                            backgroundColor: app.learnerType === 'Company Employee' ? '#EEF2FF' : '#F1F5F9',
+                            color: app.learnerType === 'Company Employee' ? '#304FE8' : '#475569',
+                            fontSize: '10.5px',
+                            fontWeight: '700'
+                          }}
+                        >
+                          {app.learnerType}
+                        </span>
+                        {app.endorsed && (
+                          <span title="Master Endorsed" style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', padding: '2px 6px', borderRadius: '4px', backgroundColor: '#ECFDF5', color: '#059669', fontSize: '10.5px', fontWeight: '700' }}>
+                            <ShieldCheck size={12} /> Master Seal
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#687588', marginTop: '2px' }}>
+                        {app.apprenticeId} • {app.track}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Col 2: Milestone, Labs & Video Watch Progress */}
+                  {(() => {
+                    const vidSummary = videoProgressService.getApprenticeVideoSummary(app.id, app.track, app.progress);
+                    return (
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px', maxWidth: '200px' }}>
+                          <span style={{ fontSize: '12px', fontWeight: '600', color: '#0B122F' }}>{app.level}</span>
+                          <span style={{ fontSize: '11.5px', fontWeight: '700', color: '#304FE8' }}>{app.completedLabs}/{app.totalLabs} Labs</span>
+                        </div>
+                        <div style={{ width: '200px', height: '6px', borderRadius: '100px', backgroundColor: '#F1F5F9', overflow: 'hidden' }}>
+                          <div style={{ width: `${vidSummary.watchPercent}%`, height: '100%', backgroundColor: vidSummary.watchPercent >= 90 ? '#10B981' : '#304FE8', borderRadius: '100px' }} />
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', color: '#64748B', fontWeight: '600', marginTop: '5px' }}>
+                          <Video size={11.5} style={{ color: '#304FE8', flexShrink: 0 }} />
+                          <span>{vidSummary.watchedVideos}/{vidSummary.totalVideos} videos • {vidSummary.watchPercent}% ({vidSummary.watchedMinutes}/{vidSummary.totalMinutes}m)</span>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* Col 3: Quality Index */}
+                  <div>
+                    <div style={{ fontSize: '14px', fontWeight: '800', color: '#0B122F' }}>{app.qualityRating}</div>
+                    <div style={{ fontSize: '11px', color: '#10B981', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
+                      <CheckCircle2 size={12} /> {app.passRate} first-time pass
+                    </div>
+                  </div>
+
+                  {/* Col 4: Employer Placement */}
+                  <div>
+                    <div style={{ fontSize: '12.5px', fontWeight: '600', color: '#0B122F' }}>
+                      {app.employerInterest}
+                    </div>
+                    <div style={{ marginTop: '4px' }}>
+                      <span style={{
+                        fontSize: '11px',
+                        fontWeight: '700',
+                        padding: '3px 8px',
+                        borderRadius: '100px',
+                        backgroundColor: app.status === 'Placed / Hired' ? '#ECFDF5' : app.status === 'Ready for Sponsor' ? '#EFF6FF' : '#F1F5F9',
+                        color: app.status === 'Placed / Hired' ? '#059669' : app.status === 'Ready for Sponsor' ? '#2563EB' : '#4B5563'
+                      }}>
+                        {app.status}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Col 5: Actions */}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px' }} onClick={(e) => e.stopPropagation()}>
+                    <button
+                      onClick={() => toggleEndorsement(app.id)}
+                      style={{
+                        padding: '7px 14px',
+                        borderRadius: '8px',
+                        border: '1px solid',
+                        borderColor: app.endorsed ? '#10B981' : '#304FE8',
+                        backgroundColor: app.endorsed ? '#ECFDF5' : '#FFFFFF',
+                        color: app.endorsed ? '#059669' : '#304FE8',
+                        fontSize: '12px',
+                        fontWeight: '700',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '6px'
+                      }}
+                    >
+                      <Award size={13} />
+                      {app.endorsed ? 'Endorsed' : 'Endorse'}
+                    </button>
+                    <button
+                      onClick={() => setSelectedApprentice(app)}
+                      style={{
+                        padding: '7px 10px',
+                        borderRadius: '8px',
+                        border: '1px solid rgba(226, 228, 238, 0.85)',
+                        backgroundColor: '#FFFFFF',
+                        color: '#687588',
+                        fontSize: '12px',
+                        fontWeight: '600',
+                        cursor: 'pointer'
+                      }}
+                      title="View Logbook"
+                    >
+                      <FileText size={15} />
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
           </div>
         </div>
       </div>
@@ -539,69 +539,180 @@ export default function ApprenticesView() {
             style={{
               backgroundColor: '#FFFFFF',
               borderRadius: '20px',
-              maxWidth: '640px',
-              width: '100%',
-              padding: '28px 32px',
-              boxShadow: '0 20px 40px rgba(11, 18, 47, 0.16)',
+              maxWidth: '1040px',
+              width: '94vw',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+              padding: '28px 34px',
+              boxShadow: '0 24px 54px rgba(11, 18, 47, 0.2)',
               position: 'relative'
             }}
             onClick={(e) => e.stopPropagation()}
           >
             <button
               onClick={() => setSelectedApprentice(null)}
-              style={{ position: 'absolute', top: '20px', right: '20px', background: 'none', border: 'none', color: '#687588', cursor: 'pointer' }}
+              style={{ position: 'absolute', top: '22px', right: '24px', background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '8px', width: '34px', height: '34px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#687588', cursor: 'pointer' }}
             >
-              <X size={20} />
+              <X size={18} />
             </button>
 
             {/* Apprentice Header */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '20px' }}>
-              <img
-                src={selectedApprentice.avatar}
-                alt={selectedApprentice.name}
-                style={{ width: '56px', height: '56px', borderRadius: '50%', objectFit: 'cover', border: '3px solid #EEF2FF' }}
-              />
-              <div>
-                <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0B122F', margin: 0 }}>
-                  {selectedApprentice.name}
-                </h3>
-                <div style={{ fontSize: '13px', color: '#687588', marginTop: '2px' }}>
-                  {selectedApprentice.apprenticeId} • {selectedApprentice.track}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px', paddingBottom: '20px', marginBottom: '22px', borderBottom: '1px solid #E2E8F0', paddingRight: '44px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                <img
+                  src={selectedApprentice.avatar}
+                  alt={selectedApprentice.name}
+                  style={{ width: '60px', height: '60px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #E2E8F0' }}
+                />
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                    <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#0B122F', margin: 0 }}>
+                      {selectedApprentice.name}
+                    </h3>
+                    <span style={{
+                      fontSize: '11px',
+                      fontWeight: '700',
+                      padding: '3px 9px',
+                      borderRadius: '999px',
+                      backgroundColor: selectedApprentice.status === 'Placed / Hired' ? '#ECFDF5' : '#EEF2FF',
+                      color: selectedApprentice.status === 'Placed / Hired' ? '#059669' : '#304FE8'
+                    }}>
+                      {selectedApprentice.status}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '13.5px', color: '#64748B', marginTop: '3px' }}>
+                    {selectedApprentice.apprenticeId} • {selectedApprentice.track} • {selectedApprentice.level}
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* Key Metrics Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '12px', marginBottom: '20px' }}>
-              <div style={{ backgroundColor: '#F8FAFC', padding: '14px', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
-                <div style={{ fontSize: '11px', color: '#687588', fontWeight: '600', textTransform: 'uppercase' }}>Labs Completed</div>
-                <div style={{ fontSize: '18px', fontWeight: '800', color: '#0B122F', marginTop: '4px' }}>
-                  {selectedApprentice.completedLabs} / {selectedApprentice.totalLabs}
-                </div>
-              </div>
-              <div style={{ backgroundColor: '#F8FAFC', padding: '14px', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
-                <div style={{ fontSize: '11px', color: '#687588', fontWeight: '600', textTransform: 'uppercase' }}>JIS Quality Index</div>
-                <div style={{ fontSize: '18px', fontWeight: '800', color: '#304FE8', marginTop: '4px' }}>
-                  {selectedApprentice.qualityRating}
-                </div>
-              </div>
-              <div style={{ backgroundColor: '#F8FAFC', padding: '14px', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
-                <div style={{ fontSize: '11px', color: '#687588', fontWeight: '600', textTransform: 'uppercase' }}>Employer Match</div>
-                <div style={{ fontSize: '18px', fontWeight: '800', color: '#10B981', marginTop: '4px' }}>
-                  98%
-                </div>
-              </div>
-            </div>
+            {/* 2-Column Spacious Logbook Body */}
+            {(() => {
+              const watchDetails = videoProgressService.getApprenticeDetailedWatchList(
+                selectedApprentice.id,
+                selectedApprentice.track,
+                selectedApprentice.progress
+              );
+              const { summary, items } = watchDetails;
+              return (
+                <div className="logbook-modal-grid" style={{ display: 'grid', gridTemplateColumns: '340px 1fr', gap: '24px', alignItems: 'start', marginBottom: '24px' }}>
+                  {/* Left Column: 2x2 KPIs + Master Logbook */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                      <div style={{ backgroundColor: '#FFFFFF', padding: '14px 16px', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
+                        <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase' }}>Labs Completed</div>
+                        <div style={{ fontSize: '19px', fontWeight: '800', color: '#0B122F', marginTop: '4px' }}>
+                          {selectedApprentice.completedLabs} / {selectedApprentice.totalLabs}
+                        </div>
+                      </div>
+                      <div style={{ backgroundColor: '#FFFFFF', padding: '14px 16px', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
+                        <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase' }}>Videos Watched</div>
+                        <div style={{ fontSize: '19px', fontWeight: '800', color: '#304FE8', marginTop: '4px' }}>
+                          {summary.watchedVideos} / {summary.totalVideos} <span style={{ fontSize: '13px', fontWeight: '700' }}>({summary.watchPercent}%)</span>
+                        </div>
+                      </div>
+                      <div style={{ backgroundColor: '#FFFFFF', padding: '14px 16px', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
+                        <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase' }}>JIS Quality</div>
+                        <div style={{ fontSize: '19px', fontWeight: '800', color: '#0B122F', marginTop: '4px' }}>
+                          {selectedApprentice.qualityRating}
+                        </div>
+                      </div>
+                      <div style={{ backgroundColor: '#FFFFFF', padding: '14px 16px', borderRadius: '12px', border: '1px solid #E2E8F0' }}>
+                        <div style={{ fontSize: '11px', color: '#64748B', fontWeight: '700', textTransform: 'uppercase' }}>Employer Match</div>
+                        <div style={{ fontSize: '19px', fontWeight: '800', color: '#059669', marginTop: '4px' }}>
+                          98%
+                        </div>
+                      </div>
+                    </div>
 
-            {/* Master Logbook Observations */}
-            <div style={{ marginBottom: '24px' }}>
-              <h4 style={{ fontSize: '13px', fontWeight: '700', color: '#0B122F', textTransform: 'uppercase', letterSpacing: '0.03em', marginBottom: '8px' }}>
-                Master Craftsman Technical Logbook
-              </h4>
-              <div style={{ backgroundColor: '#F8FAFC', padding: '14px 18px', borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '13.5px', color: '#334155', lineHeight: '1.6' }}>
-                {selectedApprentice.logbookSummary}
-              </div>
-            </div>
+                    <div>
+                      <h4 style={{ fontSize: '12px', fontWeight: '700', color: '#0B122F', textTransform: 'uppercase', letterSpacing: '0.04em', margin: '0 0 8px 0' }}>
+                        Master Craftsman Technical Logbook
+                      </h4>
+                      <div style={{ backgroundColor: '#FFFFFF', padding: '16px 18px', borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '13.5px', color: '#334155', lineHeight: '1.65' }}>
+                        {selectedApprentice.logbookSummary}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right Column: Spacious Per-Video & Content Watch Log */}
+                  <div style={{ border: '1px solid #E2E8F0', borderRadius: '14px', overflow: 'hidden', backgroundColor: '#FFFFFF' }}>
+                    <div style={{ padding: '14px 18px', borderBottom: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+                      <h4 style={{ fontSize: '13px', fontWeight: '800', color: '#0B122F', textTransform: 'uppercase', letterSpacing: '0.03em', margin: 0 }}>
+                        Watched Videos & Course Content
+                      </h4>
+                      <span style={{ fontSize: '12px', fontWeight: '700', color: '#304FE8', padding: '3px 10px', borderRadius: '999px', border: '1px solid #CBD5E1', backgroundColor: '#FFFFFF' }}>
+                        {summary.watchedMinutes} / {summary.totalMinutes} min watched
+                      </span>
+                    </div>
+
+                    <div>
+                      {items.map((item, idx) => (
+                        <div
+                          key={item.id}
+                          style={{
+                            padding: '14px 18px',
+                            borderBottom: idx < items.length - 1 ? '1px solid #F1F5F9' : 'none',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '16px'
+                          }}
+                        >
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                              <span
+                                style={{
+                                  fontSize: '10px',
+                                  fontWeight: '800',
+                                  padding: '2px 7px',
+                                  borderRadius: '4px',
+                                  textTransform: 'uppercase',
+                                  flexShrink: 0,
+                                  backgroundColor: item.type === 'video' ? '#EEF2FF' : '#F1F5F9',
+                                  color: item.type === 'video' ? '#304FE8' : '#475569'
+                                }}
+                              >
+                                {item.type}
+                              </span>
+                              <span style={{ fontSize: '13.5px', fontWeight: '700', color: '#0B122F', lineHeight: '1.35' }}>
+                                {item.title}
+                              </span>
+                            </div>
+                            <div style={{ fontSize: '12px', color: '#64748B' }}>
+                              {item.type === 'video'
+                                ? `${item.watchedMinutes} of ${item.totalMinutes} min watched`
+                                : item.durationLabel}
+                            </div>
+                          </div>
+
+                          <div style={{ width: '145px', flexShrink: 0, textAlign: 'right' }}>
+                            <div style={{ fontSize: '12px', fontWeight: '700', color: item.completed ? '#059669' : item.percent > 0 ? '#304FE8' : '#94A3B8', marginBottom: '5px' }}>
+                              {item.completed
+                                ? (item.type === 'video' ? '100% Watched' : 'Completed')
+                                : item.percent > 0
+                                ? `${item.percent}% Watched`
+                                : 'Not started'}
+                            </div>
+                            <div style={{ width: '100%', height: '6px', borderRadius: '999px', backgroundColor: '#E2E8F0', overflow: 'hidden' }}>
+                              <div
+                                style={{
+                                  width: `${item.percent}%`,
+                                  height: '100%',
+                                  borderRadius: '999px',
+                                  backgroundColor: item.completed ? '#10B981' : '#304FE8'
+                                }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Modal Bottom Actions */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '12px', paddingTop: '16px', borderTop: '1px solid #E2E8F0' }}>
@@ -634,6 +745,14 @@ export default function ApprenticesView() {
           </div>
         </div>
       )}
+
+      <style>{`
+        @media (max-width: 820px) {
+          .logbook-modal-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }

@@ -578,7 +578,12 @@ export default function ManageCoursesView() {
                   color: '#0F172A',
                   lineHeight: '1.35',
                   letterSpacing: '-0.015em',
-                  margin: '0 0 8px 0'
+                  margin: '0 0 8px 0',
+                  minHeight: '46px',
+                  display: '-webkit-box',
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: 'vertical',
+                  overflow: 'hidden'
                 }}
               >
                 {course.title}
@@ -593,11 +598,14 @@ export default function ManageCoursesView() {
                       style={{
                         display: 'flex',
                         alignItems: 'center',
-                        flexWrap: 'wrap',
-                        gap: '6px',
-                        fontSize: '12.5px',
+                        flexWrap: 'nowrap',
+                        gap: '5px',
+                        fontSize: '12px',
                         color: '#64748B',
-                        marginBottom: '16px'
+                        marginBottom: '16px',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis'
                       }}
                     >
                       <BookOpen size={13.5} style={{ color: '#94A3B8', flexShrink: 0 }} />
@@ -610,7 +618,7 @@ export default function ManageCoursesView() {
                       </span>
                       <span style={{ color: '#CBD5E1' }}>•</span>
                       <span>
-                        <strong style={{ color: '#334155', fontWeight: '600' }}>{course.capstonesCount}</strong> JIS capstones
+                        <strong style={{ color: '#334155', fontWeight: '600' }}>{course.capstonesCount}</strong> capstones
                       </span>
                       <span style={{ color: '#CBD5E1' }}>•</span>
                       <span
@@ -636,9 +644,7 @@ export default function ManageCoursesView() {
                         style={{
                           display: 'grid',
                           gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-                          gap: '8px',
-                          paddingBottom: '10px',
-                          borderBottom: '1px solid #E2E8F0'
+                          gap: '8px'
                         }}
                       >
                         <div>
@@ -681,38 +687,6 @@ export default function ManageCoursesView() {
                             )}
                           </div>
                         </div>
-                      </div>
-
-                      {/* Video Watch Completion Bar */}
-                      <div style={{ paddingTop: '10px', paddingBottom: '10px', borderBottom: '1px solid #E2E8F0' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '11.5px', marginBottom: '5px' }}>
-                          <span style={{ fontWeight: '600', color: '#64748B', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                            <Video size={12} style={{ color: '#304FE8' }} />
-                            Avg Video Watch ({videoAnalytics.totalVideos} videos)
-                          </span>
-                          <span style={{ fontWeight: '700', color: '#304FE8' }}>
-                            {videoAnalytics.avgCompletionPercent}%
-                          </span>
-                        </div>
-                        <div style={{ width: '100%', height: '5px', backgroundColor: '#E2E8F0', borderRadius: '999px', overflow: 'hidden' }}>
-                          <div style={{ width: `${videoAnalytics.avgCompletionPercent}%`, height: '100%', backgroundColor: '#304FE8', borderRadius: '999px', transition: 'width 0.3s ease' }} />
-                        </div>
-                      </div>
-
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          paddingTop: '10px'
-                        }}
-                      >
-                        <span style={{ fontSize: '11.5px', fontWeight: '600', color: '#64748B' }}>
-                          Monthly Revenue
-                        </span>
-                        <span style={{ fontSize: '14px', fontWeight: '700', color: '#0F172A' }}>
-                          {course.monthlyRevenue}
-                        </span>
                       </div>
                     </div>
                   </>

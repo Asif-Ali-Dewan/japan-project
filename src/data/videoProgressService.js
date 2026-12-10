@@ -269,5 +269,72 @@ export const videoProgressService = {
       watchedMinutes,
       totalMinutes
     };
+  },
+
+  // Detailed per-video & content breakdown for Employer "View Logbook" modal
+  getApprenticeDetailedWatchList: (apprenticeId, courseTitle, fallbackProgress = 75) => {
+    const materials = courseContentService.getMaterialsByCourse(courseTitle);
+    const videos = materials.filter((m) => m.type === 'video');
+    const summary = videoProgressService.getApprenticeVideoSummary(apprenticeId, courseTitle, fallbackProgress);
+
+    const items = materials.map((mat, idx) => {
+      const totalMinutes = mat.type === 'video' ? Math.round(parseDurationSeconds(mat.duration) / 60) : 0;
+
+      if (apprenticeId === 'app-1' && mat.type === 'video') {
+        const prog = videoProgressService.getVideoProgress(courseTitle, mat.id, mat.duration);
+        return {
+          id: mat.id,
+          title: mat.title,
+          type: mat.type,
+          durationLabel: mat.duration || '30 min',
+          percent: prog.percent,
+          watchedMinutes: Math.round((prog.completed ? prog.durationSeconds : prog.watchedSeconds) / 60),
+          totalMinutes: Math.round(prog.durationSeconds / 60),
+          completed: prog.completed,
+          lastWatchedAt: prog.lastWatchedAt
+        };
+      }
+
+      if (mat.type === 'video') {
+        const vidIndex = videos.findIndex((v) => v.id === mat.id);
+        const stepSize = videos.length > 0 ? 100 / videos.length : 100;
+        const threshold = vidIndex * stepSize;
+        let percent = 0;
+        if (fallbackProgress >= threshold + stepSize) {
+          percent = 100;
+        } else if (fallbackProgress > threshold) {
+          percent = Math.min(95, Math.max(15, Math.round(((fallbackProgress - threshold) / stepSize) * 100)));
+        }
+        const completed = percent >= 90;
+        const finalPct = completed ? 100 : percent;
+        return {
+          id: mat.id,
+          title: mat.title,
+          type: mat.type,
+          durationLabel: mat.duration || '30 min',
+          percent: finalPct,
+          watchedMinutes: Math.round((finalPct / 100) * totalMinutes),
+          totalMinutes,
+          completed,
+          lastWatchedAt: finalPct > 0 ? (completed ? 'Completed' : 'In progress') : null
+        };
+      }
+
+      // Non-video content (PDF, Text, Assignment)
+      const contentCompleted = fallbackProgress >= 50 + idx * 10;
+      return {
+        id: mat.id,
+        title: mat.title,
+        type: mat.type,
+        durationLabel: mat.readTime || mat.fileSize || mat.dueDate || 'Module',
+        percent: contentCompleted ? 100 : 0,
+        watchedMinutes: 0,
+        totalMinutes: 0,
+        completed: contentCompleted,
+        lastWatchedAt: contentCompleted ? 'Reviewed' : null
+      };
+    });
+
+    return { summary, items };
   }
 };

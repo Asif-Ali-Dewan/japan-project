@@ -15,7 +15,10 @@ import {
   X,
   ClipboardCheck,
   ExternalLink,
-  Layers
+  Layers,
+  Pause,
+  Volume2,
+  Maximize2
 } from 'lucide-react';
 import { courseContentService } from '../../data/courseContentService';
 import { badgesService } from '../../data/badgesService';
@@ -37,15 +40,40 @@ export default function MyLearningView({ onNavigate }) {
   const [classroomMaterials, setClassroomMaterials] = useState([]);
   const [activeLesson, setActiveLesson] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
+  const [isPlayingVideo, setIsPlayingVideo] = useState(false);
+  const [playbackSpeed, setPlaybackSpeed] = useState(1);
 
   useEffect(() => {
-    if (!selectedCourseForClassroom) return;
+    if (!selectedCourseForClassroom) {
+      setIsPlayingVideo(false);
+      return;
+    }
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setSelectedCourseForClassroom(null);
+      if (e.key === 'Escape') {
+        setIsPlayingVideo(false);
+        setSelectedCourseForClassroom(null);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedCourseForClassroom]);
+
+  // Live playback tick for studio video player
+  useEffect(() => {
+    if (!isPlayingVideo || !selectedCourseForClassroom || !activeLesson || activeLesson.type !== 'video') return;
+    if (activeLesson.videoUrl) return;
+    const totalSec = parseDurationSeconds(activeLesson.duration);
+    const interval = setInterval(() => {
+      const current = videoProgressService.getVideoProgress(selectedCourseForClassroom.title, activeLesson.id, activeLesson.duration);
+      const nextSec = Math.min(totalSec, (current.watchedSeconds || 0) + 15 * playbackSpeed);
+      videoProgressService.updateVideoWatchTime(selectedCourseForClassroom.title, activeLesson.id, nextSec, totalSec);
+      if (nextSec >= totalSec) {
+        setIsPlayingVideo(false);
+        triggerToast(`Completed "${activeLesson.title}"!`);
+      }
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [isPlayingVideo, selectedCourseForClassroom, activeLesson, playbackSpeed]);
 
   const triggerToast = (msg) => {
     setToastMessage(msg);
@@ -64,6 +92,7 @@ export default function MyLearningView({ onNavigate }) {
     }
     setClassroomMaterials(mats);
     setActiveLesson(mats.length > 0 ? mats[0] : null);
+    setIsPlayingVideo(false);
   };
 
   // -------------------------------------------------------------------------
@@ -818,10 +847,10 @@ export default function MyLearningView({ onNavigate }) {
             style={{
               backgroundColor: '#FFFFFF',
               borderRadius: '24px',
-              width: '1000px',
-              maxWidth: '100%',
-              height: '85vh',
-              maxHeight: '750px',
+              width: '94vw',
+              maxWidth: '1320px',
+              height: '90vh',
+              maxHeight: '900px',
               display: 'flex',
               flexDirection: 'column',
               boxShadow: '0 24px 60px rgba(11, 18, 47, 0.3)',
@@ -835,7 +864,7 @@ export default function MyLearningView({ onNavigate }) {
               style={{
                 padding: '20px 28px',
                 borderBottom: '1px solid #E2E8F0',
-                backgroundColor: '#F8FAFC',
+                backgroundColor: '#FFFFFF',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -884,7 +913,7 @@ export default function MyLearningView({ onNavigate }) {
               <div
                 className="classroom-syllabus"
                 style={{
-                  width: '320px',
+                  width: '350px',
                   borderRight: '1px solid #E2E8F0',
                   backgroundColor: '#FFFFFF',
                   display: 'flex',
@@ -1002,7 +1031,7 @@ export default function MyLearningView({ onNavigate }) {
               </div>
 
               {/* Right Column: Active Content Viewer */}
-              <div style={{ flex: 1, overflowY: 'auto', padding: '28px 32px', backgroundColor: '#F8FAFC' }}>
+              <div style={{ flex: 1, minWidth: 0, overflowY: 'auto', padding: '28px 32px', backgroundColor: '#FFFFFF' }}>
                 {activeLesson ? (
                   <div>
                     {/* Header of Active Lesson */}
@@ -1019,14 +1048,21 @@ export default function MyLearningView({ onNavigate }) {
                       {activeLesson.title}
                     </h2>
 
-                    {/* 1. VIDEO VIEWER */}
+                    {/* 1. YOUTUBE-STYLE 16:9 VIDEO VIEWER */}
                     {activeLesson.type === 'video' && (() => {
                       const vidProg = videoProgressService.getVideoProgress(selectedCourseForClassroom.title, activeLesson.id, activeLesson.duration);
                       const totalSec = vidProg.durationSeconds || parseDurationSeconds(activeLesson.duration);
+                      const watchedSec = vidProg.completed ? totalSec : (vidProg.watchedSeconds || 0);
+                      const fmtTime = (secs) => {
+                        const m = Math.floor(secs / 60);
+                        const s = Math.floor(secs % 60);
+                        return `${m}:${s < 10 ? '0' : ''}${s}`;
+                      };
+
                       return (
-                        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '24px', border: '1px solid #E2E8F0', boxShadow: '0 2px 8px rgba(11, 18, 47, 0.04)' }}>
+                        <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '20px', border: '1px solid #E2E8F0' }}>
                           {activeLesson.videoUrl && (activeLesson.videoUrl.startsWith('blob:') || activeLesson.videoUrl.match(/\.(mp4|webm|ogg)$/i)) ? (
-                            <div style={{ position: 'relative', width: '100%', height: '360px', backgroundColor: '#0B122F', borderRadius: '12px', overflow: 'hidden', marginBottom: '16px' }}>
+                            <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 9', maxHeight: '460px', backgroundColor: '#000000', borderRadius: '12px', overflow: 'hidden', marginBottom: '18px' }}>
                               <video
                                 src={activeLesson.videoUrl}
                                 controls
@@ -1050,55 +1086,168 @@ export default function MyLearningView({ onNavigate }) {
                               />
                             </div>
                           ) : (
-                            <div style={{ backgroundColor: '#0F172A', borderRadius: '12px', padding: '24px', color: '#FFFFFF', marginBottom: '16px' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '11.5px', fontWeight: '700', color: '#93C5FD' }}>
-                                  <Play size={14} /> Workshop Studio Stream • {activeLesson.duration || '30 min'}
-                                </span>
-                                <span style={{ fontSize: '12px', fontWeight: '700', color: vidProg.completed ? '#34D399' : '#E2E8F0' }}>
-                                  {formatMinutes(vidProg.watchedSeconds)} / {formatMinutes(totalSec)} ({vidProg.percent}%)
-                                </span>
-                              </div>
-                              <input
-                                type="range"
-                                min={0}
-                                max={100}
-                                value={vidProg.percent}
-                                onChange={(e) => {
-                                  const pct = Number(e.target.value);
-                                  videoProgressService.updateVideoWatchTime(
-                                    selectedCourseForClassroom.title,
-                                    activeLesson.id,
-                                    (pct / 100) * totalSec,
-                                    totalSec
-                                  );
+                            <div
+                              style={{
+                                position: 'relative',
+                                width: '100%',
+                                aspectRatio: '16 / 9',
+                                maxHeight: '460px',
+                                backgroundColor: '#0B122F',
+                                borderRadius: '12px',
+                                overflow: 'hidden',
+                                marginBottom: '18px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                userSelect: 'none'
+                              }}
+                            >
+                              {/* Course Video Backdrop */}
+                              <img
+                                src={selectedCourseForClassroom.image}
+                                alt={activeLesson.title}
+                                style={{
+                                  position: 'absolute',
+                                  inset: 0,
+                                  width: '100%',
+                                  height: '100%',
+                                  objectFit: 'cover',
+                                  opacity: isPlayingVideo ? 0.45 : 0.35,
+                                  filter: isPlayingVideo ? 'none' : 'brightness(0.8)',
+                                  transition: 'all 0.3s ease'
                                 }}
-                                style={{ width: '100%', accentColor: '#3B82F6', cursor: 'pointer' }}
-                                aria-label="Video watch progress"
                               />
-                              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#94A3B8', marginTop: '6px' }}>
-                                <span>Drag slider to simulate watch time or use controls below</span>
-                                <span>{vidProg.completed ? 'Completed' : 'In Progress'}</span>
+                              <div
+                                style={{
+                                  position: 'absolute',
+                                  inset: 0,
+                                  background: 'linear-gradient(180deg, rgba(11, 18, 47, 0.35) 0%, rgba(11, 18, 47, 0.15) 45%, rgba(0, 0, 0, 0.88) 100%)'
+                                }}
+                              />
+
+                              {/* Top-Left Studio Badge */}
+                              <div style={{ position: 'absolute', top: '16px', left: '18px', zIndex: 2, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <span style={{ padding: '4px 10px', borderRadius: '6px', backgroundColor: 'rgba(0, 0, 0, 0.65)', color: '#FFFFFF', fontSize: '11.5px', fontWeight: '700', backdropFilter: 'blur(6px)' }}>
+                                  HD 1080p • {activeLesson.badge || 'Workshop Video'}
+                                </span>
+                                {isPlayingVideo && (
+                                  <span style={{ padding: '4px 9px', borderRadius: '6px', backgroundColor: '#DC2626', color: '#FFFFFF', fontSize: '11px', fontWeight: '800' }}>
+                                    PLAYING
+                                  </span>
+                                )}
+                              </div>
+
+                              {/* Center YouTube-Style Play / Pause Button */}
+                              <button
+                                type="button"
+                                onClick={() => setIsPlayingVideo((p) => !p)}
+                                aria-label={isPlayingVideo ? 'Pause video' : 'Play video'}
+                                style={{
+                                  position: 'relative',
+                                  zIndex: 3,
+                                  width: '72px',
+                                  height: '50px',
+                                  borderRadius: '14px',
+                                  border: 'none',
+                                  backgroundColor: isPlayingVideo ? 'rgba(15, 23, 42, 0.78)' : '#DC2626',
+                                  color: '#FFFFFF',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  cursor: 'pointer',
+                                  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.45)',
+                                  transition: 'transform 0.15s ease, background-color 0.15s ease'
+                                }}
+                                onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.06)')}
+                                onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+                              >
+                                {isPlayingVideo ? <Pause size={24} fill="#FFFFFF" /> : <Play size={24} fill="#FFFFFF" style={{ marginLeft: '3px' }} />}
+                              </button>
+
+                              {/* Bottom YouTube-Style Control Bar */}
+                              <div
+                                style={{
+                                  position: 'absolute',
+                                  left: 0,
+                                  right: 0,
+                                  bottom: 0,
+                                  zIndex: 4,
+                                  padding: '10px 16px 12px 16px',
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  gap: '8px'
+                                }}
+                              >
+                                {/* Scrubber Bar */}
+                                <input
+                                  type="range"
+                                  min={0}
+                                  max={100}
+                                  value={vidProg.percent}
+                                  onChange={(e) => {
+                                    const pct = Number(e.target.value);
+                                    videoProgressService.updateVideoWatchTime(
+                                      selectedCourseForClassroom.title,
+                                      activeLesson.id,
+                                      (pct / 100) * totalSec,
+                                      totalSec
+                                    );
+                                  }}
+                                  style={{ width: '100%', accentColor: '#EF4444', cursor: 'pointer', height: '4px', margin: 0 }}
+                                  aria-label="Seek video timeline"
+                                />
+
+                                {/* Controls Row */}
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: '#FFFFFF' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                                    <button
+                                      type="button"
+                                      onClick={() => setIsPlayingVideo((p) => !p)}
+                                      style={{ background: 'none', border: 'none', color: '#FFFFFF', cursor: 'pointer', display: 'flex', padding: 0 }}
+                                    >
+                                      {isPlayingVideo ? <Pause size={18} /> : <Play size={18} fill="#FFFFFF" />}
+                                    </button>
+                                    <Volume2 size={17} color="#E2E8F0" />
+                                    <span style={{ fontSize: '12.5px', fontWeight: '600', color: '#F1F5F9', fontVariantNumeric: 'tabular-nums' }}>
+                                      {fmtTime(watchedSec)} / {fmtTime(totalSec)}
+                                    </span>
+                                  </div>
+
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                    <button
+                                      type="button"
+                                      onClick={() => setPlaybackSpeed((s) => (s === 1 ? 1.25 : s === 1.25 ? 1.5 : s === 1.5 ? 2 : 1))}
+                                      style={{
+                                        background: 'rgba(255, 255, 255, 0.16)',
+                                        border: 'none',
+                                        borderRadius: '4px',
+                                        color: '#FFFFFF',
+                                        fontSize: '11.5px',
+                                        fontWeight: '700',
+                                        padding: '2px 7px',
+                                        cursor: 'pointer'
+                                      }}
+                                    >
+                                      {playbackSpeed}x
+                                    </button>
+                                    <Maximize2 size={16} color="#E2E8F0" />
+                                  </div>
+                                </div>
                               </div>
                             </div>
                           )}
 
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: '10px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', marginBottom: '16px' }}>
-                            <span style={{ fontSize: '12.5px', fontWeight: '700', color: '#334155' }}>
-                              Watched: {formatMinutes(vidProg.watchedSeconds)} of {formatMinutes(totalSec)}
-                            </span>
-                            <span style={{ fontSize: '12.5px', fontWeight: '800', color: vidProg.completed ? '#059669' : '#304FE8' }}>
-                              {vidProg.percent}% Complete
-                            </span>
-                          </div>
+                          {/* Video Title, Watch Summary & Briefing */}
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', paddingBottom: '14px', marginBottom: '14px', borderBottom: '1px solid #E2E8F0' }}>
+                            <div>
+                              <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#0B122F', margin: '0 0 3px 0' }}>
+                                Instructor Laboratory Briefing
+                              </h4>
+                              <span style={{ fontSize: '12.5px', color: '#64748B', fontWeight: '600' }}>
+                                Watched {formatMinutes(watchedSec)} of {formatMinutes(totalSec)} ({vidProg.percent}%)
+                              </span>
+                            </div>
 
-                          <h4 style={{ fontSize: '15px', fontWeight: '800', color: '#0B122F', margin: '0 0 8px' }}>
-                            Instructor Laboratory Briefing
-                          </h4>
-                          <p style={{ fontSize: '13.5px', color: '#475569', lineHeight: '1.6', margin: '0 0 16px' }}>
-                            {activeLesson.description}
-                          </p>
-                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
                             <button
                               type="button"
                               onClick={() => {
@@ -1108,6 +1257,7 @@ export default function MyLearningView({ onNavigate }) {
                                   activeLesson.duration
                                 );
                                 if (updated.completed) {
+                                  setIsPlayingVideo(false);
                                   const res = badgesService.awardBadgeForCourse(selectedCourseForClassroom?.title || activeLesson.title);
                                   if (res.newlyAwarded) {
                                     triggerToast(`Completed! Earned "${res.newlyAwarded.title}" badge on your profile!`);
@@ -1121,46 +1271,24 @@ export default function MyLearningView({ onNavigate }) {
                               style={{
                                 padding: '9px 18px',
                                 borderRadius: '8px',
-                                border: 'none',
-                                backgroundColor: vidProg.completed ? '#059669' : '#10B981',
-                                color: '#FFFFFF',
+                                border: vidProg.completed ? '1px solid #BBF7D0' : 'none',
+                                backgroundColor: vidProg.completed ? '#ECFDF5' : '#10B981',
+                                color: vidProg.completed ? '#059669' : '#FFFFFF',
                                 fontSize: '13px',
                                 fontWeight: '700',
                                 cursor: 'pointer',
-                                display: 'flex',
+                                display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: '6px'
                               }}
                             >
-                              <CheckCircle2 size={15} /> {vidProg.completed ? 'Watched (Click to Reset)' : 'Mark Lesson as Watched'}
+                              <CheckCircle2 size={15} /> {vidProg.completed ? 'Watched ✓ (Reset)' : 'Mark Lesson as Watched'}
                             </button>
-                            {!vidProg.completed && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const nextPct = Math.min(100, vidProg.percent + 25);
-                                  videoProgressService.updateVideoWatchTime(
-                                    selectedCourseForClassroom.title,
-                                    activeLesson.id,
-                                    (nextPct / 100) * totalSec,
-                                    totalSec
-                                  );
-                                }}
-                                style={{
-                                  padding: '9px 14px',
-                                  borderRadius: '8px',
-                                  border: '1px solid #CBD5E1',
-                                  backgroundColor: '#FFFFFF',
-                                  color: '#334155',
-                                  fontSize: '12.5px',
-                                  fontWeight: '600',
-                                  cursor: 'pointer'
-                                }}
-                              >
-                                +25% Watch Time
-                              </button>
-                            )}
                           </div>
+
+                          <p style={{ fontSize: '13.5px', color: '#475569', lineHeight: '1.6', margin: 0 }}>
+                            {activeLesson.description}
+                          </p>
                         </div>
                       );
                     })()}
@@ -1186,16 +1314,16 @@ export default function MyLearningView({ onNavigate }) {
                     {/* 3. PDF VIEWER */}
                     {activeLesson.type === 'pdf' && (
                       <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '26px 30px', border: '1px solid #E2E8F0', boxShadow: '0 2px 8px rgba(11, 18, 47, 0.04)' }}>
-                        <div style={{ padding: '24px', borderRadius: '14px', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                            <div style={{ width: '52px', height: '52px', borderRadius: '12px', backgroundColor: '#DC2626', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                              <FileText size={26} />
+                        <div style={{ padding: '20px 22px', borderRadius: '14px', backgroundColor: '#FFFFFF', border: '1.5px solid #FECACA', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px', marginBottom: '20px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flex: 1, minWidth: '220px' }}>
+                            <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: '#DC2626', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                              <FileText size={24} />
                             </div>
-                            <div>
-                              <div style={{ fontSize: '15px', fontWeight: '800', color: '#991B1B' }}>
+                            <div style={{ minWidth: 0 }}>
+                              <div style={{ fontSize: '15px', fontWeight: '800', color: '#0B122F', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                 {activeLesson.fileName}
                               </div>
-                              <div style={{ fontSize: '12.5px', color: '#B91C1C', marginTop: '3px' }}>
+                              <div style={{ fontSize: '12.5px', color: '#64748B', marginTop: '3px' }}>
                                 {activeLesson.fileSize} • {activeLesson.pageCount} • Japanese Industrial Standard (JIS)
                               </div>
                             </div>
@@ -1204,7 +1332,7 @@ export default function MyLearningView({ onNavigate }) {
                           <button
                             type="button"
                             onClick={() => triggerToast(`Downloading ${activeLesson.fileName}...`)}
-                            style={{ padding: '10px 18px', borderRadius: '8px', border: '1px solid #DC2626', backgroundColor: '#FFFFFF', color: '#DC2626', fontSize: '13px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', boxShadow: '0 2px 6px rgba(220, 38, 38, 0.15)' }}
+                            style={{ padding: '10px 18px', borderRadius: '8px', border: '1px solid #DC2626', backgroundColor: '#FFFFFF', color: '#DC2626', fontSize: '13px', fontWeight: '700', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap', flexShrink: 0 }}
                           >
                             <Download size={15} /> Download PDF
                           </button>
