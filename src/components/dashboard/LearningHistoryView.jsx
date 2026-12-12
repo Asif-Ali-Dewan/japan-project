@@ -463,7 +463,7 @@ export default function LearningHistoryView({ onNavigate }) {
   };
 
   return (
-    <div style={{ maxWidth: '1280px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '28px' }}>
+    <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '28px' }}>
       {/* Toast Alert */}
       {toastMessage && (
         <div

@@ -197,7 +197,7 @@ export default function LearnersDirectoryView() {
   };
 
   return (
-    <div style={{ maxWidth: '1240px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '22px' }}>
+    <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '22px' }}>
       {toastMessage && (
         <div
           style={{
@@ -380,22 +380,23 @@ export default function LearnersDirectoryView() {
               >
                 <div>
                   {/* Top Row: Avatar + Name + Badges */}
-                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', marginBottom: '12px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px', marginBottom: '12px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
                       <img
                         src={lrn.avatar}
                         alt={lrn.name}
-                        style={{ width: '52px', height: '52px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #EEF2FF' }}
+                        style={{ width: '48px', height: '48px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #E2E8F0', flexShrink: 0 }}
                       />
-                      <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                          <h3 style={{ fontSize: '16px', fontWeight: '800', color: '#0B122F', margin: 0 }}>{lrn.name}</h3>
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <h3 style={{ fontSize: '15.5px', fontWeight: '800', color: '#0B122F', margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{lrn.name}</h3>
                           {lrn.endorsed && (
-                            <ShieldCheck size={15} color="#059669" title="Endorsed Profile" />
+                            <ShieldCheck size={15} color="#059669" title="Endorsed Profile" style={{ flexShrink: 0 }} />
                           )}
                         </div>
-                        <div style={{ fontSize: '12px', color: '#64748B', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px' }}>
-                          <MapPin size={12} /> {lrn.location}
+                        <div style={{ fontSize: '12px', color: '#64748B', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          <MapPin size={12} style={{ flexShrink: 0 }} />
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{lrn.location}</span>
                         </div>
                       </div>
                     </div>
@@ -408,16 +409,33 @@ export default function LearnersDirectoryView() {
                         borderRadius: '100px',
                         backgroundColor: st.bg,
                         color: st.color,
-                        whiteSpace: 'nowrap'
+                        whiteSpace: 'nowrap',
+                        flexShrink: 0
                       }}
                     >
                       {lrn.status}
                     </span>
                   </div>
 
-                  {/* Track & Type */}
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
-                    <span style={{ fontSize: '11.5px', fontWeight: '700', padding: '3px 9px', borderRadius: '6px', backgroundColor: '#EEF2FF', color: '#304FE8' }}>
+                  {/* Earned Course Badges (Directly under Profile Picture section) */}
+                  <div style={{ marginBottom: '14px', minHeight: '50px' }}>
+                    <div style={{ fontSize: '10.5px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', marginBottom: '7px' }}>
+                      Earned Course Badges
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}>
+                      {lrn.earnedBadges && lrn.earnedBadges.length > 0 ? (
+                        lrn.earnedBadges.map((b) => (
+                          <HexBadge key={b.id} badge={b} size={28} />
+                        ))
+                      ) : (
+                        <span style={{ fontSize: '11.5px', color: '#94A3B8' }}>No badges yet</span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Track & Type (Always 1 Clean Line) */}
+                  <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'nowrap', gap: '6px', marginBottom: '4px' }}>
+                    <span style={{ fontSize: '11.5px', fontWeight: '700', padding: '3px 9px', borderRadius: '6px', backgroundColor: '#EEF2FF', color: '#304FE8', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {lrn.track}
                     </span>
                     <span
@@ -426,51 +444,14 @@ export default function LearnersDirectoryView() {
                         fontWeight: '700',
                         padding: '3px 9px',
                         borderRadius: '6px',
+                        whiteSpace: 'nowrap',
+                        flexShrink: 0,
                         backgroundColor: lrn.learnerType === 'Company Employee' ? '#FEFCE8' : '#F1F5F9',
                         color: lrn.learnerType === 'Company Employee' ? '#B45309' : '#475569'
                       }}
                     >
                       {lrn.learnerType}
                     </span>
-                  </div>
-
-                  {/* Bio */}
-                  <p style={{ fontSize: '13px', color: '#475569', lineHeight: '1.5', margin: '0 0 14px' }}>
-                    {lrn.bio}
-                  </p>
-
-                  {/* Earned Course Badges Preview on Card */}
-                  {lrn.earnedBadges && lrn.earnedBadges.length > 0 && (
-                    <div style={{ marginBottom: '12px' }}>
-                      <div style={{ fontSize: '10.5px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', marginBottom: '7px' }}>
-                        Earned Course Badges
-                      </div>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}>
-                        {lrn.earnedBadges.map((b) => (
-                          <HexBadge key={b.id} badge={b} size={30} />
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Skills */}
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '14px' }}>
-                    {lrn.skills.map((skill) => (
-                      <span
-                        key={skill}
-                        style={{
-                          fontSize: '11px',
-                          fontWeight: '600',
-                          padding: '3px 8px',
-                          borderRadius: '6px',
-                          backgroundColor: '#F8FAFC',
-                          border: '1px solid #E2E8F0',
-                          color: '#334155'
-                        }}
-                      >
-                        {skill}
-                      </span>
-                    ))}
                   </div>
 
                   {/* Stats Strip */}
@@ -568,11 +549,11 @@ export default function LearnersDirectoryView() {
             style={{
               backgroundColor: '#FFFFFF',
               borderRadius: '20px',
-              maxWidth: '580px',
-              width: '100%',
+              maxWidth: '960px',
+              width: '92vw',
               maxHeight: '90vh',
               overflowY: 'auto',
-              padding: '28px',
+              padding: '32px 36px',
               boxShadow: '0 24px 60px rgba(0, 0, 0, 0.28)'
             }}
             onClick={(e) => e.stopPropagation()}
@@ -604,41 +585,10 @@ export default function LearnersDirectoryView() {
               </button>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', backgroundColor: '#F8FAFC', padding: '14px', borderRadius: '12px', marginBottom: '18px', textAlign: 'center' }}>
-              <div>
-                <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748B' }}>JIS SCORE</div>
-                <div style={{ fontSize: '18px', fontWeight: '800', color: '#059669' }}>{selectedLearner.score}</div>
-              </div>
-              <div>
-                <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748B' }}>LAB HOURS</div>
-                <div style={{ fontSize: '18px', fontWeight: '800', color: '#0B122F' }}>{selectedLearner.labHours}</div>
-              </div>
-              <div>
-                <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748B' }}>CERTIFICATES</div>
-                <div style={{ fontSize: '18px', fontWeight: '800', color: '#304FE8' }}>{selectedLearner.certificatesCount}</div>
-              </div>
-            </div>
-
-            <div style={{ marginBottom: '16px' }}>
-              <div style={{ fontSize: '12.5px', fontWeight: '800', color: '#0B122F', marginBottom: '6px' }}>Technical Summary</div>
-              <p style={{ fontSize: '13.5px', color: '#475569', lineHeight: '1.6', margin: 0 }}>{selectedLearner.bio}</p>
-            </div>
-
-            <div style={{ marginBottom: '22px' }}>
-              <div style={{ fontSize: '12.5px', fontWeight: '800', color: '#0B122F', marginBottom: '8px' }}>Verified Trade Skills</div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                {selectedLearner.skills.map((skill) => (
-                  <span key={skill} style={{ fontSize: '12px', fontWeight: '700', padding: '5px 11px', borderRadius: '8px', backgroundColor: '#EEF2FF', color: '#304FE8' }}>
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Earned Course Completion Badges inside View Profile Modal */}
+            {/* Earned Course Completion Badges directly under Profile Picture */}
             {selectedLearner.earnedBadges && selectedLearner.earnedBadges.length > 0 && (
-              <div style={{ marginBottom: '20px' }}>
-                <div style={{ fontSize: '12.5px', fontWeight: '800', color: '#0B122F', marginBottom: '10px' }}>
+              <div style={{ marginBottom: '20px', paddingBottom: '16px', borderBottom: '1px solid #F1F5F9' }}>
+                <div style={{ fontSize: '12px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.03em', marginBottom: '10px' }}>
                   Earned Course Badges ({selectedLearner.earnedBadges.length})
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
@@ -648,6 +598,52 @@ export default function LearnersDirectoryView() {
                 </div>
               </div>
             )}
+
+            <div className="learner-profile-modal-grid" style={{ display: 'grid', gridTemplateColumns: '1.25fr 1fr', gap: '24px', alignItems: 'start', marginBottom: '24px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', padding: '16px', borderRadius: '12px', textAlign: 'center' }}>
+                  <div>
+                    <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748B' }}>JIS SCORE</div>
+                    <div style={{ fontSize: '20px', fontWeight: '800', color: '#059669', marginTop: '3px' }}>{selectedLearner.score}</div>
+                  </div>
+                  <div style={{ borderLeft: '1px solid #E2E8F0' }}>
+                    <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748B' }}>LAB HOURS</div>
+                    <div style={{ fontSize: '20px', fontWeight: '800', color: '#0B122F', marginTop: '3px' }}>{selectedLearner.labHours}</div>
+                  </div>
+                  <div style={{ borderLeft: '1px solid #E2E8F0' }}>
+                    <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748B' }}>CERTIFICATES</div>
+                    <div style={{ fontSize: '20px', fontWeight: '800', color: '#304FE8', marginTop: '3px' }}>{selectedLearner.certificatesCount}</div>
+                  </div>
+                </div>
+
+                <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '18px' }}>
+                  <div style={{ fontSize: '12.5px', fontWeight: '800', color: '#0B122F', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.03em' }}>Technical Summary</div>
+                  <p style={{ fontSize: '14px', color: '#475569', lineHeight: '1.65', margin: 0 }}>{selectedLearner.bio}</p>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '18px' }}>
+                  <div style={{ fontSize: '12.5px', fontWeight: '800', color: '#0B122F', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.03em' }}>Verified Trade Skills</div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                    {selectedLearner.skills.map((skill) => (
+                      <span key={skill} style={{ fontSize: '12px', fontWeight: '700', padding: '5px 11px', borderRadius: '8px', backgroundColor: '#EEF2FF', color: '#304FE8' }}>
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '18px' }}>
+                  <div style={{ fontSize: '12.5px', fontWeight: '800', color: '#0B122F', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.03em' }}>Profile Details</div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px', color: '#334155' }}>
+                    <div><strong>Track:</strong> {selectedLearner.track}</div>
+                    <div><strong>Location:</strong> {selectedLearner.location}</div>
+                    <div><strong>Status:</strong> {selectedLearner.status}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
 
             {/* Send Message to Learner */}
             <form
@@ -703,6 +699,14 @@ export default function LearnersDirectoryView() {
           </div>
         </div>
       )}
+
+      <style>{`
+        @media (max-width: 780px) {
+          .learner-profile-modal-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }

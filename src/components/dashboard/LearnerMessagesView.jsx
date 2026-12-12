@@ -102,7 +102,7 @@ export default function LearnerMessagesView() {
   };
 
   return (
-    <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
+    <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto' }}>
       <div
         className={`learner-chat-shell ${mobileShowChat ? 'mobile-chat-active' : ''}`}
         style={{

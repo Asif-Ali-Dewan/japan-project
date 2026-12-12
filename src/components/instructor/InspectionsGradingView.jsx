@@ -124,7 +124,7 @@ export default function InspectionsGradingView() {
   });
 
   return (
-    <div style={{ maxWidth: '1240px', margin: '0 auto', paddingBottom: '60px' }}>
+    <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', paddingBottom: '16px' }}>
       {/* Toast Notification */}
       {toastMessage && (
         <div

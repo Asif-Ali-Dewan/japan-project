@@ -68,7 +68,7 @@ export default function InstructorEarningsView() {
   };
 
   return (
-    <div style={{ maxWidth: '1240px', margin: '0 auto', paddingBottom: '60px' }}>
+    <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', paddingBottom: '16px' }}>
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '28px', flexWrap: 'wrap', gap: '16px' }}>
         <div>

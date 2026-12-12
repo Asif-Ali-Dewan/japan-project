@@ -114,7 +114,7 @@ export default function InstructorHome({ onNavigate }) {
   ];
 
   return (
-    <div style={{ maxWidth: '1240px', margin: '0 auto', paddingBottom: '60px' }}>
+    <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', paddingBottom: '16px' }}>
       {/* 1. Master Identity Welcome Banner */}
       <div
         className="instructor-welcome-banner"

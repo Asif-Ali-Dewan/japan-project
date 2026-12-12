@@ -397,7 +397,7 @@ export default function AdminPortal({ onLogout }) {
           )}
 
           {activeTab === 'notifications' && (
-            <div style={{ maxWidth: '1240px', margin: '0 auto' }}>
+            <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto' }}>
               <NotificationsView onNavigateTab={(tab) => setActiveTab(tab)} />
             </div>
           )}

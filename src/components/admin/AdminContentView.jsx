@@ -229,7 +229,7 @@ export default function AdminContentView({
   const pendingCount = employerSubmissions.filter((s) => s.status === 'Pending').length;
 
   return (
-    <div style={{ maxWidth: '1240px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '22px' }}>
+    <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '22px' }}>
       {toastMessage && (
         <div
           style={{

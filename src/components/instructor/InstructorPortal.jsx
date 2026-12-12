@@ -11,6 +11,7 @@ import EmployerMessagesView from './EmployerMessagesView';
 import ManageLearnersView from './ManageLearnersView';
 import AdminJobsView from '../admin/AdminJobsView';
 import NotificationsView from '../dashboard/NotificationsView';
+import EmployerProfileView from './EmployerProfileView';
 import {
   Search,
   Bell,
@@ -463,59 +464,13 @@ export default function InstructorPortal({ onLogout, onSelectCourse }) {
           )}
 
           {activeTab === 'notifications' && (
-            <div style={{ maxWidth: '1240px', margin: '0 auto' }}>
+            <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto' }}>
               <NotificationsView onNavigateTab={(tab) => setActiveTab(tab)} />
             </div>
           )}
 
           {activeTab === 'profile' && (
-            <div style={{ maxWidth: '1000px', margin: '0 auto', paddingBottom: '64px' }}>
-              <div style={{ backgroundColor: '#FFFFFF', borderRadius: '16px', padding: '32px', border: '1px solid rgba(226, 228, 238, 0.85)', boxShadow: '0 2px 8px rgba(11, 18, 47, 0.03)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '24px', marginBottom: '28px', flexWrap: 'wrap' }}>
-                  <img
-                    src={instructorAvatar}
-                    alt="Master Kenji Takahashi"
-                    style={{ width: '84px', height: '84px', borderRadius: '50%', objectFit: 'cover', border: '3px solid #EEF2FF', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-                  />
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                      <h2 style={{ fontSize: '22px', fontWeight: '800', color: '#0B122F', margin: 0 }}>
-                        Master Kenji Takahashi
-                      </h2>
-                      <span style={{ padding: '3px 10px', borderRadius: '100px', backgroundColor: '#ECFDF5', color: '#059669', fontSize: '11px', fontWeight: '700' }}>
-                        JIS Certified Master Level 1
-                      </span>
-                    </div>
-                    <p style={{ fontSize: '13.5px', color: '#687588', margin: '6px 0 0' }}>
-                      Former Lead Diagnostics Director, Toyota & Denso Corp (Yokohama Plant) • 28 Years Apprenticeship Mentorship
-                    </p>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '10px', fontSize: '12px', color: '#4B5563', flexWrap: 'wrap' }}>
-                      <span><strong>Credential:</strong> #JIS-M-90241-TY</span>
-                      <span>•</span>
-                      <span><strong>Accredited Authority:</strong> Ministry of Health, Labour & Welfare (MHLW Japan)</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div style={{ borderTop: '1px solid #E2E8F0', paddingTop: '24px' }}>
-                  <h3 style={{ fontSize: '15px', fontWeight: '800', color: '#0B122F', marginBottom: '12px' }}>
-                    Digital Master Craftsman Seal (認印 / 実印)
-                  </h3>
-                  <p style={{ fontSize: '13px', color: '#687588', lineHeight: '1.6', marginBottom: '18px' }}>
-                    Your cryptographic Hanko seal is automatically embedded onto JIS inspection certificates and apprentice capstone sign-offs.
-                  </p>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '14px', padding: '14px 20px', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', borderRadius: '12px', flexWrap: 'wrap' }}>
-                    <div style={{ width: '48px', height: '48px', borderRadius: '50%', border: '2px solid #DC2626', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#DC2626', fontWeight: '900', fontSize: '14px' }}>
-                      高橋印
-                    </div>
-                    <div>
-                      <div style={{ fontSize: '13.5px', fontWeight: '700', color: '#991B1B' }}>Verified Seal: Takahashi Kenji (高橋 健二)</div>
-                      <div style={{ fontSize: '11.5px', color: '#B91C1C' }}>Cryptographic Hash: 0x9f4a...e12d • Valid until Nov 2030</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <EmployerProfileView instructorAvatar={instructorAvatar} />
           )}
 
           {(activeTab === 'settings' || activeTab === 'support') && (

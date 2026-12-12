@@ -179,9 +179,16 @@ export default function AccessControlView({ users, setUsers }) {
   };
 
   const toggleRestriction = (item) => {
-    setDraftRestrictions((prev) =>
-      prev.includes(item) ? prev.filter((r) => r !== item) : [...prev, item]
-    );
+    if (draftStatus === 'Suspended') return;
+    setDraftRestrictions((prev) => {
+      const next = prev.includes(item) ? prev.filter((r) => r !== item) : [...prev, item];
+      if (next.length > 0 && draftStatus === 'Active') {
+        setDraftStatus('Restricted');
+      } else if (next.length === 0 && draftStatus === 'Restricted') {
+        setDraftStatus('Active');
+      }
+      return next;
+    });
   };
 
   const handleSaveRestrictions = () => {
@@ -192,7 +199,7 @@ export default function AccessControlView({ users, setUsers }) {
           ? {
               ...u,
               status: draftStatus,
-              restrictions: draftStatus === 'Active' && draftRestrictions.length === 0 ? [] : draftRestrictions,
+              restrictions: draftStatus === 'Active' ? [] : draftRestrictions,
               note: draftNote.trim()
             }
           : u
@@ -209,7 +216,7 @@ export default function AccessControlView({ users, setUsers }) {
   };
 
   return (
-    <div style={{ maxWidth: '1240px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '22px' }}>
+    <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '22px' }}>
       {toastMessage && (
         <div
           style={{
@@ -590,36 +597,98 @@ export default function AccessControlView({ users, setUsers }) {
               </button>
             </div>
 
-            <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px', maxHeight: '78vh', overflowY: 'auto' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '800', color: '#0B122F', marginBottom: '8px' }}>Account Status</label>
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  {['Active', 'Restricted', 'Suspended'].map((st) => (
-                    <button
-                      key={st}
-                      type="button"
-                      onClick={() => setDraftStatus(st)}
-                      style={{
-                        flex: 1,
-                        padding: '9px',
-                        borderRadius: '8px',
-                        border: draftStatus === st ? '1.5px solid #304FE8' : '1px solid #E2E8F0',
-                        backgroundColor: draftStatus === st ? '#EEF2FF' : '#FFFFFF',
-                        color: draftStatus === st ? '#304FE8' : '#475569',
-                        fontSize: '12.5px',
-                        fontWeight: '700',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      {st}
-                    </button>
-                  ))}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {[
+                    {
+                      id: 'Active',
+                      title: 'Active',
+                      desc: 'Full access to all courses, workshops, downloads, and certificates.',
+                      border: '#10B981',
+                      bg: '#ECFDF5',
+                      color: '#047857',
+                      dot: '#10B981'
+                    },
+                    {
+                      id: 'Restricted',
+                      title: 'Restricted',
+                      desc: 'User can still log in, but only the features checked below are blocked.',
+                      border: '#F59E0B',
+                      bg: '#FFFBEB',
+                      color: '#B45309',
+                      dot: '#F59E0B'
+                    },
+                    {
+                      id: 'Suspended',
+                      title: 'Suspended',
+                      desc: 'Complete account lockout — user cannot log in or access any portal.',
+                      border: '#DC2626',
+                      bg: '#FEF2F2',
+                      color: '#B91C1C',
+                      dot: '#DC2626'
+                    }
+                  ].map((st) => {
+                    const selected = draftStatus === st.id;
+                    return (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => {
+                          setDraftStatus(st.id);
+                          if (st.id === 'Active') setDraftRestrictions([]);
+                        }}
+                        style={{
+                          width: '100%',
+                          padding: '11px 14px',
+                          borderRadius: '10px',
+                          border: selected ? `1.5px solid ${st.border}` : '1px solid #E2E8F0',
+                          backgroundColor: selected ? st.bg : '#FFFFFF',
+                          textAlign: 'left',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'flex-start',
+                          gap: '10px',
+                          transition: 'all 0.15s ease'
+                        }}
+                      >
+                        <span
+                          style={{
+                            width: '10px',
+                            height: '10px',
+                            borderRadius: '50%',
+                            backgroundColor: selected ? st.dot : '#CBD5E1',
+                            marginTop: '4px',
+                            flexShrink: 0
+                          }}
+                        />
+                        <div style={{ flex: 1 }}>
+                          <div style={{ fontSize: '13px', fontWeight: '800', color: selected ? st.color : '#0B122F' }}>
+                            {st.title}
+                          </div>
+                          <div style={{ fontSize: '12px', color: selected ? st.color : '#64748B', marginTop: '2px', lineHeight: '1.4' }}>
+                            {st.desc}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '800', color: '#0B122F', marginBottom: '8px' }}>Manual Feature Restrictions</label>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                  <label style={{ fontSize: '12.5px', fontWeight: '800', color: '#0B122F', margin: 0 }}>
+                    Manual Feature Restrictions
+                  </label>
+                  <span style={{ fontSize: '11px', fontWeight: '600', color: '#64748B' }}>
+                    {draftStatus === 'Suspended'
+                      ? 'Disabled while Suspended'
+                      : 'Select features to block (auto-sets Restricted)'}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', opacity: draftStatus === 'Suspended' ? 0.5 : 1, pointerEvents: draftStatus === 'Suspended' ? 'none' : 'auto' }}>
                   {RESTRICTION_OPTIONS.map((opt) => {
                     const checked = draftRestrictions.includes(opt);
                     return (

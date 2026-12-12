@@ -1032,35 +1032,20 @@ export default function GetStartedModal({
         {/* FOOTER: Minimalist 3-Segment Progress Indicator & Log In link      */}
         {/* ================================================================= */}
         <div style={{ borderTop: '1px solid var(--line)', paddingTop: '16px', width: '100%', flexShrink: 0 }}>
-          {/* Segmented Progress Indicator */}
+          {/* Segmented Progress Indicator (3 bars for Apprentice/Trainee, 2 bars for Employer/Admin) */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '10px' }}>
-            <div
-              style={{
-                width: '32px',
-                height: '3.5px',
-                borderRadius: '999px',
-                backgroundColor: step >= 1 ? 'var(--navy)' : 'var(--line)',
-                transition: 'background-color 0.25s ease',
-              }}
-            />
-            <div
-              style={{
-                width: '32px',
-                height: '3.5px',
-                borderRadius: '999px',
-                backgroundColor: step >= 2 ? 'var(--navy)' : 'var(--line)',
-                transition: 'background-color 0.25s ease',
-              }}
-            />
-            <div
-              style={{
-                width: '32px',
-                height: '3.5px',
-                borderRadius: '999px',
-                backgroundColor: step >= 3 ? 'var(--navy)' : 'var(--line)',
-                transition: 'background-color 0.25s ease',
-              }}
-            />
+            {(role === 'student' ? [1, 2, 3] : [1, 3]).map((stepThreshold) => (
+              <div
+                key={stepThreshold}
+                style={{
+                  width: '32px',
+                  height: '3.5px',
+                  borderRadius: '999px',
+                  backgroundColor: step >= stepThreshold ? 'var(--navy)' : 'var(--line)',
+                  transition: 'background-color 0.25s ease',
+                }}
+              />
+            ))}
           </div>
 
           <div style={{ textAlign: 'center', fontSize: '12.5px', color: 'var(--muted)' }}>

@@ -307,7 +307,7 @@ export default function ManageLearnersView() {
   ).length;
 
   return (
-    <div style={{ maxWidth: '1240px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+    <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
       {/* Toast Notification */}
       {toastMessage && (
         <div

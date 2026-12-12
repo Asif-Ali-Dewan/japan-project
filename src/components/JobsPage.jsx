@@ -272,7 +272,7 @@ export default function JobsPage() {
           borderBottom: '1px solid #E2E8F0'
         }}
       >
-        <div style={{ maxWidth: '1560px', margin: '0 auto', padding: '32px 40px 24px 40px' }}>
+        <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', padding: '32px 32px 24px 32px', boxSizing: 'border-box' }}>
           {/* Top Row: Headline + User Activity Snapshot */}
           <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px', marginBottom: '22px' }}>
             <div>
@@ -498,7 +498,7 @@ export default function JobsPage() {
       </div>
 
       {/* 2. Two-Column Marketplace Workspace */}
-      <div style={{ maxWidth: '1560px', margin: '0 auto', padding: '26px 40px 64px 40px' }}>
+      <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', padding: '26px 32px 40px 32px', boxSizing: 'border-box' }}>
         <div
           className="jobs-marketplace-grid"
           style={{
