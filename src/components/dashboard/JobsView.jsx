@@ -120,9 +120,25 @@ export default function JobsView() {
     if (e) e.stopPropagation();
     if (appliedJobs.includes(job.id)) {
       setAppliedJobs((prev) => prev.filter((id) => id !== job.id));
+      jobsService.withdrawApplication(job.id, 'alex.morgan@samuraitalent.io');
       triggerToast(`Application withdrawn for ${job.title}`);
     } else {
       setAppliedJobs((prev) => [...prev, job.id]);
+      jobsService.applyToJob(job.id, {
+        name: 'Alex Morgan',
+        email: 'alex.morgan@samuraitalent.io',
+        phone: '+81 90-4812-3391',
+        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face',
+        location: 'Yokohama, Kanagawa',
+        track: 'Automotive Diagnostics',
+        jisLevel: 'JIS Level 2 Technician',
+        jisScore: '98.4%',
+        labHours: '148.5 hrs',
+        certsCount: 4,
+        skills: ['OBD-II Diagnostics', 'Dual-Trace Oscilloscope', 'HV Safety LOTO', 'CAN-FD Bus'],
+        bio: 'Certified diagnostic specialist experienced in hybrid Atkinson powertrain waveform synchronization and high-voltage inverter isolation checks.',
+        coverNote: `Applying for ${job.title} at ${job.company}. Available for immediate onboarding.`
+      });
       triggerToast(`Application submitted to ${job.company}!`);
     }
   };

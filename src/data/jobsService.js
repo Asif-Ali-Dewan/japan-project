@@ -1,4 +1,122 @@
 const STORAGE_KEY = 'samurai_job_posts_v1';
+const APPLICATIONS_STORAGE_KEY = 'samurai_job_applications_v1';
+
+export const INITIAL_APPLICATIONS = [
+  {
+    id: 'app-1',
+    jobId: 'job-1',
+    name: 'Hana Takahashi',
+    email: 'hana.takahashi@samuraitalent.io',
+    phone: '+81 80-3192-4410',
+    avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&h=150&fit=crop&crop=face',
+    location: 'Nagoya, Aichi',
+    track: 'Automotive & EV Diagnostics',
+    jisLevel: 'JIS Level 2 Technician',
+    jisScore: '96.8%',
+    labHours: '132.0 hrs',
+    certsCount: 3,
+    skills: ['OBD-II Diagnostics', 'Hybrid Inverter Safety', 'CAN-FD Bus', 'Oscilloscope'],
+    bio: 'Hybrid powertrain technician trained in JIS D 1601 ECU diagnostics and CAT IV high-voltage safety protocols.',
+    coverNote: 'Completed 132 lab hours in hybrid powertrain diagnostics and ready for Yokohama plant deployment.',
+    appliedAt: '1 day ago',
+    status: 'Shortlisted'
+  },
+  {
+    id: 'app-2',
+    jobId: 'job-1',
+    name: 'Kenji Sato',
+    email: 'kenji.sato@samuraitalent.io',
+    phone: '+81 90-7741-2209',
+    avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&h=150&fit=crop&crop=face',
+    location: 'Kawasaki, Kanagawa',
+    track: 'Automotive Diagnostics',
+    jisLevel: 'JIS Apprentice Level 1',
+    jisScore: '93.5%',
+    labHours: '108.5 hrs',
+    certsCount: 2,
+    skills: ['OBD-II Scanning', 'ECU Calibration', 'Battery Thermal Check'],
+    bio: 'Apprentice automotive diagnostic specialist focused on emission trim analysis and sensor waveform verification.',
+    coverNote: 'Looking forward to contributing to Toyota production vehicle diagnostics.',
+    appliedAt: '2 days ago',
+    status: 'Under Review'
+  },
+  {
+    id: 'app-3',
+    jobId: 'job-2',
+    name: 'Alex Morgan',
+    email: 'alex.morgan@samuraitalent.io',
+    phone: '+81 90-4812-3391',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face',
+    location: 'Yokohama, Kanagawa',
+    track: 'Automotive & HVAC Systems',
+    jisLevel: 'JIS Level 2 Technician',
+    jisScore: '98.4%',
+    labHours: '148.5 hrs',
+    certsCount: 4,
+    skills: ['OBD-II Diagnostics', 'Dual-Trace Oscilloscope', 'HV Safety LOTO', 'R-32 Brazing'],
+    bio: 'Certified diagnostic specialist experienced in inverter waveform synchronization and high-voltage isolation checks.',
+    coverNote: 'Cross-trained in inverter compressor troubleshooting and commercial heat pump diagnostics.',
+    appliedAt: '5 hours ago',
+    status: 'Interview Scheduled'
+  },
+  {
+    id: 'app-4',
+    jobId: 'job-2',
+    name: 'Marcus Vance',
+    email: 'marcus.vance@samuraitalent.io',
+    phone: '+81 80-5519-8832',
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
+    location: 'Osaka, Japan',
+    track: 'Commercial HVAC & Heat Pumps',
+    jisLevel: 'JIS Certified Technician',
+    jisScore: '94.2%',
+    labHours: '112.0 hrs',
+    certsCount: 2,
+    skills: ['R-32 / R-410A Brazing', 'Vacuum < 300 Microns', 'VRF Heat Pumps', 'IPM Diagnostics'],
+    bio: 'Field HVAC technician specializing in nitrogen purge brazing, deep vacuum evacuation, and commercial multi-split inverter diagnostics.',
+    coverNote: 'Based in Osaka with valid driver license and full JIS B 8607 brazing compliance.',
+    appliedAt: '1 day ago',
+    status: 'Shortlisted'
+  },
+  {
+    id: 'app-5',
+    jobId: 'job-3',
+    name: 'Yuki Nakamura',
+    email: 'yuki.nakamura@samuraitalent.io',
+    phone: '+81 90-6102-9941',
+    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face',
+    location: 'Saitama, Japan',
+    track: 'Welding & Hydraulic Pipework',
+    jisLevel: 'JIS Z 3801 6G Welder',
+    jisScore: '97.1%',
+    labHours: '164.0 hrs',
+    certsCount: 4,
+    skills: ['SMAW / GTAW 6G', 'Hydraulic Schematics', '350 Bar Hydrostatic Test', 'Shop 5S'],
+    bio: 'Pipework welding specialist with defect-free radiographic weld history across high-pressure hydraulic manifolds.',
+    coverNote: 'Certified in JIS Z 3801 manual welding and experienced with heavy excavator assemblies.',
+    appliedAt: '3 days ago',
+    status: 'Under Review'
+  },
+  {
+    id: 'app-6',
+    jobId: 'job-emp-1',
+    name: 'Alex Morgan',
+    email: 'alex.morgan@samuraitalent.io',
+    phone: '+81 90-4812-3391',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face',
+    location: 'Yokohama, Kanagawa',
+    track: 'Automotive Diagnostics',
+    jisLevel: 'JIS Level 2 Technician',
+    jisScore: '98.4%',
+    labHours: '148.5 hrs',
+    certsCount: 4,
+    skills: ['OBD-II Diagnostics', 'Dual-Trace Oscilloscope', 'HV Safety LOTO', 'CAN-FD Bus'],
+    bio: 'Certified diagnostic specialist experienced in hybrid Atkinson powertrain waveform synchronization and high-voltage inverter isolation checks.',
+    coverNote: 'Interested in the Senior EV Battery & Inverter Diagnostic Engineer opening in Yokohama.',
+    appliedAt: '6 hours ago',
+    status: 'Under Review'
+  }
+];
 
 export const INITIAL_JOBS = [
   {
@@ -301,5 +419,83 @@ export const jobsService = {
       console.error(e);
     }
     return updated;
+  },
+
+  getAllApplications: () => {
+    try {
+      const stored = localStorage.getItem(APPLICATIONS_STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+    return INITIAL_APPLICATIONS;
+  },
+
+  getApplicationsByJob: (jobId) => {
+    return jobsService.getAllApplications().filter((a) => a.jobId === jobId);
+  },
+
+  applyToJob: (jobId, applicant) => {
+    const currentApps = jobsService.getAllApplications();
+    const email = (applicant.email || 'alex.morgan@samuraitalent.io').toLowerCase();
+    const exists = currentApps.some(
+      (a) => a.jobId === jobId && (a.email || '').toLowerCase() === email
+    );
+    if (exists) return currentApps;
+
+    const newApp = {
+      id: `app-${Date.now()}`,
+      jobId,
+      appliedAt: 'Just now',
+      status: 'Under Review',
+      ...applicant
+    };
+    const updatedApps = [newApp, ...currentApps];
+    try {
+      localStorage.setItem(APPLICATIONS_STORAGE_KEY, JSON.stringify(updatedApps));
+      const jobs = jobsService.getAllJobs().map((j) =>
+        j.id === jobId ? { ...j, applicants: (j.applicants || 0) + 1 } : j
+      );
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));
+    } catch (e) {
+      console.error(e);
+    }
+    return updatedApps;
+  },
+
+  withdrawApplication: (jobId, email = 'alex.morgan@samuraitalent.io') => {
+    const currentApps = jobsService.getAllApplications();
+    const targetEmail = email.toLowerCase();
+    const updatedApps = currentApps.filter(
+      (a) => !(a.jobId === jobId && (a.email || '').toLowerCase() === targetEmail)
+    );
+    try {
+      localStorage.setItem(APPLICATIONS_STORAGE_KEY, JSON.stringify(updatedApps));
+      if (updatedApps.length !== currentApps.length) {
+        const jobs = jobsService.getAllJobs().map((j) =>
+          j.id === jobId ? { ...j, applicants: Math.max(0, (j.applicants || 0) - 1) } : j
+        );
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));
+      }
+    } catch (e) {
+      console.error(e);
+    }
+    return updatedApps;
+  },
+
+  updateApplicationStatus: (applicationId, newStatus) => {
+    const currentApps = jobsService.getAllApplications();
+    const updatedApps = currentApps.map((a) =>
+      a.id === applicationId ? { ...a, status: newStatus } : a
+    );
+    try {
+      localStorage.setItem(APPLICATIONS_STORAGE_KEY, JSON.stringify(updatedApps));
+    } catch (e) {
+      console.error(e);
+    }
+    return updatedApps;
   }
 };

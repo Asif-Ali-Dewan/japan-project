@@ -10,7 +10,12 @@ import {
   CheckCircle2,
   Building2,
   Check,
-  XCircle
+  XCircle,
+  Users,
+  Mail,
+  Phone,
+  Award,
+  ArrowLeft
 } from 'lucide-react';
 import { jobsService } from '../../data/jobsService';
 
@@ -21,11 +26,14 @@ export default function AdminJobsView({
   onJobsChange
 }) {
   const [jobs, setJobs] = useState(() => jobsService.getAllJobs());
+  const [applications, setApplications] = useState(() => jobsService.getAllApplications());
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState(roleMode === 'admin-approve' ? 'Pending' : 'All');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [previewJob, setPreviewJob] = useState(null);
+  const [applicantsModalJob, setApplicantsModalJob] = useState(null);
+  const [selectedApplicant, setSelectedApplicant] = useState(null);
   const [toastMessage, setToastMessage] = useState('');
 
   // Form state
@@ -41,6 +49,19 @@ export default function AdminJobsView({
   const triggerToast = (msg) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(''), 3000);
+  };
+
+  const handleOpenApplicantsModal = (job) => {
+    setApplications(jobsService.getAllApplications());
+    setApplicantsModalJob(job);
+    setSelectedApplicant(null);
+  };
+
+  const handleUpdateApplicationStatus = (app, newStatus) => {
+    const updated = jobsService.updateApplicationStatus(app.id, newStatus);
+    setApplications(updated);
+    setSelectedApplicant((prev) => (prev && prev.id === app.id ? { ...prev, status: newStatus } : prev));
+    triggerToast(`${app.name} marked as ${newStatus}.`);
   };
 
   const filteredJobs = useMemo(() => {
@@ -279,6 +300,7 @@ export default function AdminJobsView({
                 <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: '800', color: '#475569', textTransform: 'uppercase' }}>Location</th>
                 <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: '800', color: '#475569', textTransform: 'uppercase' }}>Type</th>
                 <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: '800', color: '#475569', textTransform: 'uppercase' }}>Compensation</th>
+                <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: '800', color: '#475569', textTransform: 'uppercase' }}>Applicants</th>
                 <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: '800', color: '#475569', textTransform: 'uppercase' }}>Status</th>
                 <th style={{ padding: '14px 20px', fontSize: '11.5px', fontWeight: '800', color: '#475569', textTransform: 'uppercase', textAlign: 'right' }}>Actions</th>
               </tr>
@@ -321,6 +343,34 @@ export default function AdminJobsView({
                   </td>
                   <td style={{ padding: '15px 16px', fontSize: '12.5px', fontWeight: '700', color: '#0B122F' }}>
                     {job.salary}
+                  </td>
+                  <td style={{ padding: '15px 16px' }}>
+                    {(() => {
+                      const jobAppsCount = applications.filter((a) => a.jobId === job.id).length;
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenApplicantsModal(job)}
+                          style={{
+                            padding: '6px 11px',
+                            borderRadius: '8px',
+                            border: '1px solid rgba(48, 79, 232, 0.22)',
+                            backgroundColor: jobAppsCount > 0 ? '#EEF2FF' : '#F8FAFC',
+                            color: jobAppsCount > 0 ? '#304FE8' : '#64748B',
+                            fontSize: '12px',
+                            fontWeight: '700',
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                            whiteSpace: 'nowrap'
+                          }}
+                        >
+                          <Users size={13} />
+                          <span>{jobAppsCount} {jobAppsCount === 1 ? 'Applicant' : 'Applicants'}</span>
+                        </button>
+                      );
+                    })()}
                   </td>
                   <td style={{ padding: '15px 16px' }}>
                     <span
@@ -580,6 +630,333 @@ export default function AdminJobsView({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* APPLICANTS & APPLICANT PROFILE MODAL */}
+      {applicantsModalJob && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 1050,
+            backgroundColor: 'rgba(11, 18, 47, 0.6)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px'
+          }}
+          onClick={() => {
+            setApplicantsModalJob(null);
+            setSelectedApplicant(null);
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '20px',
+              maxWidth: '720px',
+              width: '100%',
+              maxHeight: '88vh',
+              overflowY: 'auto',
+              boxShadow: '0 24px 60px rgba(0, 0, 0, 0.28)',
+              border: '1px solid #E2E8F0'
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '20px 26px',
+                borderBottom: '1px solid #E2E8F0',
+                backgroundColor: '#F8FAFC',
+                position: 'sticky',
+                top: 0,
+                zIndex: 2
+              }}
+            >
+              <div>
+                <div style={{ fontSize: '11px', fontWeight: '800', color: '#304FE8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  {applicantsModalJob.company} · {applicantsModalJob.location}
+                </div>
+                <h3 style={{ margin: '2px 0 0', fontSize: '17.5px', fontWeight: '800', color: '#0B122F' }}>
+                  {selectedApplicant ? `${selectedApplicant.name} — Applicant Profile` : `Applicants for ${applicantsModalJob.title}`}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setApplicantsModalJob(null);
+                  setSelectedApplicant(null);
+                }}
+                style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div style={{ padding: '22px 26px' }}>
+              {selectedApplicant ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedApplicant(null)}
+                    style={{
+                      alignSelf: 'flex-start',
+                      padding: '6px 12px',
+                      borderRadius: '8px',
+                      border: '1px solid #E2E8F0',
+                      backgroundColor: '#FFFFFF',
+                      color: '#334155',
+                      fontSize: '12.5px',
+                      fontWeight: '700',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px'
+                    }}
+                  >
+                    <ArrowLeft size={14} /> Back to All Applicants
+                  </button>
+
+                  {/* Applicant Identity */}
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '14px', padding: '18px', borderRadius: '14px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                      <img
+                        src={selectedApplicant.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face'}
+                        alt={selectedApplicant.name}
+                        style={{ width: '60px', height: '60px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #E2E8F0' }}
+                      />
+                      <div>
+                        <h4 style={{ margin: 0, fontSize: '18px', fontWeight: '800', color: '#0B122F' }}>
+                          {selectedApplicant.name}
+                        </h4>
+                        <div style={{ fontSize: '13px', fontWeight: '700', color: '#304FE8', marginTop: '2px' }}>
+                          {selectedApplicant.jisLevel || 'JIS Apprentice'} · {selectedApplicant.track}
+                        </div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '6px', fontSize: '12px', color: '#64748B' }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                            <Mail size={12} /> {selectedApplicant.email}
+                          </span>
+                          {selectedApplicant.phone && (
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                              <Phone size={12} /> {selectedApplicant.phone}
+                            </span>
+                          )}
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                            <MapPin size={12} /> {selectedApplicant.location}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <span
+                      style={{
+                        fontSize: '11.5px',
+                        fontWeight: '800',
+                        padding: '5px 12px',
+                        borderRadius: '999px',
+                        backgroundColor:
+                          selectedApplicant.status === 'Shortlisted' || selectedApplicant.status === 'Interview Scheduled'
+                            ? '#ECFDF5'
+                            : selectedApplicant.status === 'Rejected'
+                            ? '#FEF2F2'
+                            : '#EEF2FF',
+                        color:
+                          selectedApplicant.status === 'Shortlisted' || selectedApplicant.status === 'Interview Scheduled'
+                            ? '#059669'
+                            : selectedApplicant.status === 'Rejected'
+                            ? '#DC2626'
+                            : '#304FE8'
+                      }}
+                    >
+                      {selectedApplicant.status || 'Under Review'}
+                    </span>
+                  </div>
+
+                  {/* Metrics */}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
+                    <div style={{ padding: '14px', borderRadius: '12px', border: '1px solid #E2E8F0', backgroundColor: '#F8FAFC', textAlign: 'center' }}>
+                      <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B' }}>JIS SCORE</div>
+                      <div style={{ fontSize: '20px', fontWeight: '800', color: '#059669', marginTop: '4px' }}>{selectedApplicant.jisScore || '95.0%'}</div>
+                    </div>
+                    <div style={{ padding: '14px', borderRadius: '12px', border: '1px solid #E2E8F0', backgroundColor: '#F8FAFC', textAlign: 'center' }}>
+                      <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B' }}>LAB HOURS</div>
+                      <div style={{ fontSize: '20px', fontWeight: '800', color: '#0B122F', marginTop: '4px' }}>{selectedApplicant.labHours || '120 hrs'}</div>
+                    </div>
+                    <div style={{ padding: '14px', borderRadius: '12px', border: '1px solid #E2E8F0', backgroundColor: '#F8FAFC', textAlign: 'center' }}>
+                      <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B' }}>CERTIFICATES</div>
+                      <div style={{ fontSize: '20px', fontWeight: '800', color: '#304FE8', marginTop: '4px' }}>{selectedApplicant.certsCount ?? 2}</div>
+                    </div>
+                  </div>
+
+                  {/* Verified Trade Skills */}
+                  {selectedApplicant.skills && selectedApplicant.skills.length > 0 && (
+                    <div style={{ padding: '16px', borderRadius: '12px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF' }}>
+                      <div style={{ fontSize: '11.5px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <Award size={14} color="#304FE8" /> Verified Trade Skills
+                      </div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                        {selectedApplicant.skills.map((skill) => (
+                          <span key={skill} style={{ fontSize: '12px', fontWeight: '700', padding: '5px 11px', borderRadius: '8px', backgroundColor: '#EEF2FF', color: '#304FE8' }}>
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Bio & Cover Note */}
+                  <div style={{ padding: '16px', borderRadius: '12px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF' }}>
+                    <div style={{ fontSize: '11.5px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', marginBottom: '6px' }}>
+                      Technical Summary
+                    </div>
+                    <p style={{ margin: '0 0 12px', fontSize: '13.5px', color: '#334155', lineHeight: '1.55' }}>
+                      {selectedApplicant.bio || 'Verified Samurai Talent trade apprentice.'}
+                    </p>
+                    {selectedApplicant.coverNote && (
+                      <>
+                        <div style={{ fontSize: '11.5px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', marginBottom: '6px' }}>
+                          Applicant Note ({selectedApplicant.appliedAt})
+                        </div>
+                        <div style={{ padding: '11px 14px', borderRadius: '9px', backgroundColor: '#F8FAFC', fontSize: '13px', color: '#0B122F', lineHeight: '1.5' }}>
+                          "{selectedApplicant.coverNote}"
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  {/* Status Actions */}
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px', paddingTop: '8px', borderTop: '1px solid #E2E8F0' }}>
+                    <span style={{ fontSize: '12.5px', fontWeight: '700', color: '#475569' }}>
+                      Update Application Status:
+                    </span>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                      {[
+                        { label: 'Shortlist', status: 'Shortlisted', bg: '#ECFDF5', color: '#059669', border: '#A7F3D0' },
+                        { label: 'Schedule Interview', status: 'Interview Scheduled', bg: '#EEF2FF', color: '#304FE8', border: '#C7D2FE' },
+                        { label: 'Reject', status: 'Rejected', bg: '#FEF2F2', color: '#DC2626', border: '#FECACA' }
+                      ].map((action) => (
+                        <button
+                          key={action.status}
+                          type="button"
+                          onClick={() => handleUpdateApplicationStatus(selectedApplicant, action.status)}
+                          style={{
+                            padding: '8px 14px',
+                            borderRadius: '8px',
+                            border: `1px solid ${action.border}`,
+                            backgroundColor: action.bg,
+                            color: action.color,
+                            fontSize: '12.5px',
+                            fontWeight: '700',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          {action.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                (() => {
+                  const jobApps = applications.filter((a) => a.jobId === applicantsModalJob.id);
+                  if (jobApps.length === 0) {
+                    return (
+                      <div style={{ padding: '36px 20px', textAlign: 'center', color: '#64748B', fontSize: '14px' }}>
+                        No applicants have applied to this job post yet.
+                      </div>
+                    );
+                  }
+                  return (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                      {jobApps.map((app) => (
+                        <div
+                          key={app.id}
+                          style={{
+                            display: 'flex',
+                            flexWrap: 'wrap',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '12px',
+                            padding: '14px 16px',
+                            borderRadius: '12px',
+                            border: '1px solid #E2E8F0',
+                            backgroundColor: '#FFFFFF'
+                          }}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: '1 1 280px' }}>
+                            <img
+                              src={app.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face'}
+                              alt={app.name}
+                              style={{ width: '44px', height: '44px', borderRadius: '50%', objectFit: 'cover', border: '1px solid #E2E8F0' }}
+                            />
+                            <div>
+                              <div style={{ fontSize: '14.5px', fontWeight: '800', color: '#0B122F' }}>{app.name}</div>
+                              <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
+                                {app.track} · {app.location} · JIS {app.jisScore || '95%'}
+                              </div>
+                              <div style={{ fontSize: '11.5px', color: '#94A3B8', marginTop: '2px' }}>
+                                Applied {app.appliedAt}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <span
+                              style={{
+                                fontSize: '11px',
+                                fontWeight: '800',
+                                padding: '4px 10px',
+                                borderRadius: '999px',
+                                backgroundColor:
+                                  app.status === 'Shortlisted' || app.status === 'Interview Scheduled'
+                                    ? '#ECFDF5'
+                                    : app.status === 'Rejected'
+                                    ? '#FEF2F2'
+                                    : '#EEF2FF',
+                                color:
+                                  app.status === 'Shortlisted' || app.status === 'Interview Scheduled'
+                                    ? '#059669'
+                                    : app.status === 'Rejected'
+                                    ? '#DC2626'
+                                    : '#304FE8'
+                              }}
+                            >
+                              {app.status || 'Under Review'}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedApplicant(app)}
+                              style={{
+                                padding: '7px 14px',
+                                borderRadius: '8px',
+                                border: 'none',
+                                backgroundColor: '#304FE8',
+                                color: '#FFFFFF',
+                                fontSize: '12.5px',
+                                fontWeight: '700',
+                                cursor: 'pointer',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '5px'
+                              }}
+                            >
+                              <Eye size={13} /> View Profile
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()
+              )}
+            </div>
           </div>
         </div>
       )}

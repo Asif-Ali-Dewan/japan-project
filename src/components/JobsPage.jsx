@@ -60,7 +60,7 @@ const extractSkillTags = (job) => {
   return tags.slice(0, 3);
 };
 
-export default function JobsPage() {
+export default function JobsPage({ onOpenAuth }) {
   const { language } = useLanguage();
   const isJa = language === 'ja';
 
@@ -83,39 +83,17 @@ export default function JobsPage() {
     }
   });
 
-  const [appliedJobIds, setAppliedJobIds] = useState(() => {
-    try {
-      const applied = localStorage.getItem('samurai_applied_jobs');
-      return applied ? JSON.parse(applied) : [];
-    } catch {
-      return [];
-    }
-  });
+  // Public JobsPage is shown to logged-out visitors; applications require login/signup
+  const appliedJobIds = [];
 
   const [drawerJob, setDrawerJob] = useState(null);
-  const [applyModalJob, setApplyModalJob] = useState(null);
-  const [applySubmitted, setApplySubmitted] = useState(false);
   const [copiedId, setCopiedId] = useState(null);
-
-  const [applicantForm, setApplicantForm] = useState({
-    fullName: '',
-    email: '',
-    phone: '',
-    certification: 'JIS Apprentice / Certified',
-    coverNote: ''
-  });
 
   useEffect(() => {
     try {
       localStorage.setItem('samurai_saved_jobs', JSON.stringify(savedJobIds));
     } catch {}
   }, [savedJobIds]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('samurai_applied_jobs', JSON.stringify(appliedJobIds));
-    } catch {}
-  }, [appliedJobIds]);
 
   const tabCounts = useMemo(() => ({
     All: jobs.length,
@@ -175,16 +153,15 @@ export default function JobsPage() {
   }, [searchQuery, locationQuery, selectedPrefecture, selectedTrack, hideApplied, activeTab, sortBy]);
 
   useEffect(() => {
-    if (!drawerJob && !applyModalJob) return;
+    if (!drawerJob) return;
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
-        if (applyModalJob) setApplyModalJob(null);
-        else if (drawerJob) setDrawerJob(null);
+        setDrawerJob(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [drawerJob, applyModalJob]);
+  }, [drawerJob]);
 
   const totalPages = Math.max(1, Math.ceil(filteredJobs.length / ITEMS_PER_PAGE));
   const paginatedJobs = useMemo(() => {
@@ -201,17 +178,8 @@ export default function JobsPage() {
 
   const handleOpenApplyModal = (job, e) => {
     if (e) e.stopPropagation();
-    setApplyModalJob(job);
-    setApplySubmitted(false);
-  };
-
-  const handleSubmitApplication = (e) => {
-    e.preventDefault();
-    if (!applyModalJob) return;
-    setAppliedJobIds((prev) =>
-      prev.includes(applyModalJob.id) ? prev : [...prev, applyModalJob.id]
-    );
-    setApplySubmitted(true);
+    setDrawerJob(null);
+    if (onOpenAuth) onOpenAuth('login');
   };
 
   const handleCopyShare = (jobId) => {
@@ -318,25 +286,6 @@ export default function JobsPage() {
                 <Bookmark size={14} color="#304FE8" fill={savedJobIds.length > 0 ? '#304FE8' : 'none'} />
                 <span>{isJa ? '保存' : 'Saved'}: {savedJobIds.length}</span>
               </button>
-
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '7px',
-                  padding: '8px 13px',
-                  borderRadius: '10px',
-                  border: '1px solid #E2E8F0',
-                  backgroundColor: '#FFFFFF',
-                  color: '#0B122F',
-                  fontSize: '12.5px',
-                  fontWeight: '700',
-                  boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)'
-                }}
-              >
-                <CheckCircle2 size={14} color="#059669" />
-                <span>{isJa ? '応募済み' : 'Applied'}: {appliedJobIds.length}</span>
-              </div>
             </div>
           </div>
 
@@ -1187,172 +1136,6 @@ export default function JobsPage() {
                 )}
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* 4. Apply Modal */}
-      {applyModalJob && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 1200,
-            backgroundColor: 'rgba(11, 18, 47, 0.55)',
-            backdropFilter: 'blur(4px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '20px'
-          }}
-          onClick={() => setApplyModalJob(null)}
-        >
-          <div
-            style={{
-              backgroundColor: '#FFFFFF',
-              borderRadius: '14px',
-              maxWidth: '500px',
-              width: '100%',
-              padding: '26px',
-              boxShadow: '0 20px 50px rgba(0, 0, 0, 0.25)'
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '18px' }}>
-              <div>
-                <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0B122F', margin: 0 }}>
-                  Apply to {applyModalJob.company}
-                </h3>
-                <p style={{ fontSize: '13px', color: '#64748B', margin: '4px 0 0 0' }}>
-                  {applyModalJob.title} • {applyModalJob.location}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setApplyModalJob(null)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B' }}
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            {applySubmitted ? (
-              <div style={{ textAlign: 'center', padding: '20px 8px' }}>
-                <CheckCircle2 size={44} color="#059669" style={{ margin: '0 auto 12px' }} />
-                <h4 style={{ fontSize: '17px', fontWeight: '800', color: '#0B122F', margin: '0 0 6px' }}>
-                  Application Submitted!
-                </h4>
-                <p style={{ fontSize: '13.5px', color: '#475569', margin: '0 0 20px' }}>
-                  {applyModalJob.company} has received your profile and JIS qualification details.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setApplyModalJob(null)}
-                  style={{
-                    padding: '10px 22px',
-                    borderRadius: '8px',
-                    border: 'none',
-                    backgroundColor: '#0B122F',
-                    color: '#FFFFFF',
-                    fontSize: '13.5px',
-                    fontWeight: '700',
-                    cursor: 'pointer'
-                  }}
-                >
-                  Back to Open Roles
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmitApplication} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#334155', marginBottom: '5px' }}>
-                    Full Name *
-                  </label>
-                  <input
-                    required
-                    type="text"
-                    value={applicantForm.fullName}
-                    onChange={(e) => setApplicantForm({ ...applicantForm, fullName: e.target.value })}
-                    placeholder="e.g. Kenji Sato"
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px', boxSizing: 'border-box' }}
-                  />
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#334155', marginBottom: '5px' }}>
-                      Email *
-                    </label>
-                    <input
-                      required
-                      type="email"
-                      value={applicantForm.email}
-                      onChange={(e) => setApplicantForm({ ...applicantForm, email: e.target.value })}
-                      placeholder="you@example.com"
-                      style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px', boxSizing: 'border-box' }}
-                    />
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#334155', marginBottom: '5px' }}>
-                      Phone *
-                    </label>
-                    <input
-                      required
-                      type="tel"
-                      value={applicantForm.phone}
-                      onChange={(e) => setApplicantForm({ ...applicantForm, phone: e.target.value })}
-                      placeholder="+81 90-0000-0000"
-                      style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px', boxSizing: 'border-box' }}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#334155', marginBottom: '5px' }}>
-                    Qualification
-                  </label>
-                  <select
-                    value={applicantForm.certification}
-                    onChange={(e) => setApplicantForm({ ...applicantForm, certification: e.target.value })}
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px', backgroundColor: '#FFFFFF', boxSizing: 'border-box' }}
-                  >
-                    <option value="JIS Apprentice / Certified">JIS Apprentice / Certified</option>
-                    <option value="Master Technician">Master Technician</option>
-                    <option value="Currently Enrolled Learner">Currently Enrolled Learner</option>
-                    <option value="External Experienced Candidate">External Experienced Candidate</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#334155', marginBottom: '5px' }}>
-                    Note (optional)
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={applicantForm.coverNote}
-                    onChange={(e) => setApplicantForm({ ...applicantForm, coverNote: e.target.value })}
-                    placeholder="Relevant workshop experience or certifications..."
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '14px', resize: 'vertical', boxSizing: 'border-box' }}
-                  />
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '4px' }}>
-                  <button
-                    type="button"
-                    onClick={() => setApplyModalJob(null)}
-                    style={{ padding: '9px 16px', borderRadius: '8px', border: '1px solid #CBD5E1', backgroundColor: '#FFFFFF', color: '#334155', fontSize: '13.5px', fontWeight: '600', cursor: 'pointer' }}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    style={{ padding: '9px 20px', borderRadius: '8px', border: 'none', backgroundColor: '#304FE8', color: '#FFFFFF', fontSize: '13.5px', fontWeight: '700', cursor: 'pointer' }}
-                  >
-                    Submit Application
-                  </button>
-                </div>
-              </form>
-            )}
           </div>
         </div>
       )}
