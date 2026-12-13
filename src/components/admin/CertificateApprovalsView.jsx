@@ -388,61 +388,197 @@ export default function CertificateApprovalsView({ certificates, setCertificates
             style={{
               backgroundColor: '#FFFFFF',
               borderRadius: '20px',
-              maxWidth: '580px',
+              maxWidth: '720px',
               width: '100%',
-              padding: '26px',
+              overflow: 'hidden',
               boxShadow: '0 24px 60px rgba(0, 0, 0, 0.28)',
               border: '1px solid #E2E8F0'
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px' }}>
+            {/* Modal Header */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '18px 24px',
+                borderBottom: '1px solid #E2E8F0',
+                backgroundColor: '#F8FAFC'
+              }}
+            >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <ShieldCheck size={20} color="#304FE8" />
-                <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0B122F', margin: 0 }}>
-                  Certificate Endorsement Details
+                <ShieldCheck size={19} color="#304FE8" />
+                <h3 style={{ fontSize: '15.5px', fontWeight: '800', color: '#0B122F', margin: 0 }}>
+                  Certificate Inspection Preview
                 </h3>
               </div>
               <button
                 onClick={() => setSelectedCert(null)}
-                style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: '#64748B', cursor: 'pointer', display: 'flex', alignItems: 'center' }}
               >
                 <X size={20} />
               </button>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', backgroundColor: '#F8FAFC', padding: '16px', borderRadius: '12px', marginBottom: '16px', fontSize: '13px' }}>
-              <div>
-                <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748B' }}>CERTIFICATE ID</div>
-                <div style={{ fontWeight: '800', color: '#0B122F' }}>{selectedCert.id}</div>
+            {/* Certificate Parchment Box */}
+            <div style={{ padding: '26px 28px 18px' }}>
+              <div
+                style={{
+                  border: '8px solid #0B122F',
+                  outline: '2px solid #304FE8',
+                  outlineOffset: '-6px',
+                  padding: '32px 26px',
+                  textAlign: 'center',
+                  backgroundColor: '#FFFFFF',
+                  borderRadius: '4px',
+                  position: 'relative'
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: '11px',
+                    letterSpacing: '0.22em',
+                    color: '#304FE8',
+                    fontWeight: '800',
+                    textTransform: 'uppercase',
+                    marginBottom: '14px'
+                  }}
+                >
+                  SAMURAI TALENT Academy · Official Credential
+                </div>
+
+                <h1
+                  style={{
+                    fontSize: '22px',
+                    color: '#0B122F',
+                    fontWeight: '800',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.06em',
+                    margin: '0 0 10px 0'
+                  }}
+                >
+                  Certificate of Completion
+                </h1>
+
+                <p style={{ fontSize: '13px', color: '#64748B', fontStyle: 'italic', margin: '0 0 4px 0' }}>
+                  This certifies that
+                </p>
+
+                <div
+                  style={{
+                    fontSize: '28px',
+                    fontFamily: 'Georgia, serif',
+                    fontWeight: '700',
+                    color: '#0B122F',
+                    margin: '8px 0 14px 0',
+                    borderBottom: '2px solid #E2E8F0',
+                    display: 'inline-block',
+                    padding: '0 28px 6px 28px'
+                  }}
+                >
+                  {selectedCert.learnerName}
+                </div>
+
+                <p style={{ fontSize: '13px', color: '#64748B', margin: '0 0 8px 0' }}>
+                  has successfully fulfilled all industry requirements and completed the capstone project for
+                </p>
+
+                <div
+                  style={{
+                    fontSize: '16px',
+                    fontWeight: '700',
+                    color: '#304FE8',
+                    maxWidth: '520px',
+                    margin: '0 auto 22px auto',
+                    lineHeight: '1.4'
+                  }}
+                >
+                  {selectedCert.courseTitle}
+                </div>
+
+                {/* Footer Metadata in Certificate */}
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    justifyContent: 'space-between',
+                    alignItems: 'flex-end',
+                    gap: '16px',
+                    borderTop: '1px solid #E2E8F0',
+                    paddingTop: '16px',
+                    textAlign: 'left',
+                    fontSize: '11px',
+                    color: '#64748B',
+                    lineHeight: '1.6'
+                  }}
+                >
+                  <div>
+                    <div>
+                      <strong style={{ color: '#0B122F' }}>Endorsed Date:</strong>{' '}
+                      {selectedCert.endorsedAt}
+                    </div>
+                    <div>
+                      <strong style={{ color: '#0B122F' }}>Certificate ID:</strong>{' '}
+                      {selectedCert.id}
+                    </div>
+                    <div>
+                      <strong style={{ color: '#0B122F' }}>JIS Score / Hours:</strong>{' '}
+                      <span style={{ color: '#059669', fontWeight: '700' }}>
+                        {selectedCert.score} · {selectedCert.workshopHours}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div style={{ textAlign: 'center' }}>
+                    <div
+                      style={{
+                        width: '130px',
+                        borderBottom: '1px solid #0B122F',
+                        marginBottom: '4px'
+                      }}
+                    />
+                    <div style={{ fontSize: '10px', fontWeight: '700', color: '#0B122F' }}>
+                      {selectedCert.endorsedBy}
+                    </div>
+                    <div style={{ fontSize: '9px', color: '#94A3B8' }}>
+                      Endorsing Master · SAMURAI TALENT Ledger
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div>
-                <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748B' }}>LEARNER</div>
-                <div style={{ fontWeight: '800', color: '#0B122F' }}>{selectedCert.learnerName}</div>
-              </div>
-              <div>
-                <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748B' }}>ENDORSED BY</div>
-                <div style={{ fontWeight: '700', color: '#0B122F' }}>{selectedCert.endorsedBy}</div>
-              </div>
-              <div>
-                <div style={{ fontSize: '11px', fontWeight: '700', color: '#64748B' }}>JIS SCORE / HOURS</div>
-                <div style={{ fontWeight: '700', color: '#059669' }}>{selectedCert.score} · {selectedCert.workshopHours}</div>
+
+              {/* Employer Endorsement Note */}
+              <div
+                style={{
+                  marginTop: '14px',
+                  padding: '12px 14px',
+                  borderRadius: '10px',
+                  backgroundColor: '#F8FAFC',
+                  border: '1px solid #E2E8F0',
+                  fontSize: '12.5px',
+                  color: '#334155',
+                  lineHeight: '1.5'
+                }}
+              >
+                <strong style={{ color: '#0B122F' }}>Employer Endorsement Note:</strong> "{selectedCert.endorsementNote}"
               </div>
             </div>
 
-            <div style={{ marginBottom: '20px' }}>
-              <div style={{ fontSize: '12px', fontWeight: '800', color: '#0B122F', marginBottom: '6px' }}>
-                Employer Endorsement Note
-              </div>
-              <div style={{ padding: '14px', borderRadius: '10px', backgroundColor: '#F1F5F9', fontSize: '13px', color: '#334155', lineHeight: '1.5' }}>
-                "{selectedCert.endorsementNote}"
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+            {/* Modal Actions */}
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                gap: '10px',
+                padding: '14px 28px',
+                borderTop: '1px solid #E2E8F0',
+                backgroundColor: '#F8FAFC'
+              }}
+            >
               <button
                 onClick={() => setSelectedCert(null)}
-                style={{ padding: '9px 16px', borderRadius: '8px', border: 'none', backgroundColor: '#F1F5F9', color: '#334155', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+                style={{ padding: '9px 16px', borderRadius: '8px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF', color: '#334155', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
               >
                 Close
               </button>

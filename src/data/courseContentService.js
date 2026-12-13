@@ -247,6 +247,11 @@ export const courseContentService = {
   },
 
   getAllMaterials: () => {
+    let deletedSet = new Set();
+    try {
+      const del = localStorage.getItem('samurai_deleted_courses_v1');
+      if (del) deletedSet = new Set(JSON.parse(del));
+    } catch {}
     try {
       const stored = localStorage.getItem('samurai_course_materials');
       if (stored) {
@@ -254,6 +259,7 @@ export const courseContentService = {
         const cleaned = {};
         const allKeys = new Set([...Object.keys(INITIAL_COURSE_MATERIALS), ...Object.keys(parsed)]);
         allKeys.forEach((k) => {
+          if (deletedSet.has(k)) return;
           cleaned[k] = parsed[k] ? mergeDefaultMaterials(k, parsed[k]) : sanitizeMaterials(INITIAL_COURSE_MATERIALS[k] || []);
         });
         return cleaned;
@@ -263,12 +269,20 @@ export const courseContentService = {
     }
     const initialCleaned = {};
     Object.keys(INITIAL_COURSE_MATERIALS).forEach((k) => {
+      if (deletedSet.has(k)) return;
       initialCleaned[k] = sanitizeMaterials(INITIAL_COURSE_MATERIALS[k]);
     });
     return initialCleaned;
   },
 
   addMaterial: (courseTitle, material) => {
+    try {
+      const del = localStorage.getItem('samurai_deleted_courses_v1');
+      if (del) {
+        const filtered = JSON.parse(del).filter((c) => c !== courseTitle);
+        localStorage.setItem('samurai_deleted_courses_v1', JSON.stringify(filtered));
+      }
+    } catch {}
     const all = courseContentService.getAllMaterials();
     const courseList = all[courseTitle] || [];
 
@@ -294,6 +308,21 @@ export const courseContentService = {
     all[courseTitle] = all[courseTitle].filter((m) => m.id !== materialId);
     try {
       localStorage.setItem('samurai_course_materials', JSON.stringify(all));
+    } catch (e) {
+      console.error(e);
+    }
+  },
+
+  deleteCourse: (courseTitle) => {
+    const all = courseContentService.getAllMaterials();
+    delete all[courseTitle];
+    try {
+      localStorage.setItem('samurai_course_materials', JSON.stringify(all));
+      const del = localStorage.getItem('samurai_deleted_courses_v1');
+      const deletedList = del ? JSON.parse(del) : [];
+      if (!deletedList.includes(courseTitle)) {
+        localStorage.setItem('samurai_deleted_courses_v1', JSON.stringify([...deletedList, courseTitle]));
+      }
     } catch (e) {
       console.error(e);
     }

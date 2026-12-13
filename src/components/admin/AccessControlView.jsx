@@ -10,8 +10,14 @@ import {
   Lock,
   Unlock,
   AlertTriangle,
-  Check
+  Check,
+  Eye,
+  BookOpen,
+  MapPin
 } from 'lucide-react';
+import { videoProgressService } from '../../data/videoProgressService';
+import { badgesService } from '../../data/badgesService';
+import HexBadge from '../shared/HexBadge';
 
 export const INITIAL_ADMIN_USERS = [
   {
@@ -21,6 +27,15 @@ export const INITIAL_ADMIN_USERS = [
     email: 'alex.morgan@samuraitalent.io',
     role: 'Apprentice / Trainee',
     department: 'Automotive & Mechanical',
+    jisLevel: 'JIS Level 2 Technician',
+    location: 'Yokohama, Kanagawa',
+    joinedAt: 'Oct 12, 2026',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=80',
+    enrolledCourses: [
+      { title: 'Automotive Diagnostic Specialist & OBD-II Mastery', progress: 82, apprenticeId: 'app-1' },
+      { title: 'Commercial HVAC & Inverter Heat Pump Systems', progress: 57, apprenticeId: 'app-1' }
+    ],
+    earnedBadges: badgesService.getEarnedBadges(),
     status: 'Active',
     restrictions: [],
     note: ''
@@ -32,6 +47,16 @@ export const INITIAL_ADMIN_USERS = [
     email: 'kenji.takahashi@toyota-denso.org',
     role: 'Employer',
     department: 'Automotive & Mechanical',
+    jisLevel: 'Master Instructor Level 1',
+    location: 'Yokohama, Kanagawa',
+    joinedAt: 'Aug 04, 2026',
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&h=120&q=80',
+    enrolledCourses: [
+      { title: 'Automotive Diagnostic Specialist & OBD-II Mastery', progress: 100 },
+      { title: 'Commercial HVAC & Inverter Heat Pump Systems', progress: 100 },
+      { title: 'Hydraulic Pipework & JIS Low-Hydrogen Welding', progress: 100 }
+    ],
+    earnedBadges: badgesService.getEarnedBadges(),
     status: 'Active',
     restrictions: [],
     note: ''
@@ -43,6 +68,14 @@ export const INITIAL_ADMIN_USERS = [
     email: 'm.vance@samuraitalent.io',
     role: 'Apprentice / Trainee',
     department: 'HVAC & Refrigeration',
+    jisLevel: 'JIS Level 2 Technician',
+    location: 'Osaka, Japan',
+    joinedAt: 'Oct 19, 2026',
+    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&h=120&q=80',
+    enrolledCourses: [
+      { title: 'Commercial HVAC & Inverter Heat Pump Systems', progress: 75 }
+    ],
+    earnedBadges: badgesService.getEarnedBadges().slice(1, 3),
     status: 'Active',
     restrictions: [],
     note: ''
@@ -54,6 +87,14 @@ export const INITIAL_ADMIN_USERS = [
     email: 'daiki.w@daikin-tech.jp',
     role: 'Employer',
     department: 'HVAC & Refrigeration',
+    jisLevel: 'HVAC Master Proctor',
+    location: 'Osaka, Japan',
+    joinedAt: 'Sep 02, 2026',
+    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=120&h=120&q=80',
+    enrolledCourses: [
+      { title: 'Commercial HVAC & Inverter Heat Pump Systems', progress: 100 }
+    ],
+    earnedBadges: badgesService.getEarnedBadges().slice(1, 2),
     status: 'Restricted',
     restrictions: ['Block Content Posting'],
     note: 'Pending quarterly JIS instructor audit.'
@@ -65,9 +106,156 @@ export const INITIAL_ADMIN_USERS = [
     email: 't.almansoor@samuraitalent.io',
     role: 'Apprentice / Trainee',
     department: 'Automotive & Mechanical',
+    jisLevel: 'JIS Level 2 Technician',
+    location: 'Nagoya, Aichi',
+    joinedAt: 'Oct 28, 2026',
+    avatar: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=120&h=120&q=80',
+    enrolledCourses: [
+      { title: 'Automotive Diagnostic Specialist & OBD-II Mastery', progress: 82 }
+    ],
+    earnedBadges: badgesService.getEarnedBadges().slice(0, 1),
     status: 'Suspended',
     restrictions: ['Block PDF & Manual Downloads', 'Block Live Workshops', 'Block Certificate Claims'],
     note: 'Account suspended manually by Admin.'
+  },
+  {
+    id: 'usr-6',
+    userCode: 'USR-2026-106',
+    name: 'Kenzo Shiraishi',
+    email: 'kenzo.s@komatsu-ind.jp',
+    role: 'Apprentice / Trainee',
+    department: 'Welding & Metallurgy',
+    jisLevel: 'JIS Master Candidate',
+    location: 'Oyama, Tochigi',
+    joinedAt: 'Sep 15, 2026',
+    avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=120&h=120&q=80',
+    enrolledCourses: [
+      { title: 'Hydraulic Pipework & JIS Low-Hydrogen Welding', progress: 96 }
+    ],
+    earnedBadges: badgesService.getEarnedBadges().slice(2, 4),
+    status: 'Active',
+    restrictions: [],
+    note: ''
+  },
+  {
+    id: 'usr-7',
+    userCode: 'USR-2026-107',
+    name: 'Elena Rostova',
+    email: 'elena.r@panasonic-energy.jp',
+    role: 'Apprentice / Trainee',
+    department: 'Electrical & Automation',
+    jisLevel: 'JIS Level 1 Trainee',
+    location: 'Tokyo, Japan',
+    joinedAt: 'Nov 03, 2026',
+    avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=120&h=120&q=80',
+    enrolledCourses: [
+      { title: 'Commercial HVAC & Inverter Heat Pump Systems', progress: 62 },
+      { title: 'Automotive Diagnostic Specialist & OBD-II Mastery', progress: 40 }
+    ],
+    earnedBadges: badgesService.getEarnedBadges().slice(3, 4),
+    status: 'Active',
+    restrictions: [],
+    note: ''
+  },
+  {
+    id: 'usr-8',
+    userCode: 'USR-2026-108',
+    name: 'Yuna Kobayashi',
+    email: 'yuna.k@kawasaki-robotics.jp',
+    role: 'Apprentice / Trainee',
+    department: 'Electrical & Automation',
+    jisLevel: 'JIS Level 2 Technician',
+    location: 'Kobe, Hyogo',
+    joinedAt: 'Oct 05, 2026',
+    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&h=120&q=80',
+    enrolledCourses: [
+      { title: 'Commercial HVAC & Inverter Heat Pump Systems', progress: 88 },
+      { title: 'Hydraulic Pipework & JIS Low-Hydrogen Welding', progress: 50 }
+    ],
+    earnedBadges: badgesService.getEarnedBadges().slice(0, 2),
+    status: 'Active',
+    restrictions: [],
+    note: ''
+  },
+  {
+    id: 'usr-9',
+    userCode: 'USR-2026-109',
+    name: 'Hiroshi Sato',
+    email: 'h.sato@mitsubishi-heavy.jp',
+    role: 'Employer',
+    department: 'Electrical & Automation',
+    jisLevel: 'Chief Electrical Engineer',
+    location: 'Tokyo, Japan',
+    joinedAt: 'Aug 18, 2026',
+    avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=120&h=120&q=80',
+    enrolledCourses: [
+      { title: 'Commercial HVAC & Inverter Heat Pump Systems', progress: 100 },
+      { title: 'Automotive Diagnostic Specialist & OBD-II Mastery', progress: 100 }
+    ],
+    earnedBadges: badgesService.getEarnedBadges().slice(1, 4),
+    status: 'Active',
+    restrictions: [],
+    note: ''
+  },
+  {
+    id: 'usr-10',
+    userCode: 'USR-2026-110',
+    name: 'Takeshi Mori',
+    email: 't.mori@komatsu-plant.jp',
+    role: 'Employer',
+    department: 'Welding & Metallurgy',
+    jisLevel: 'Master Welding Inspector',
+    location: 'Oyama, Tochigi',
+    joinedAt: 'Sep 10, 2026',
+    avatar: 'https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?auto=format&fit=crop&w=120&h=120&q=80',
+    enrolledCourses: [
+      { title: 'Hydraulic Pipework & JIS Low-Hydrogen Welding', progress: 100 }
+    ],
+    earnedBadges: badgesService.getEarnedBadges().slice(2, 3),
+    status: 'Active',
+    restrictions: [],
+    note: ''
+  },
+  {
+    id: 'usr-11',
+    userCode: 'USR-2026-111',
+    name: 'Rina Fujimoto',
+    email: 'rina.fujimoto@samuraitalent.io',
+    role: 'Apprentice / Trainee',
+    department: 'Welding & Metallurgy',
+    jisLevel: 'JIS Level 1 Trainee',
+    location: 'Fukuoka, Japan',
+    joinedAt: 'Nov 12, 2026',
+    avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&h=120&q=80',
+    enrolledCourses: [
+      { title: 'Hydraulic Pipework & JIS Low-Hydrogen Welding', progress: 65 },
+      { title: 'Automotive Diagnostic Specialist & OBD-II Mastery', progress: 30 }
+    ],
+    earnedBadges: [],
+    status: 'Restricted',
+    restrictions: ['Block PDF & Manual Downloads'],
+    note: 'Temporary download restriction pending ID re-verification.'
+  },
+  {
+    id: 'usr-12',
+    userCode: 'USR-2026-112',
+    name: 'Sora Yamamoto',
+    email: 'sora.y@denso-mobility.jp',
+    role: 'Apprentice / Trainee',
+    department: 'Automotive & Mechanical',
+    jisLevel: 'JIS Level 2 Technician',
+    location: 'Kariya, Aichi',
+    joinedAt: 'Oct 22, 2026',
+    avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=120&h=120&q=80',
+    enrolledCourses: [
+      { title: 'Automotive Diagnostic Specialist & OBD-II Mastery', progress: 94 },
+      { title: 'Hydraulic Pipework & JIS Low-Hydrogen Welding', progress: 72 },
+      { title: 'Commercial HVAC & Inverter Heat Pump Systems', progress: 48 }
+    ],
+    earnedBadges: badgesService.getEarnedBadges().slice(0, 3),
+    status: 'Active',
+    restrictions: [],
+    note: ''
   }
 ];
 
@@ -97,7 +285,63 @@ export default function AccessControlView({ users, setUsers }) {
   const [draftRestrictions, setDraftRestrictions] = useState([]);
   const [draftNote, setDraftNote] = useState('');
 
+  // View Profile & Progress Modal
+  const [viewingUser, setViewingUser] = useState(null);
+  const [selectedCourseIdx, setSelectedCourseIdx] = useState(0);
+
   const [toastMessage, setToastMessage] = useState('');
+
+  const enrichUserProfile = (user) => {
+    const seed = INITIAL_ADMIN_USERS.find((s) => s.id === user.id || s.email?.toLowerCase() === user.email?.toLowerCase());
+    return seed
+      ? {
+          ...seed,
+          ...user,
+          enrolledCourses: user.enrolledCourses?.length ? user.enrolledCourses : seed.enrolledCourses,
+          earnedBadges: user.earnedBadges?.length ? user.earnedBadges : seed.earnedBadges
+        }
+      : user;
+  };
+
+  const getUserCoursesWithProgress = (rawUser) => {
+    const user = enrichUserProfile(rawUser);
+    const fallbackTitle =
+      user.department?.includes('HVAC')
+        ? 'Commercial HVAC & Inverter Heat Pump Systems'
+        : user.department?.includes('Welding')
+        ? 'Hydraulic Pipework & JIS Low-Hydrogen Welding'
+        : 'Automotive Diagnostic Specialist & OBD-II Mastery';
+
+    const courseList =
+      user.enrolledCourses && user.enrolledCourses.length > 0
+        ? user.enrolledCourses
+        : [{ title: fallbackTitle, progress: user.role === 'Employer' ? 100 : 45 }];
+
+    return courseList.map((c) => {
+      const details = videoProgressService.getApprenticeDetailedWatchList(
+        c.apprenticeId || user.id,
+        c.title,
+        c.progress
+      );
+      const completedItems = details.items.filter((it) => it.completed).length;
+      const totalItems = details.items.length;
+      const overallPct =
+        c.apprenticeId === 'app-1'
+          ? details.summary.watchPercent
+          : totalItems > 0
+          ? Math.round(details.items.reduce((sum, it) => sum + it.percent, 0) / totalItems)
+          : c.progress;
+
+      return {
+        title: c.title,
+        completedItems,
+        totalItems,
+        overallPct,
+        summary: details.summary,
+        items: details.items
+      };
+    });
+  };
 
   const triggerToast = (msg) => {
     setToastMessage(msg);
@@ -365,6 +609,7 @@ export default function AccessControlView({ users, setUsers }) {
             <tbody>
               {filteredUsers.map((u, idx) => {
                 const badge = getStatusBadge(u.status);
+
                 return (
                   <tr key={u.id} style={{ borderBottom: idx === filteredUsers.length - 1 ? 'none' : '1px solid #F1F5F9' }}>
                     <td style={{ padding: '15px 20px' }}>
@@ -372,7 +617,7 @@ export default function AccessControlView({ users, setUsers }) {
                       <div style={{ fontSize: '12px', color: '#64748B' }}>{u.userCode} · {u.email}</div>
                     </td>
                     <td style={{ padding: '15px 16px' }}>
-                      <span style={{ fontSize: '12px', fontWeight: '700', padding: '3px 9px', borderRadius: '6px', backgroundColor: u.role === 'Employer' ? '#EEF2FF' : '#F1F5F9', color: u.role === 'Employer' ? '#304FE8' : '#334155' }}>
+                      <span style={{ fontSize: '12px', fontWeight: '700', padding: '3px 9px', borderRadius: '6px', backgroundColor: u.role === 'Employer' ? '#EEF2FF' : '#F1F5F9', color: u.role === 'Employer' ? '#304FE8' : '#334155', whiteSpace: 'nowrap' }}>
                         {u.role}
                       </span>
                     </td>
@@ -409,6 +654,27 @@ export default function AccessControlView({ users, setUsers }) {
                     </td>
                     <td style={{ padding: '15px 20px', textAlign: 'right' }}>
                       <div style={{ display: 'inline-flex', gap: '8px' }}>
+                        <button
+                          onClick={() => {
+                            setViewingUser(enrichUserProfile(u));
+                            setSelectedCourseIdx(0);
+                          }}
+                          style={{
+                            padding: '7px 12px',
+                            borderRadius: '8px',
+                            border: '1px solid #E2E8F0',
+                            backgroundColor: '#FFFFFF',
+                            color: '#0B122F',
+                            fontSize: '12px',
+                            fontWeight: '700',
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px'
+                          }}
+                        >
+                          <Eye size={13} /> View Details
+                        </button>
                         <button
                           onClick={() => openRestrictModal(u)}
                           style={{
@@ -751,6 +1017,294 @@ export default function AccessControlView({ users, setUsers }) {
           </div>
         </div>
       )}
+
+      {/* ADMIN USER PROFILE & ENROLLED CONTENT MODAL */}
+      {viewingUser && (() => {
+        const userBadge = getStatusBadge(viewingUser.status);
+        const coursesProg = getUserCoursesWithProgress(viewingUser);
+        const activeCourse = coursesProg[selectedCourseIdx] || coursesProg[0];
+
+        return (
+          <div
+            style={{
+              position: 'fixed',
+              inset: 0,
+              zIndex: 1050,
+              backgroundColor: 'rgba(11, 18, 47, 0.6)',
+              backdropFilter: 'blur(4px)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '20px'
+            }}
+            onClick={() => setViewingUser(null)}
+          >
+            <div
+              style={{
+                backgroundColor: '#FFFFFF',
+                borderRadius: '20px',
+                maxWidth: '1040px',
+                width: '94vw',
+                maxHeight: '90vh',
+                overflowY: 'auto',
+                padding: '28px 34px',
+                boxShadow: '0 24px 60px rgba(0, 0, 0, 0.28)'
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Modal Header */}
+              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px', paddingBottom: '20px', marginBottom: '22px', borderBottom: '1px solid #E2E8F0' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                  <div
+                    style={{
+                      width: '60px',
+                      height: '60px',
+                      borderRadius: '50%',
+                      backgroundColor: '#EEF2FF',
+                      color: '#304FE8',
+                      fontSize: '18px',
+                      fontWeight: '800',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      overflow: 'hidden',
+                      border: '2px solid #E2E8F0',
+                      flexShrink: 0
+                    }}
+                  >
+                    {viewingUser.avatar ? (
+                      <img src={viewingUser.avatar} alt={viewingUser.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ) : (
+                      viewingUser.name.split(' ').map((n) => n[0]).join('').slice(0, 2)
+                    )}
+                  </div>
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                      <h2 style={{ fontSize: '20px', fontWeight: '800', color: '#0B122F', margin: 0 }}>
+                        {viewingUser.name}
+                      </h2>
+                      <span style={{ fontSize: '11.5px', fontWeight: '700', padding: '3px 10px', borderRadius: '999px', backgroundColor: userBadge.bg, color: userBadge.color }}>
+                        {viewingUser.status}
+                      </span>
+                      <span style={{ fontSize: '11.5px', fontWeight: '700', padding: '3px 10px', borderRadius: '6px', backgroundColor: '#EEF2FF', color: '#304FE8' }}>
+                        {viewingUser.role}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: '13px', color: '#64748B', marginTop: '4px', display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                      <span>{viewingUser.userCode}</span>
+                      <span>•</span>
+                      <span>{viewingUser.email}</span>
+                      {viewingUser.location && (
+                        <>
+                          <span>•</span>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                            <MapPin size={12} /> {viewingUser.location}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = viewingUser;
+                      setViewingUser(null);
+                      openRestrictModal(target);
+                    }}
+                    style={{
+                      padding: '8px 14px',
+                      borderRadius: '9px',
+                      border: '1px solid #CBD5E1',
+                      backgroundColor: '#FFFFFF',
+                      color: '#0B122F',
+                      fontSize: '12.5px',
+                      fontWeight: '700',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px'
+                    }}
+                  >
+                    <SlidersHorizontal size={13} /> Restrict / Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewingUser(null)}
+                    style={{ background: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '8px', width: '34px', height: '34px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#64748B' }}
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Earned Course Badges directly under Profile Picture section */}
+              {viewingUser.earnedBadges && viewingUser.earnedBadges.length > 0 && (
+                <div style={{ marginBottom: '18px', paddingBottom: '14px', borderBottom: '1px solid #F1F5F9', display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+                  <span style={{ fontSize: '11.5px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                    Earned Course Badges ({viewingUser.earnedBadges.length})
+                  </span>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}>
+                    {viewingUser.earnedBadges.map((b) => (
+                      <HexBadge key={b.id} badge={b} size={28} />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 2-Column Body: Left Profile & Enrolled Courses, Right Content Progress */}
+              <div className="admin-user-profile-grid" style={{ display: 'grid', gridTemplateColumns: '340px 1fr', gap: '24px', alignItems: 'start' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                  <div style={{ border: '1px solid #E2E8F0', borderRadius: '14px', padding: '16px 18px', backgroundColor: '#FFFFFF' }}>
+                    <div style={{ fontSize: '11.5px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', marginBottom: '10px' }}>
+                      Platform Profile
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px', color: '#334155' }}>
+                      <div><strong>Department:</strong> {viewingUser.department || 'General'}</div>
+                      <div><strong>Level / Title:</strong> {viewingUser.jisLevel || viewingUser.role}</div>
+                      <div><strong>Joined:</strong> {viewingUser.joinedAt || 'Oct 2026'}</div>
+                      <div>
+                        <strong>Restrictions:</strong>{' '}
+                        {viewingUser.restrictions && viewingUser.restrictions.length > 0
+                          ? viewingUser.restrictions.join(', ')
+                          : 'None (Full Access)'}
+                      </div>
+                      {viewingUser.note && (
+                        <div style={{ marginTop: '4px', padding: '8px 10px', borderRadius: '8px', backgroundColor: '#FEF2F2', color: '#991B1B', fontSize: '12px' }}>
+                          <strong>Admin Note:</strong> {viewingUser.note}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style={{ fontSize: '11.5px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase', marginBottom: '8px' }}>
+                      {viewingUser.role === 'Employer' ? 'Courses Managed' : 'Enrolled Courses'} ({coursesProg.length})
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      {coursesProg.map((c, idx) => {
+                        const isSelected = idx === selectedCourseIdx;
+                        return (
+                          <button
+                            key={c.title}
+                            type="button"
+                            onClick={() => setSelectedCourseIdx(idx)}
+                            style={{
+                              width: '100%',
+                              padding: '12px 14px',
+                              borderRadius: '12px',
+                              border: isSelected ? '1.5px solid #304FE8' : '1px solid #E2E8F0',
+                              backgroundColor: '#FFFFFF',
+                              boxShadow: isSelected ? '0 4px 12px rgba(48, 79, 232, 0.1)' : 'none',
+                              textAlign: 'left',
+                              cursor: 'pointer'
+                            }}
+                          >
+                            <div style={{ fontSize: '13px', fontWeight: '700', color: '#0B122F', marginBottom: '6px' }}>
+                              {c.title}
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '11.5px', fontWeight: '700', color: '#64748B', marginBottom: '5px' }}>
+                              <span>{c.completedItems}/{c.totalItems} content finished</span>
+                              <span style={{ color: c.overallPct >= 80 ? '#059669' : '#304FE8' }}>{c.overallPct}%</span>
+                            </div>
+                            <div style={{ width: '100%', height: '5px', borderRadius: '999px', backgroundColor: '#E2E8F0', overflow: 'hidden' }}>
+                              <div style={{ width: `${c.overallPct}%`, height: '100%', borderRadius: '999px', backgroundColor: c.overallPct >= 80 ? '#10B981' : '#304FE8' }} />
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                {activeCourse && (
+                  <div style={{ border: '1px solid #E2E8F0', borderRadius: '14px', overflow: 'hidden', backgroundColor: '#FFFFFF', minHeight: '420px' }}>
+                    <div style={{ padding: '16px 20px', borderBottom: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
+                      <div>
+                        <div style={{ fontSize: '11px', fontWeight: '800', color: '#64748B', textTransform: 'uppercase' }}>
+                          Course Content & Video Completion
+                        </div>
+                        <div style={{ fontSize: '15px', fontWeight: '800', color: '#0B122F', marginTop: '2px' }}>
+                          {activeCourse.title}
+                        </div>
+                      </div>
+                      <span style={{ fontSize: '12px', fontWeight: '700', color: '#304FE8', padding: '4px 12px', borderRadius: '999px', border: '1px solid #CBD5E1', backgroundColor: '#FFFFFF' }}>
+                        {activeCourse.completedItems} / {activeCourse.totalItems} finished ({activeCourse.overallPct}%)
+                      </span>
+                    </div>
+
+                    <div>
+                      {activeCourse.items.map((item, iIdx) => (
+                        <div
+                          key={item.id}
+                          style={{
+                            padding: '13px 20px',
+                            borderBottom: iIdx < activeCourse.items.length - 1 ? '1px solid #F1F5F9' : 'none',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '16px'
+                          }}
+                        >
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '3px' }}>
+                              <span
+                                style={{
+                                  fontSize: '10px',
+                                  fontWeight: '800',
+                                  padding: '2px 7px',
+                                  borderRadius: '4px',
+                                  textTransform: 'uppercase',
+                                  flexShrink: 0,
+                                  backgroundColor: item.type === 'video' ? '#EEF2FF' : '#F1F5F9',
+                                  color: item.type === 'video' ? '#304FE8' : '#475569'
+                                }}
+                              >
+                                {item.type}
+                              </span>
+                              <span style={{ fontSize: '13.5px', fontWeight: '700', color: '#0B122F' }}>
+                                {item.title}
+                              </span>
+                            </div>
+                            <div style={{ fontSize: '12px', color: '#64748B' }}>
+                              {item.type === 'video'
+                                ? `${item.watchedMinutes} of ${item.totalMinutes} min watched`
+                                : item.durationLabel}
+                            </div>
+                          </div>
+
+                          <div style={{ width: '140px', flexShrink: 0, textAlign: 'right' }}>
+                            <div style={{ fontSize: '12px', fontWeight: '700', color: item.completed ? '#059669' : item.percent > 0 ? '#304FE8' : '#94A3B8', marginBottom: '4px' }}>
+                              {item.completed
+                                ? (item.type === 'video' ? '100% Watched' : 'Completed')
+                                : item.percent > 0
+                                ? `${item.percent}% Watched`
+                                : 'Not started'}
+                            </div>
+                            <div style={{ width: '100%', height: '5px', borderRadius: '999px', backgroundColor: '#E2E8F0', overflow: 'hidden' }}>
+                              <div style={{ width: `${item.percent}%`, height: '100%', borderRadius: '999px', backgroundColor: item.completed ? '#10B981' : '#304FE8' }} />
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      <style>{`
+        @media (max-width: 820px) {
+          .admin-user-profile-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }

@@ -45,7 +45,14 @@ export default function AdminPortal({ onLogout }) {
   const [users, setUsers] = useState(() => {
     try {
       const saved = localStorage.getItem('samurai_admin_users_v1');
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          const existingIds = new Set(parsed.map((u) => u.id));
+          const missing = INITIAL_ADMIN_USERS.filter((u) => !existingIds.has(u.id));
+          return [...parsed, ...missing];
+        }
+      }
     } catch (e) {}
     return INITIAL_ADMIN_USERS;
   });

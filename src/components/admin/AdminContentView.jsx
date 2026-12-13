@@ -13,12 +13,17 @@ import {
   BookOpen,
   ClipboardCheck,
   Check,
-  UploadCloud
+  UploadCloud,
+  Wrench,
+  FolderPlus,
+  ChevronDown,
+  ChevronRight,
+  AlertTriangle
 } from 'lucide-react';
 import { courseContentService } from '../../data/courseContentService';
 import { videoProgressService } from '../../data/videoProgressService';
 
-const COURSE_LIST = [
+const INITIAL_COURSE_LIST = [
   'Automotive Diagnostic Specialist & OBD-II Mastery',
   'Commercial HVAC & Inverter Heat Pump Systems',
   'Hydraulic Pipework & JIS Low-Hydrogen Welding',
@@ -73,15 +78,30 @@ export default function AdminContentView({
 }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCourseFilter, setSelectedCourseFilter] = useState('All');
+  const [expandedCourses, setExpandedCourses] = useState({});
   const [previewItem, setPreviewItem] = useState(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isCreateCourseOpen, setIsCreateCourseOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [newCourseTitleInput, setNewCourseTitleInput] = useState('');
   const [toastMessage, setToastMessage] = useState('');
+
+  const [coursesList, setCoursesList] = useState(() => {
+    try {
+      const saved = localStorage.getItem('samurai_admin_courses_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {}
+    return INITIAL_COURSE_LIST;
+  });
 
   // Published materials state synced with courseContentService
   const [allPublished, setAllPublished] = useState(() => courseContentService.getAllMaterials());
 
   // Add Content Form State
-  const [newCourse, setNewCourse] = useState(COURSE_LIST[0]);
+  const [newCourse, setNewCourse] = useState(coursesList[0] || INITIAL_COURSE_LIST[0]);
   const [newType, setNewType] = useState('video');
   const [newTitle, setNewTitle] = useState('');
   const [newMeta, setNewMeta] = useState('30 min');
@@ -172,6 +192,7 @@ export default function AdminContentView({
 
   const handleDeletePublished = (item) => {
     courseContentService.deleteMaterial(item.courseTitle, item.id);
+    setDeleteTarget(null);
     refreshPublished();
     triggerToast(`Removed "${item.title}" from published content.`);
   };
@@ -203,8 +224,8 @@ export default function AdminContentView({
       payload.content = newTextBody.trim() || payload.description;
       if (uploadedFileName) payload.fileName = uploadedFileName;
     }
-    if (newType === 'assignment') {
-      payload.dueDate = newMeta || 'Open Submission';
+    if (newType === 'assignment' || newType === 'lab') {
+      payload.dueDate = newMeta || (newType === 'lab' ? 'Workshop Lab Session' : 'Open Submission');
     }
 
     courseContentService.addMaterial(newCourse, payload);
@@ -219,10 +240,65 @@ export default function AdminContentView({
     triggerToast(`Published new ${newType} module to "${newCourse}".`);
   };
 
+  const handleCreateCourse = (e) => {
+    e.preventDefault();
+    const title = newCourseTitleInput.trim();
+    if (!title) return;
+    if (!coursesList.includes(title)) {
+      const updated = [title, ...coursesList];
+      setCoursesList(updated);
+      try {
+        localStorage.setItem('samurai_admin_courses_v1', JSON.stringify(updated));
+      } catch {}
+    }
+    setNewCourse(title);
+    setSelectedCourseFilter(title);
+    setNewCourseTitleInput('');
+    setIsCreateCourseOpen(false);
+    setIsAddModalOpen(true);
+    triggerToast(`Created course "${title}" — upload your first module below!`);
+  };
+
+  const openUploadForCourse = (courseTitle, preferredType = null) => {
+    setNewCourse(courseTitle);
+    if (preferredType) {
+      setNewType(preferredType);
+      if (preferredType === 'video') setNewMeta('30 min');
+      else if (preferredType === 'pdf') setNewMeta('12 Pages');
+      else if (preferredType === 'assignment') setNewMeta('Practical Assessment');
+      else if (preferredType === 'lab') setNewMeta('45 min Lab');
+      else setNewMeta('10 min read');
+    }
+    setIsAddModalOpen(true);
+  };
+
+  const toggleCourseCollapse = (courseTitle) => {
+    setExpandedCourses((prev) => ({ ...prev, [courseTitle]: !prev[courseTitle] }));
+  };
+
+  const handleDeleteCourse = (courseTitle) => {
+    const updatedCourses = coursesList.filter((c) => c !== courseTitle);
+    setCoursesList(updatedCourses);
+    try {
+      localStorage.setItem('samurai_admin_courses_v1', JSON.stringify(updatedCourses));
+    } catch {}
+    courseContentService.deleteCourse(courseTitle);
+    if (selectedCourseFilter === courseTitle) {
+      setSelectedCourseFilter('All');
+    }
+    if (newCourse === courseTitle) {
+      setNewCourse(updatedCourses[0] || '');
+    }
+    setDeleteTarget(null);
+    refreshPublished();
+    triggerToast(`Deleted course "${courseTitle}" and all its modules.`);
+  };
+
   const getTypeIcon = (type) => {
     if (type === 'video') return <Video size={17} />;
     if (type === 'pdf') return <FileText size={17} />;
     if (type === 'assignment') return <ClipboardCheck size={17} />;
+    if (type === 'lab') return <Wrench size={17} />;
     return <BookOpen size={17} />;
   };
 
@@ -280,25 +356,45 @@ export default function AdminContentView({
         </div>
 
         {mode === 'upload' && (
-          <button
-            onClick={() => setIsAddModalOpen(true)}
-            style={{
-              padding: '10px 18px',
-              borderRadius: '10px',
-              backgroundColor: '#304FE8',
-              border: 'none',
-              color: '#FFFFFF',
-              fontSize: '13px',
-              fontWeight: '700',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '7px',
-              boxShadow: '0 2px 10px rgba(48, 79, 232, 0.25)'
-            }}
-          >
-            <Plus size={16} /> Upload Content
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <button
+              onClick={() => setIsCreateCourseOpen(true)}
+              style={{
+                padding: '11px 18px',
+                borderRadius: '11px',
+                border: '1px solid #CBD5E1',
+                backgroundColor: '#FFFFFF',
+                color: '#0B122F',
+                fontSize: '13.5px',
+                fontWeight: '700',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '7px'
+              }}
+            >
+              <FolderPlus size={16} /> Create Course
+            </button>
+            <button
+              onClick={() => setIsAddModalOpen(true)}
+              style={{
+                padding: '10px 18px',
+                borderRadius: '10px',
+                backgroundColor: '#304FE8',
+                border: 'none',
+                color: '#FFFFFF',
+                fontSize: '13px',
+                fontWeight: '700',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '7px',
+                boxShadow: '0 2px 10px rgba(48, 79, 232, 0.25)'
+              }}
+            >
+              <Plus size={16} /> Upload Content
+            </button>
+          </div>
         )}
       </div>
 
@@ -319,7 +415,7 @@ export default function AdminContentView({
         <div style={{ fontSize: '13.5px', fontWeight: '800', color: '#0B122F' }}>
           {mode === 'approve'
             ? `Pending Submissions (${pendingCount}) · Total (${employerSubmissions.length})`
-            : `Published Modules (${publishedList.length})`}
+            : `${coursesList.length} Courses · ${publishedList.length} Published Modules`}
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', flex: '1 1 320px', justifyContent: 'flex-end' }}>
@@ -356,12 +452,14 @@ export default function AdminContentView({
               }}
             >
               <option value="All">All Courses</option>
-              {COURSE_LIST.map((c) => (
+              {coursesList.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
             </select>
         </div>
       </div>
+
+      {/* Course-wise Upload & Manage Content replaces the old horizontal bar & wide table */}
 
       {/* APPROVE CONTENT MODE: EMPLOYER SUBMISSIONS */}
       {mode === 'approve' && (
@@ -491,77 +589,376 @@ export default function AdminContentView({
         </div>
       )}
 
-      {/* UPLOAD CONTENT MODE: ALL PUBLISHED CONTENT */}
+      {/* UPLOAD CONTENT MODE: COURSE-WISE CARDS (NO HORIZONTAL SCROLL) */}
       {mode === 'upload' && (
-        <div
-          style={{
-            backgroundColor: '#FFFFFF',
-            borderRadius: '16px',
-            border: '1px solid #E2E8F0',
-            overflow: 'hidden'
-          }}
-        >
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '800px' }}>
-              <thead>
-                <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
-                  <th style={{ padding: '14px 20px', fontSize: '11.5px', fontWeight: '800', color: '#475569', textTransform: 'uppercase' }}>Module Title</th>
-                  <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: '800', color: '#475569', textTransform: 'uppercase' }}>Course</th>
-                  <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: '800', color: '#475569', textTransform: 'uppercase' }}>Type</th>
-                  <th style={{ padding: '14px 16px', fontSize: '11.5px', fontWeight: '800', color: '#475569', textTransform: 'uppercase' }}>Author</th>
-                  <th style={{ padding: '14px 20px', fontSize: '11.5px', fontWeight: '800', color: '#475569', textTransform: 'uppercase', textAlign: 'right' }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {publishedList.map((item, idx) => (
-                  <tr key={item.id} style={{ borderBottom: idx === publishedList.length - 1 ? 'none' : '1px solid #F1F5F9' }}>
-                    <td style={{ padding: '15px 20px', fontSize: '13.5px', fontWeight: '800', color: '#0B122F' }}>
-                      {item.title}
-                    </td>
-                    <td style={{ padding: '15px 16px', fontSize: '12.5px', color: '#64748B' }}>
-                      {item.courseTitle}
-                    </td>
-                    <td style={{ padding: '15px 16px' }}>
-                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px' }}>
-                        <span style={{ fontSize: '11px', fontWeight: '800', padding: '3px 8px', borderRadius: '6px', backgroundColor: '#EEF2FF', color: '#304FE8', textTransform: 'uppercase' }}>
-                          {item.type}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%' }}>
+          {coursesList
+            .filter((courseName) => selectedCourseFilter === 'All' || selectedCourseFilter === courseName)
+            .map((courseName) => {
+              const rawItems = allPublished[courseName] || [];
+              const q = searchQuery.toLowerCase().trim();
+              const courseMatchesQuery = !q || courseName.toLowerCase().includes(q);
+              const filteredItems = rawItems.filter((item) => {
+                const matchesSearch =
+                  !q ||
+                  courseMatchesQuery ||
+                  item.title.toLowerCase().includes(q) ||
+                  (item.instructorName || '').toLowerCase().includes(q);
+                return matchesSearch;
+              });
+
+              if (q && filteredItems.length === 0 && !courseMatchesQuery) {
+                return null;
+              }
+
+              const counts = {
+                video: rawItems.filter((i) => i.type === 'video').length,
+                pdf: rawItems.filter((i) => i.type === 'pdf').length,
+                assignment: rawItems.filter((i) => i.type === 'assignment').length,
+                lab: rawItems.filter((i) => i.type === 'lab').length
+              };
+              const isCollapsed = !expandedCourses[courseName];
+
+              const typeBadgeStyle = (type) => {
+                if (type === 'video') return { bg: '#EEF2FF', color: '#304FE8', label: 'VIDEO' };
+                if (type === 'pdf') return { bg: '#FEF2F2', color: '#DC2626', label: 'PDF' };
+                if (type === 'assignment') return { bg: '#FFF7ED', color: '#EA580C', label: 'ASSIGNMENT' };
+                if (type === 'lab') return { bg: '#ECFDF5', color: '#059669', label: 'LAB' };
+                return { bg: '#F1F5F9', color: '#475569', label: 'TEXT' };
+              };
+
+              return (
+                <div
+                  key={courseName}
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    borderRadius: '16px',
+                    border: '1px solid #E2E8F0',
+                    overflow: 'hidden',
+                    boxShadow: '0 1px 3px rgba(11, 18, 47, 0.04)'
+                  }}
+                >
+                  {/* Course Header */}
+                  <div
+                    style={{
+                      padding: '18px 22px',
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '14px',
+                      borderBottom: isCollapsed ? 'none' : '1px solid #F1F5F9',
+                      backgroundColor: '#FFFFFF'
+                    }}
+                  >
+                    <div
+                      onClick={() => toggleCourseCollapse(courseName)}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        gap: '12px',
+                        flex: '1 1 320px',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: '36px',
+                          height: '36px',
+                          borderRadius: '10px',
+                          backgroundColor: '#EEF2FF',
+                          color: '#304FE8',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                          marginTop: '2px'
+                        }}
+                      >
+                        <Layers size={18} />
+                      </div>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          <h3 style={{ margin: 0, fontSize: '15.5px', fontWeight: '800', color: '#0B122F', lineHeight: '1.35' }}>
+                            {courseName}
+                          </h3>
+                          <span
+                            style={{
+                              fontSize: '11.5px',
+                              fontWeight: '700',
+                              color: '#475569',
+                              backgroundColor: '#F1F5F9',
+                              padding: '2px 9px',
+                              borderRadius: '999px'
+                            }}
+                          >
+                            {rawItems.length} {rawItems.length === 1 ? 'Module' : 'Modules'}
+                          </span>
+                        </div>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '6px' }}>
+                          <span style={{ fontSize: '11.5px', fontWeight: '600', color: '#304FE8', backgroundColor: '#EEF2FF', padding: '2px 8px', borderRadius: '6px' }}>
+                            {counts.video} Video
+                          </span>
+                          <span style={{ fontSize: '11.5px', fontWeight: '600', color: '#DC2626', backgroundColor: '#FEF2F2', padding: '2px 8px', borderRadius: '6px' }}>
+                            {counts.pdf} PDF
+                          </span>
+                          <span style={{ fontSize: '11.5px', fontWeight: '600', color: '#EA580C', backgroundColor: '#FFF7ED', padding: '2px 8px', borderRadius: '6px' }}>
+                            {counts.assignment} Assignment
+                          </span>
+                          <span style={{ fontSize: '11.5px', fontWeight: '600', color: '#059669', backgroundColor: '#ECFDF5', padding: '2px 8px', borderRadius: '6px' }}>
+                            {counts.lab} Lab
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        onClick={() => openUploadForCourse(courseName)}
+                        style={{
+                          padding: '8px 14px',
+                          borderRadius: '9px',
+                          border: 'none',
+                          backgroundColor: '#304FE8',
+                          color: '#FFFFFF',
+                          fontSize: '12.5px',
+                          fontWeight: '700',
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px'
+                        }}
+                      >
+                        <Plus size={14} /> Upload Content
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget({ kind: 'course', title: courseName, moduleCount: rawItems.length })}
+                        title={`Delete course "${courseName}"`}
+                        style={{
+                          width: '34px',
+                          height: '34px',
+                          borderRadius: '9px',
+                          border: '1px solid #FECACA',
+                          backgroundColor: '#FEF2F2',
+                          color: '#DC2626',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleCourseCollapse(courseName)}
+                        title={isCollapsed ? 'Expand course modules' : 'Collapse course modules'}
+                        style={{
+                          width: '34px',
+                          height: '34px',
+                          borderRadius: '9px',
+                          border: '1px solid #E2E8F0',
+                          backgroundColor: '#FFFFFF',
+                          color: '#475569',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        {isCollapsed ? <ChevronRight size={16} /> : <ChevronDown size={16} />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Course Body */}
+                  {!isCollapsed && (
+                    <div style={{ padding: '14px 22px 18px', backgroundColor: '#FFFFFF' }}>
+                      {/* Quick-add per type bar */}
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexWrap: 'wrap',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '10px',
+                          padding: '10px 14px',
+                          borderRadius: '10px',
+                          backgroundColor: '#F8FAFC',
+                          border: '1px solid #E2E8F0',
+                          marginBottom: '12px'
+                        }}
+                      >
+                        <span style={{ fontSize: '12px', fontWeight: '700', color: '#475569' }}>
+                          Quick add to this course:
                         </span>
-                        {item.type === 'video' && (() => {
-                          const analytics = videoProgressService.getProviderCourseAnalytics(item.courseTitle, 420);
-                          const stat = analytics.perVideoStats[item.id];
-                          return stat ? (
-                            <span style={{ fontSize: '11px', fontWeight: '600', color: '#059669' }}>
-                              {stat.avgWatchPercent}% avg watched
-                            </span>
-                          ) : null;
-                        })()}
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                          {[
+                            { type: 'video', label: '+ Video', icon: <Video size={13} /> },
+                            { type: 'pdf', label: '+ PDF', icon: <FileText size={13} /> },
+                            { type: 'assignment', label: '+ Assignment', icon: <ClipboardCheck size={13} /> },
+                            { type: 'lab', label: '+ Lab', icon: <Wrench size={13} /> }
+                          ].map((btn) => (
+                            <button
+                              key={btn.type}
+                              type="button"
+                              onClick={() => openUploadForCourse(courseName, btn.type)}
+                              style={{
+                                padding: '5px 10px',
+                                borderRadius: '7px',
+                                border: '1px solid #CBD5E1',
+                                backgroundColor: '#FFFFFF',
+                                color: '#0B122F',
+                                fontSize: '12px',
+                                fontWeight: '700',
+                                cursor: 'pointer',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '5px'
+                              }}
+                            >
+                              {btn.icon} {btn.label}
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                    </td>
-                    <td style={{ padding: '15px 16px', fontSize: '12.5px', color: '#475569' }}>
-                      {item.instructorName || 'Kenji Takahashi'}
-                    </td>
-                    <td style={{ padding: '15px 20px', textAlign: 'right' }}>
-                      <div style={{ display: 'inline-flex', gap: '8px' }}>
-                        <button
-                          onClick={() => setPreviewItem(item)}
-                          style={{ padding: '6px 12px', borderRadius: '8px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF', color: '#0B122F', fontSize: '12px', fontWeight: '700', cursor: 'pointer' }}
+
+                      {/* Module List */}
+                      {filteredItems.length === 0 ? (
+                        <div
+                          style={{
+                            padding: '24px 16px',
+                            textAlign: 'center',
+                            borderRadius: '10px',
+                            border: '1px dashed #CBD5E1',
+                            color: '#64748B',
+                            fontSize: '13px'
+                          }}
                         >
-                          View
-                        </button>
-                        <button
-                          onClick={() => handleDeletePublished(item)}
-                          style={{ padding: '6px 10px', borderRadius: '8px', border: '1px solid #FECACA', backgroundColor: '#FEF2F2', color: '#DC2626', cursor: 'pointer' }}
-                          title="Delete content"
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                          {rawItems.length === 0
+                            ? 'No modules uploaded in this course yet. Use the quick-add buttons above to add Video, PDF, Assignment, or Lab content.'
+                            : 'No modules match the active search or type filter.'}
+                        </div>
+                      ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                          {filteredItems.map((item) => {
+                            const badge = typeBadgeStyle(item.type);
+                            const videoStat =
+                              item.type === 'video'
+                                ? videoProgressService.getProviderCourseAnalytics(courseName, 420).perVideoStats[item.id]
+                                : null;
+                            return (
+                              <div
+                                key={item.id}
+                                style={{
+                                  display: 'flex',
+                                  flexWrap: 'wrap',
+                                  alignItems: 'center',
+                                  justifyContent: 'space-between',
+                                  gap: '12px',
+                                  padding: '12px 14px',
+                                  borderRadius: '11px',
+                                  border: '1px solid #E2E8F0',
+                                  backgroundColor: '#FFFFFF'
+                                }}
+                              >
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flex: '1 1 320px', minWidth: 0 }}>
+                                  <div
+                                    style={{
+                                      width: '36px',
+                                      height: '36px',
+                                      borderRadius: '9px',
+                                      backgroundColor: badge.bg,
+                                      color: badge.color,
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      flexShrink: 0
+                                    }}
+                                  >
+                                    {getTypeIcon(item.type)}
+                                  </div>
+                                  <div style={{ minWidth: 0 }}>
+                                    <div style={{ fontSize: '13.5px', fontWeight: '800', color: '#0B122F', wordBreak: 'break-word' }}>
+                                      {item.title}
+                                    </div>
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', marginTop: '4px', fontSize: '12px', color: '#64748B' }}>
+                                      <span
+                                        style={{
+                                          fontSize: '10.5px',
+                                          fontWeight: '800',
+                                          padding: '2px 7px',
+                                          borderRadius: '5px',
+                                          backgroundColor: badge.bg,
+                                          color: badge.color
+                                        }}
+                                      >
+                                        {badge.label}
+                                      </span>
+                                      <span>By {item.instructorName || 'Kenji Takahashi'}</span>
+                                      {(item.duration || item.fileSize || item.readTime) && (
+                                        <span>· {item.duration || item.fileSize || item.readTime}</span>
+                                      )}
+                                      {videoStat && (
+                                        <span style={{ color: '#059669', fontWeight: '700' }}>
+                                          · {videoStat.avgWatchPercent}% avg watched
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                                  <button
+                                    type="button"
+                                    onClick={() => setPreviewItem({ ...item, courseTitle: courseName })}
+                                    style={{
+                                      padding: '6px 12px',
+                                      borderRadius: '8px',
+                                      border: '1px solid #E2E8F0',
+                                      backgroundColor: '#FFFFFF',
+                                      color: '#0B122F',
+                                      fontSize: '12px',
+                                      fontWeight: '700',
+                                      cursor: 'pointer',
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: '5px'
+                                    }}
+                                  >
+                                    <Eye size={13} /> View
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setDeleteTarget({ kind: 'content', item: { ...item, courseTitle: courseName } })}
+                                    style={{
+                                      padding: '6px 10px',
+                                      borderRadius: '8px',
+                                      border: '1px solid #FECACA',
+                                      backgroundColor: '#FEF2F2',
+                                      color: '#DC2626',
+                                      cursor: 'pointer',
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center'
+                                    }}
+                                    title="Delete content"
+                                  >
+                                    <Trash2 size={14} />
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
         </div>
       )}
 
@@ -659,7 +1056,7 @@ export default function AdminContentView({
                   onChange={(e) => setNewCourse(e.target.value)}
                   style={{ width: '100%', padding: '10px 12px', borderRadius: '10px', border: '1px solid #CBD5E1', fontSize: '13px', backgroundColor: '#FFFFFF', boxSizing: 'border-box' }}
                 >
-                  {COURSE_LIST.map((c) => (
+                  {coursesList.map((c) => (
                     <option key={c} value={c}>{c}</option>
                   ))}
                 </select>
@@ -682,12 +1079,13 @@ export default function AdminContentView({
                     <option value="pdf">Official JIS PDF</option>
                     <option value="text">Theory & Safety Guide</option>
                     <option value="assignment">Capstone Assignment</option>
+                    <option value="lab">Practical Lab</option>
                   </select>
                 </div>
 
                 <div>
                   <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#0B122F', marginBottom: '6px' }}>
-                    {newType === 'video' ? 'Duration' : newType === 'pdf' ? 'File Size' : newType === 'text' ? 'Read Time' : 'Due Date'}
+                    {newType === 'video' ? 'Duration' : newType === 'pdf' ? 'File Size' : newType === 'text' ? 'Read Time' : newType === 'lab' ? 'Lab Duration / Schedule' : 'Due Date'}
                   </label>
                   <input
                     type="text"
@@ -886,6 +1284,246 @@ export default function AdminContentView({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {isCreateCourseOpen && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(11, 18, 47, 0.5)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 1000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px'
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '18px',
+              width: '100%',
+              maxWidth: '460px',
+              padding: '26px',
+              boxShadow: '0 24px 48px rgba(11, 18, 47, 0.2)'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: '800', color: '#0B122F' }}>
+                Create New Course
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsCreateCourseOpen(false)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B' }}
+              >
+                <XCircle size={20} />
+              </button>
+            </div>
+            <form onSubmit={handleCreateCourse} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#0B122F', marginBottom: '6px' }}>
+                  Course Title
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={newCourseTitleInput}
+                  onChange={(e) => setNewCourseTitleInput(e.target.value)}
+                  placeholder="e.g. Precision CNC Milling & JIS Tolerance Lab"
+                  style={{
+                    width: '100%',
+                    padding: '10px 14px',
+                    borderRadius: '10px',
+                    border: '1px solid #CBD5E1',
+                    fontSize: '13.5px',
+                    boxSizing: 'border-box'
+                  }}
+                />
+                <p style={{ margin: '6px 0 0', fontSize: '12px', color: '#64748B' }}>
+                  After creating the course, you can upload videos, PDFs, assignments, and practical labs directly inside it.
+                </p>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                <button
+                  type="button"
+                  onClick={() => setIsCreateCourseOpen(false)}
+                  style={{ padding: '10px 18px', borderRadius: '8px', border: 'none', backgroundColor: '#F1F5F9', color: '#334155', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  style={{ padding: '10px 20px', borderRadius: '8px', border: 'none', backgroundColor: '#0B122F', color: '#FFFFFF', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+                >
+                  Create & Upload Content
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {deleteTarget && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(11, 18, 47, 0.5)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 1000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px'
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: '#FFFFFF',
+              borderRadius: '18px',
+              width: '100%',
+              maxWidth: deleteTarget.kind === 'course' ? '460px' : '430px',
+              padding: '26px',
+              border: deleteTarget.kind === 'course' ? '1.5px solid #FECACA' : '1px solid #E2E8F0',
+              boxShadow: '0 24px 48px rgba(11, 18, 47, 0.2)'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px', gap: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div
+                  style={{
+                    width: '40px',
+                    height: '40px',
+                    borderRadius: '11px',
+                    backgroundColor: deleteTarget.kind === 'course' ? '#FEF2F2' : '#FFF7ED',
+                    color: deleteTarget.kind === 'course' ? '#DC2626' : '#EA580C',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0
+                  }}
+                >
+                  {deleteTarget.kind === 'course' ? <AlertTriangle size={20} /> : getTypeIcon(deleteTarget.item.type)}
+                </div>
+                <div>
+                  <div
+                    style={{
+                      fontSize: '11px',
+                      fontWeight: '800',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.04em',
+                      color: deleteTarget.kind === 'course' ? '#DC2626' : '#EA580C',
+                      marginBottom: '2px'
+                    }}
+                  >
+                    {deleteTarget.kind === 'course' ? 'Permanent Course Removal' : 'Remove Single Module'}
+                  </div>
+                  <h3 style={{ margin: 0, fontSize: '17.5px', fontWeight: '800', color: '#0B122F' }}>
+                    {deleteTarget.kind === 'course' ? 'Delete Entire Course?' : 'Delete Content Module?'}
+                  </h3>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748B' }}
+              >
+                <XCircle size={20} />
+              </button>
+            </div>
+
+            {deleteTarget.kind === 'course' ? (
+              <div
+                style={{
+                  padding: '14px 16px',
+                  borderRadius: '12px',
+                  backgroundColor: '#FEF2F2',
+                  border: '1px solid #FECACA',
+                  marginBottom: '18px'
+                }}
+              >
+                <div style={{ fontSize: '14px', fontWeight: '800', color: '#0B122F', marginBottom: '4px' }}>
+                  {deleteTarget.title}
+                </div>
+                <div style={{ fontSize: '12.5px', color: '#991B1B', lineHeight: '1.5' }}>
+                  Deleting this course will permanently remove the course and all{' '}
+                  <strong>
+                    {deleteTarget.moduleCount} {deleteTarget.moduleCount === 1 ? 'module' : 'modules'}
+                  </strong>{' '}
+                  inside it.
+                </div>
+              </div>
+            ) : (
+              <div
+                style={{
+                  padding: '13px 15px',
+                  borderRadius: '12px',
+                  backgroundColor: '#F8FAFC',
+                  border: '1px solid #E2E8F0',
+                  marginBottom: '18px'
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                  <span
+                    style={{
+                      fontSize: '10.5px',
+                      fontWeight: '800',
+                      padding: '2px 7px',
+                      borderRadius: '5px',
+                      backgroundColor: '#EEF2FF',
+                      color: '#304FE8',
+                      textTransform: 'uppercase'
+                    }}
+                  >
+                    {deleteTarget.item.type}
+                  </span>
+                  <span style={{ fontSize: '12px', color: '#64748B', fontWeight: '600' }}>
+                    {deleteTarget.item.courseTitle}
+                  </span>
+                </div>
+                <div style={{ fontSize: '13.5px', fontWeight: '800', color: '#0B122F' }}>
+                  {deleteTarget.item.title}
+                </div>
+                <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>
+                  Only this module will be removed; the rest of the course stays intact.
+                </div>
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                style={{ padding: '10px 18px', borderRadius: '8px', border: 'none', backgroundColor: '#F1F5F9', color: '#334155', fontSize: '13px', fontWeight: '700', cursor: 'pointer' }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  deleteTarget.kind === 'course'
+                    ? handleDeleteCourse(deleteTarget.title)
+                    : handleDeletePublished(deleteTarget.item)
+                }
+                style={{
+                  padding: '10px 20px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  backgroundColor: deleteTarget.kind === 'course' ? '#DC2626' : '#EA580C',
+                  color: '#FFFFFF',
+                  fontSize: '13px',
+                  fontWeight: '700',
+                  cursor: 'pointer'
+                }}
+              >
+                {deleteTarget.kind === 'course' ? 'Delete Entire Course' : 'Remove Module'}
+              </button>
+            </div>
           </div>
         </div>
       )}
