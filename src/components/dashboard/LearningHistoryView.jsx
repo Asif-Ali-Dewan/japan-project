@@ -699,7 +699,7 @@ export default function LearningHistoryView({ onNavigate }) {
               <thead>
                 <tr style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
                   <th style={{ padding: '14px 20px', fontSize: '12px', fontWeight: '800', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                    Record / Date
+                    Date
                   </th>
                   <th style={{ padding: '14px 20px', fontSize: '12px', fontWeight: '800', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                     Module / Training Unit
@@ -733,15 +733,11 @@ export default function LearningHistoryView({ onNavigate }) {
                     >
                       <td style={{ padding: '16px 20px', verticalAlign: 'middle' }}>
                         <div style={{ fontSize: '13px', fontWeight: '800', color: '#0B122F' }}>{item.date}</div>
-                        <div style={{ fontSize: '11px', color: '#94A3B8' }}>{item.id}</div>
                       </td>
 
                       <td style={{ padding: '16px 20px', verticalAlign: 'middle' }}>
                         <div style={{ fontSize: '14px', fontWeight: '800', color: '#0B122F', maxWidth: '320px', lineHeight: '1.3' }}>
                           {item.title}
-                        </div>
-                        <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px' }}>
-                          {item.courseTitle}
                         </div>
                       </td>
 
