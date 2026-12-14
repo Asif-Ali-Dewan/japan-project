@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { coursesData } from '../data/courses';
-import { ArrowRight, Search, Play, Clock, BarChart, User } from 'lucide-react';
+import { ArrowRight, Search, Play, Clock, BarChart, User, ChevronDown, ChevronUp } from 'lucide-react';
 
 export default function CoursesSection({ onSelectCourse, onOpenAuth }) {
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [showAll, setShowAll] = useState(false);
 
   const categories = ['All', 'Mechanical & Auto', 'Electrical & HVAC', 'Construction & Finishing', 'Welding & Piping'];
 
@@ -14,6 +15,8 @@ export default function CoursesSection({ onSelectCourse, onOpenAuth }) {
                           c.description.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
+
+  const visibleCourses = showAll ? filteredCourses : filteredCourses.slice(0, 4);
 
   return (
     <section className="section section-white" id="courses">
@@ -44,7 +47,10 @@ export default function CoursesSection({ onSelectCourse, onOpenAuth }) {
               return (
                 <button
                   key={cat}
-                  onClick={() => setActiveCategory(cat)}
+                  onClick={() => {
+                    setActiveCategory(cat);
+                    setShowAll(false);
+                  }}
                   style={{
                     padding: '8px 20px',
                     borderRadius: 'var(--r-pill)',
@@ -115,11 +121,11 @@ export default function CoursesSection({ onSelectCourse, onOpenAuth }) {
             display: 'grid',
             gridTemplateColumns: 'repeat(2, 1fr)',
             gap: '24px',
-            marginBottom: '48px',
+            marginBottom: filteredCourses.length > 4 ? '28px' : '48px',
           }}
           className="courses-grid"
         >
-          {filteredCourses.map((course) => (
+          {visibleCourses.map((course) => (
             <div
               key={course.id}
               className="course-card"
@@ -128,7 +134,7 @@ export default function CoursesSection({ onSelectCourse, onOpenAuth }) {
                 border: '1px solid #E5E7EB',
                 borderRadius: '20px',
                 padding: '28px',
-                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
+                boxShadow: '0 8px 24px rgba(11, 18, 47, 0.08), 0 2px 6px rgba(11, 18, 47, 0.04)',
                 cursor: 'pointer',
                 display: 'flex',
                 flexDirection: 'column',
@@ -263,6 +269,43 @@ export default function CoursesSection({ onSelectCourse, onOpenAuth }) {
             </div>
           ))}
         </div>
+
+        {filteredCourses.length > 4 && (
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '48px' }}>
+            <button
+              type="button"
+              onClick={() => setShowAll((prev) => !prev)}
+              style={{
+                padding: '11px 26px',
+                borderRadius: 'var(--r-pill)',
+                border: '1px solid #E2E8F0',
+                backgroundColor: '#FFFFFF',
+                color: '#0B122F',
+                fontSize: '14px',
+                fontWeight: '700',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                boxShadow: '0 4px 14px rgba(11, 18, 47, 0.08)',
+                transition: 'all 0.2s ease',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = '#CBD5E1';
+                e.currentTarget.style.boxShadow = '0 8px 20px rgba(11, 18, 47, 0.12)';
+                e.currentTarget.style.transform = 'translateY(-1px)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = '#E2E8F0';
+                e.currentTarget.style.boxShadow = '0 4px 14px rgba(11, 18, 47, 0.08)';
+                e.currentTarget.style.transform = 'translateY(0)';
+              }}
+            >
+              <span>{showAll ? 'Show Less' : 'Show More'}</span>
+              {showAll ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+            </button>
+          </div>
+        )}
 
         {/* Featured Showcase / Student Transition Video Banner */}
         <div
