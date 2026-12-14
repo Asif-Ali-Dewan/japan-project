@@ -11,6 +11,7 @@ import JobsView from './JobsView';
 import NotificationsView from './NotificationsView';
 import LearningHistoryView from './LearningHistoryView';
 import LearnerMessagesView from './LearnerMessagesView';
+import QuizzesAssessmentsView from './QuizzesAssessmentsView';
 import CoursesSection from '../CoursesSection';
 import {
   Search,
@@ -542,19 +543,7 @@ export default function StudentPortal({ onLogout, onSelectCourse }) {
           )}
 
           {activeTab === 'quizzes' && (
-            <div style={{ backgroundColor: '#FFFFFF', borderRadius: 'var(--r-xl)', padding: '36px', border: '1px solid var(--line)' }}>
-              <div className="eyebrow">COMPETENCY CHECKS</div>
-              <h2 style={{ fontSize: '22px', fontWeight: '800', color: 'var(--navy)', marginBottom: '20px' }}>Quizzes & Assessments</h2>
-              <div style={{ padding: '20px', borderRadius: 'var(--r-md)', backgroundColor: 'var(--surface)', border: '1px solid var(--line)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div>
-                  <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--navy)' }}>Quiz 04: Database Concurrency</div>
-                  <div style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '2px' }}>15 Questions · Due in 5 days</div>
-                </div>
-                <button className="btn btn-primary" style={{ fontSize: '13px', padding: '6px 16px', minHeight: '36px' }}>
-                  Start Quiz
-                </button>
-              </div>
-            </div>
+            <QuizzesAssessmentsView />
           )}
 
           {/* Edit Profile Tab View */}

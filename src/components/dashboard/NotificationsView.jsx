@@ -133,7 +133,7 @@ export default function NotificationsView({ onNavigateTab }) {
                 fontWeight: '700',
                 color: '#304FE8',
                 backgroundColor: '#FFFFFF',
-border: '1px solid #E2E8F0',
+                border: '1px solid #E5E7EB',
                 padding: '3px 10px',
                 borderRadius: '999px'
               }}
@@ -154,7 +154,7 @@ border: '1px solid #E2E8F0',
             fontWeight: '600',
             color: unreadCount > 0 ? '#304FE8' : '#94A3B8',
             backgroundColor: '#FFFFFF',
-            border: unreadCount > 0 ? '1px solid #CBD5E1' : '1px solid #E2E8F0',
+            border: unreadCount > 0 ? '1px solid #D1D5DB' : '1px solid #E5E7EB',
             borderRadius: '8px',
             cursor: unreadCount > 0 ? 'pointer' : 'default',
             transition: 'all 0.15s ease'
@@ -171,7 +171,7 @@ border: '1px solid #E2E8F0',
           alignItems: 'center',
           gap: '8px',
           marginBottom: '18px',
-          borderBottom: '1px solid #E2E4EE',
+          borderBottom: '1px solid #E5E7EB',
           paddingBottom: '8px'
         }}
       >
@@ -186,7 +186,7 @@ border: '1px solid #E2E8F0',
                 fontSize: '12.5px',
                 fontWeight: active ? '700' : '500',
                 color: active ? '#0B122F' : '#64748B',
-                backgroundColor: active ? '#F1F5F9' : 'transparent',
+                backgroundColor: active ? '#F3F4F6' : 'transparent',
                 border: 'none',
                 borderRadius: '6px',
                 cursor: 'pointer',
@@ -204,7 +204,7 @@ border: '1px solid #E2E8F0',
                     fontWeight: '700',
                     padding: '1px 5px',
                     borderRadius: '999px',
-                    backgroundColor: active ? '#0B122F' : '#E2E8F0',
+                    backgroundColor: active ? '#0B122F' : '#E5E7EB',
                     color: active ? '#FFFFFF' : '#475569'
                   }}
                 >
@@ -239,17 +239,17 @@ border: '1px solid #E2E8F0',
                   justifyContent: 'space-between',
                   gap: '16px',
                   padding: '16px 20px',
-                  backgroundColor: isUnread ? '#F8FAFF' : '#FFFFFF',
+                  backgroundColor: isUnread ? '#F7F7F8' : '#FFFFFF',
                   borderBottom:
-                    index < filteredNotifications.length - 1 ? '1px solid #F1F5F9' : 'none',
+                    index < filteredNotifications.length - 1 ? '1px solid #E5E7EB' : 'none',
                   cursor: 'pointer',
                   transition: 'background-color 0.15s ease'
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = isUnread ? '#F0F4FF' : '#FAFAFA';
+                  e.currentTarget.style.backgroundColor = isUnread ? '#F3F4F6' : '#FAFAFA';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = isUnread ? '#F8FAFF' : '#FFFFFF';
+                  e.currentTarget.style.backgroundColor = isUnread ? '#F7F7F8' : '#FFFFFF';
                 }}
               >
                 {/* Left Side: Unread Dot + Title & Message */}

@@ -31,6 +31,7 @@ import {
 import { assignmentService } from '../../data/assignmentService';
 import { courseContentService } from '../../data/courseContentService';
 import { videoProgressService, VIDEO_PROGRESS_EVENT } from '../../data/videoProgressService';
+import { quizzesService } from '../../data/quizzesService';
 
 const INITIAL_COURSES = [
   {
@@ -194,6 +195,17 @@ export default function ManageCoursesView() {
   const [uploadedPdfSize, setUploadedPdfSize] = useState('');
   const pdfInputRef = useRef(null);
 
+  // Form states for Quiz / Assessment
+  const [courseQuizzes, setCourseQuizzes] = useState([]);
+  const [quizType, setQuizType] = useState('Quiz');
+  const [quizTitle, setQuizTitle] = useState('');
+  const [quizDuration, setQuizDuration] = useState(15);
+  const [quizDueDate, setQuizDueDate] = useState('Due in 7 days');
+  const [quizPassingScore, setQuizPassingScore] = useState(70);
+  const [quizQuestions, setQuizQuestions] = useState([
+    { id: 'q-1', prompt: '', options: ['', '', '', ''], correctIndex: 0 }
+  ]);
+
   // Handlers for file uploads
   const handleVideoFileUpload = (e) => {
     const file = e.target.files?.[0];
@@ -265,6 +277,7 @@ export default function ManageCoursesView() {
   const handleOpenContentModal = (course) => {
     setContentModalCourse(course);
     setCourseMaterials(courseContentService.getMaterialsByCourse(course.title));
+    setCourseQuizzes(quizzesService.getQuizzesByCourse(course.title));
     setContentTab('list');
     setAddMaterialType('video');
   };
@@ -318,6 +331,34 @@ export default function ManageCoursesView() {
       setUploadedPdfFile(null);
       setUploadedPdfName('');
       setUploadedPdfSize('');
+    } else if (addMaterialType === 'quiz') {
+      if (!quizTitle.trim()) return;
+      const validQuestions = quizQuestions
+        .filter((q) => q.prompt.trim() && q.options.some((o) => o.trim()))
+        .map((q, idx) => ({
+          id: q.id || `q-${idx + 1}`,
+          prompt: q.prompt.trim(),
+          options: q.options.map((o, oIdx) => o.trim() || `Option ${oIdx + 1}`),
+          correctIndex: Number(q.correctIndex) || 0
+        }));
+      if (validQuestions.length === 0) return;
+
+      quizzesService.addQuiz({
+        courseTitle: contentModalCourse.title,
+        type: quizType,
+        title: quizTitle.trim(),
+        durationMinutes: Number(quizDuration) || 15,
+        dueDate: quizDueDate.trim() || 'Due in 7 days',
+        passingScore: Number(quizPassingScore) || 70,
+        createdBy: 'Kenji Takahashi',
+        questions: validQuestions
+      });
+      setCourseQuizzes(quizzesService.getQuizzesByCourse(contentModalCourse.title));
+      setQuizTitle('');
+      setQuizQuestions([{ id: 'q-1', prompt: '', options: ['', '', '', ''], correctIndex: 0 }]);
+      triggerToast(`Published ${quizType} "${quizTitle.trim()}" to ${contentModalCourse.title}!`);
+      setContentTab('list');
+      return;
     }
 
     if (newMatData) {
@@ -1190,6 +1231,55 @@ export default function ManageCoursesView() {
                       ))}
                     </div>
                   )}
+
+                  {courseQuizzes.length > 0 && (
+                    <div style={{ marginTop: '22px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: '800', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '10px' }}>
+                        Quizzes & Assessments ({courseQuizzes.length})
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                        {courseQuizzes.map((qz) => (
+                          <div
+                            key={qz.id}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: '12px',
+                              padding: '12px 14px',
+                              borderRadius: '10px',
+                              border: '1px solid #E2E8F0',
+                              backgroundColor: '#FFFFFF'
+                            }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                              <div style={{ width: '34px', height: '34px', borderRadius: '8px', backgroundColor: '#EEF2FF', color: '#304FE8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                <ClipboardCheck size={16} />
+                              </div>
+                              <div>
+                                <div style={{ fontSize: '13.5px', fontWeight: '800', color: '#0B122F' }}>{qz.title}</div>
+                                <div style={{ fontSize: '12px', color: '#64748B' }}>
+                                  {qz.type} · {qz.questions?.length || 0} Questions · {qz.durationMinutes} min
+                                </div>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                quizzesService.deleteQuiz(qz.id);
+                                setCourseQuizzes(quizzesService.getQuizzesByCourse(contentModalCourse.title));
+                                triggerToast(`Removed "${qz.title}"`);
+                              }}
+                              style={{ padding: '6px', borderRadius: '6px', border: 'none', background: 'transparent', color: '#94A3B8', cursor: 'pointer' }}
+                              title="Delete Quiz / Assessment"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : (
                 /* Tab 2: Upload / Add Material Form */
@@ -1199,11 +1289,12 @@ export default function ManageCoursesView() {
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#0B122F', marginBottom: '8px' }}>
                       Choose Content Format *
                     </label>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px' }}>
                       {[
                         { id: 'video', label: 'Video Lecture', icon: Video, desc: '4K Studio / MP4 Stream' },
                         { id: 'text', label: 'Text Theory Guide', icon: BookOpen, desc: 'Prose & Diagnostics' },
-                        { id: 'pdf', label: 'PDF Document / JIS', icon: FileText, desc: 'Schematics & Codes' }
+                        { id: 'pdf', label: 'PDF Document / JIS', icon: FileText, desc: 'Schematics & Codes' },
+                        { id: 'quiz', label: 'Quiz / Assessment', icon: ClipboardCheck, desc: 'MCQ Competency Checks' }
                       ].map((t) => {
                         const Icon = t.icon;
                         const active = addMaterialType === t.id;
@@ -1632,6 +1723,176 @@ export default function ManageCoursesView() {
                             </div>
                           </div>
                         )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 4. QUIZ / ASSESSMENT BUILDER */}
+                  {addMaterialType === 'quiz' && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '12px' }}>
+                        <div>
+                          <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#0B122F', marginBottom: '6px' }}>
+                            Type *
+                          </label>
+                          <select
+                            value={quizType}
+                            onChange={(e) => setQuizType(e.target.value)}
+                            style={{ width: '100%', padding: '10px 12px', borderRadius: '9px', border: '1px solid #CBD5E1', fontSize: '13px', backgroundColor: '#FFFFFF' }}
+                          >
+                            <option value="Quiz">Quiz</option>
+                            <option value="Assessment">Assessment</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label style={{ display: 'block', fontSize: '12.5px', fontWeight: '700', color: '#0B122F', marginBottom: '6px' }}>
+                            Quiz / Assessment Title *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={quizTitle}
+                            onChange={(e) => setQuizTitle(e.target.value)}
+                            placeholder="e.g. Hybrid Inverter Safety & OBD-II Check"
+                            style={{ width: '100%', padding: '10px 12px', borderRadius: '9px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                          />
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                        <div>
+                          <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#0B122F', marginBottom: '5px' }}>
+                            Duration (min)
+                          </label>
+                          <input
+                            type="number"
+                            min={5}
+                            max={180}
+                            value={quizDuration}
+                            onChange={(e) => setQuizDuration(e.target.value)}
+                            style={{ width: '100%', padding: '9px 12px', borderRadius: '9px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                          />
+                        </div>
+                        <div>
+                          <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#0B122F', marginBottom: '5px' }}>
+                            Due Window
+                          </label>
+                          <input
+                            type="text"
+                            value={quizDueDate}
+                            onChange={(e) => setQuizDueDate(e.target.value)}
+                            placeholder="Due in 7 days"
+                            style={{ width: '100%', padding: '9px 12px', borderRadius: '9px', border: '1px solid #CBD5E1', fontSize: '13px', boxSizing: 'border-box' }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Questions Builder */}
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                          <span style={{ fontSize: '12.5px', fontWeight: '800', color: '#0B122F' }}>
+                            Questions ({quizQuestions.length})
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setQuizQuestions((prev) => [
+                                ...prev,
+                                { id: `q-${Date.now()}`, prompt: '', options: ['', '', '', ''], correctIndex: 0 }
+                              ])
+                            }
+                            style={{
+                              padding: '5px 11px',
+                              borderRadius: '7px',
+                              border: '1px solid #CBD5E1',
+                              backgroundColor: '#FFFFFF',
+                              color: '#304FE8',
+                              fontSize: '12px',
+                              fontWeight: '700',
+                              cursor: 'pointer'
+                            }}
+                          >
+                            + Add Question
+                          </button>
+                        </div>
+
+                        {quizQuestions.map((q, qIdx) => (
+                          <div
+                            key={q.id || qIdx}
+                            style={{
+                              padding: '14px',
+                              borderRadius: '11px',
+                              border: '1px solid #E2E8F0',
+                              backgroundColor: '#F8FAFC',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '10px'
+                            }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                              <span style={{ fontSize: '12px', fontWeight: '800', color: '#304FE8' }}>
+                                Question {qIdx + 1}
+                              </span>
+                              {quizQuestions.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() => setQuizQuestions((prev) => prev.filter((_, idx) => idx !== qIdx))}
+                                  style={{ background: 'none', border: 'none', color: '#DC2626', fontSize: '11.5px', fontWeight: '700', cursor: 'pointer' }}
+                                >
+                                  Remove
+                                </button>
+                              )}
+                            </div>
+                            <input
+                              type="text"
+                              required
+                              placeholder="Enter question prompt..."
+                              value={q.prompt}
+                              onChange={(e) =>
+                                setQuizQuestions((prev) =>
+                                  prev.map((item, idx) => (idx === qIdx ? { ...item, prompt: e.target.value } : item))
+                                )
+                              }
+                              style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '13px', backgroundColor: '#FFFFFF', boxSizing: 'border-box' }}
+                            />
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                              {q.options.map((opt, oIdx) => (
+                                <div key={oIdx} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                  <input
+                                    type="radio"
+                                    name={`correct-${qIdx}`}
+                                    checked={q.correctIndex === oIdx}
+                                    onChange={() =>
+                                      setQuizQuestions((prev) =>
+                                        prev.map((item, idx) => (idx === qIdx ? { ...item, correctIndex: oIdx } : item))
+                                      )
+                                    }
+                                    title="Mark as correct answer"
+                                  />
+                                  <input
+                                    type="text"
+                                    required
+                                    placeholder={`Option ${String.fromCharCode(65 + oIdx)}`}
+                                    value={opt}
+                                    onChange={(e) =>
+                                      setQuizQuestions((prev) =>
+                                        prev.map((item, idx) =>
+                                          idx === qIdx
+                                            ? { ...item, options: item.options.map((o, i) => (i === oIdx ? e.target.value : o)) }
+                                            : item
+                                        )
+                                      )
+                                    }
+                                    style={{ width: '100%', padding: '7px 10px', borderRadius: '7px', border: '1px solid #CBD5E1', fontSize: '12.5px', backgroundColor: '#FFFFFF', boxSizing: 'border-box' }}
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                            <div style={{ fontSize: '11px', color: '#64748B' }}>
+                              Select the radio button next to the correct option.
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   )}
