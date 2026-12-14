@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   BookOpen,
   CheckCircle2,
@@ -12,10 +12,79 @@ import {
   User,
   Sparkles,
   Flame,
-  Check
+  Check,
+  MapPin,
+  Building2,
+  Briefcase
 } from 'lucide-react';
+import { jobsService } from '../../data/jobsService';
+
+const LEARNER_PROFILE_MATCH = {
+  name: 'Alex Morgan',
+  email: 'alex.morgan@samuraitalent.io',
+  phone: '+81 90-4812-3391',
+  avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face',
+  location: 'Yokohama, Kanagawa',
+  track: 'Automotive Diagnostics',
+  jisLevel: 'JIS Level 2 Technician',
+  jisScore: '98.4%',
+  labHours: '148.5 hrs',
+  certsCount: 4,
+  keywords: ['automotive', 'powertrain', 'obd-ii', 'oscilloscope', 'hybrid', 'inverter', 'ev', 'hvac', 'heat pump', 'electrical', 'welding', 'jis']
+};
 
 export default function DashboardHome({ onNavigate }) {
+  const [appliedJobIds, setAppliedJobIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem('samurai_applied_jobs');
+      return saved ? JSON.parse(saved) : ['job-2'];
+    } catch {
+      return ['job-2'];
+    }
+  });
+
+  const matchedJobs = useMemo(() => {
+    const liveJobs = jobsService.getJobs();
+    return liveJobs
+      .map((job) => {
+        const text = `${job.title} ${job.description} ${(job.requirements || []).join(' ')}`.toLowerCase();
+        const hitCount = LEARNER_PROFILE_MATCH.keywords.filter((kw) => text.includes(kw)).length;
+        const locationBonus = (job.location || '').toLowerCase().includes('yokohama') ? 4 : 0;
+        const computedScore = Math.min(99, Math.max(job.matchPercentage || 82, 84 + hitCount * 3 + locationBonus));
+
+        let matchReason = 'Matches your JIS Trade Profile';
+        if (text.includes('automotive') || text.includes('powertrain') || text.includes('ev') || text.includes('inverter')) {
+          matchReason = 'Matches Automotive & OBD-II Track';
+        } else if (text.includes('hvac') || text.includes('heat pump') || text.includes('refrigerant')) {
+          matchReason = 'Matches HVAC & Refrigeration Track';
+        } else if (text.includes('electrical') || text.includes('battery') || text.includes('plc')) {
+          matchReason = 'Matches Electrical Systems Track';
+        } else if (text.includes('weld') || text.includes('pipe')) {
+          matchReason = 'Matches Welding & Fabrication Track';
+        }
+
+        return { ...job, profileMatchScore: computedScore, matchReason };
+      })
+      .filter((job) => job.profileMatchScore >= 88)
+      .sort((a, b) => b.profileMatchScore - a.profileMatchScore)
+      .slice(0, 4);
+  }, []);
+
+  const handleQuickApply = (e, job) => {
+    e.stopPropagation();
+    if (appliedJobIds.includes(job.id)) return;
+    const next = [...appliedJobIds, job.id];
+    setAppliedJobIds(next);
+    try {
+      localStorage.setItem('samurai_applied_jobs', JSON.stringify(next));
+    } catch {}
+    jobsService.applyToJob(job.id, {
+      ...LEARNER_PROFILE_MATCH,
+      skills: ['OBD-II Diagnostics', 'Dual-Trace Oscilloscope', 'HV Safety LOTO', 'CAN-FD Bus'],
+      bio: 'Certified diagnostic specialist experienced in hybrid Atkinson powertrain waveform synchronization and high-voltage inverter isolation checks.',
+      coverNote: `Applying for ${job.title} at ${job.company}. Matched via Learner Dashboard (${job.profileMatchScore}% profile match).`
+    });
+  };
   // 1. CARDS: Standard, professional pastel KPI cards matching user screenshot
   const metricCards = [
     {
@@ -52,15 +121,16 @@ export default function DashboardHome({ onNavigate }) {
       badgeColor: '#EA580C',
     },
     {
-      label: 'Certificates earned',
-      value: '4',
-      icon: Award,
-      iconColor: '#B45309',
+      label: 'Profile-matched jobs',
+      value: String(matchedJobs.length),
+      icon: Briefcase,
+      iconColor: '#304FE8',
       bg: '#FFFFFF',
       border: '1px solid #E2E8F0',
-      badge: 'Verified',
+      badge: 'New Roles',
       badgeBg: '#FFFFFF',
-      badgeColor: '#B45309',
+      badgeColor: '#304FE8',
+      onClick: () => onNavigate && onNavigate('jobs'),
     },
   ];
 
@@ -108,38 +178,7 @@ export default function DashboardHome({ onNavigate }) {
     },
   ];
 
-  // 3. RECENT ACTIVITY: Latest verified milestones
-  const recentActivities = [
-    {
-      id: 1,
-      title: 'Passed Capstone 02: High-Pressure Welded Flange Assembly',
-      time: '2 hours ago',
-      badge: 'Verified',
-      badgeBg: 'var(--mint)',
-      badgeColor: 'var(--green)',
-      icon: CheckCircle2,
-    },
-    {
-      id: 2,
-      title: 'Electrical Panel Safety Credential Issued',
-      time: 'Yesterday',
-      badge: 'Credential',
-      badgeBg: 'var(--lav)',
-      badgeColor: 'var(--blue)',
-      icon: Award,
-    },
-    {
-      id: 3,
-      title: 'Refrigerant Recovery & Pressure Exam Passed',
-      time: '3 days ago',
-      badge: 'Score 98%',
-      badgeBg: 'var(--mint)',
-      badgeColor: 'var(--green)',
-      icon: Sparkles,
-    },
-  ];
-
-  // 4. UPCOMING MILESTONES: Pending requirements & deadlines
+  // 3. UPCOMING MILESTONES: Pending requirements & deadlines
   const upcomingMilestones = [
     {
       id: 1,
@@ -180,6 +219,7 @@ export default function DashboardHome({ onNavigate }) {
           return (
             <div
               key={i}
+              onClick={card.onClick}
               style={{
                 background: card.bg,
                 borderRadius: 'var(--r-lg)',
@@ -190,6 +230,7 @@ export default function DashboardHome({ onNavigate }) {
                 flexDirection: 'column',
                 justifyContent: 'space-between',
                 minHeight: '138px',
+                cursor: card.onClick ? 'pointer' : 'default',
                 transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
               }}
               onMouseEnter={(e) => {
@@ -439,98 +480,200 @@ export default function DashboardHome({ onNavigate }) {
 
       </div>
 
-      {/* 2-Column Split: 3. Recent Activity & 4. Upcoming Milestones */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: '24px',
-        }}
-        className="activity-grid"
-      >
-        {/* 3. RECENT ACTIVITY: Latest Verified Milestones */}
+      {/* 2.5 RECOMMENDED JOBS MATCHING YOUR PROFILE */}
+      {matchedJobs.length > 0 && (
         <div
           style={{
             backgroundColor: '#FFFFFF',
             borderRadius: 'var(--r-xl)',
-            padding: '28px',
+            padding: '28px 32px',
             border: '1px solid var(--line)',
-            boxShadow: '0 6px 20px rgba(11, 18, 47, 0.04)',
+            boxShadow: '0 10px 30px rgba(11, 18, 47, 0.05)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
             <div>
-              <h2 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--navy)' }}>
-                Recent Activity
-              </h2>
-              <div style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '2px' }}>
-                Latest verified learning milestones
-              </div>
-            </div>
-            <span className="badge badge-green">Verified</span>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {recentActivities.map((act) => {
-              const Icon = act.icon;
-              return (
-                <div
-                  key={act.id}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <h2 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--navy)', margin: 0 }}>
+                  Jobs Matching Your Profile
+                </h2>
+                <span
                   style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '14px 16px',
-                    borderRadius: 'var(--r-md)',
-                    backgroundColor: 'var(--surface)',
-                    border: '1px solid var(--line)',
+                    fontSize: '11px',
+                    fontWeight: '800',
+                    color: '#059669',
+                    backgroundColor: '#ECFDF5',
+                    padding: '3px 10px',
+                    borderRadius: '999px',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <div
-                      style={{
-                        width: '32px',
-                        height: '32px',
-                        borderRadius: '8px',
-                        backgroundColor: '#FFFFFF',
-                        color: act.badgeColor,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        border: '1px solid var(--line)',
-                      }}
-                    >
-                      <Icon size={16} />
+                  {matchedJobs.length} Strong Matches
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onNavigate && onNavigate('jobs')}
+              style={{
+                padding: '8px 14px',
+                borderRadius: '9px',
+                border: '1px solid #CBD5E1',
+                backgroundColor: '#FFFFFF',
+                color: '#0B122F',
+                fontSize: '12.5px',
+                fontWeight: '700',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+              }}
+            >
+              <span>Browse All Jobs</span>
+              <ArrowRight size={14} />
+            </button>
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+              gap: '14px',
+            }}
+          >
+            {matchedJobs.map((job) => {
+              const isApplied = appliedJobIds.includes(job.id);
+              return (
+                <div
+                  key={job.id}
+                  onClick={() => onNavigate && onNavigate('jobs')}
+                  style={{
+                    padding: '18px 20px',
+                    borderRadius: '14px',
+                    border: '1px solid #E2E8F0',
+                    backgroundColor: '#FFFFFF',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    gap: '14px',
+                    transition: 'border-color 0.16s ease, box-shadow 0.16s ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = '#304FE8';
+                    e.currentTarget.style.boxShadow = '0 8px 20px rgba(15, 23, 42, 0.06)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = '#E2E8F0';
+                    e.currentTarget.style.boxShadow = 'none';
+                  }}
+                >
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px', marginBottom: '10px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0 }}>
+                        <div
+                          style={{
+                            width: '38px',
+                            height: '38px',
+                            borderRadius: '10px',
+                            backgroundColor: job.brandColor || '#304FE8',
+                            color: '#FFFFFF',
+                            fontSize: '12.5px',
+                            fontWeight: '800',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0,
+                          }}
+                        >
+                          {job.initials}
+                        </div>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontSize: '14.5px', fontWeight: '800', color: '#0B122F', lineHeight: '1.3' }}>
+                            {job.title}
+                          </div>
+                          <div style={{ fontSize: '12px', color: '#64748B', marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <Building2 size={12} /> {job.company}
+                          </div>
+                        </div>
+                      </div>
+                      <span
+                        style={{
+                          fontSize: '11px',
+                          fontWeight: '800',
+                          color: '#304FE8',
+                          backgroundColor: '#EEF2FF',
+                          padding: '3px 9px',
+                          borderRadius: '999px',
+                          whiteSpace: 'nowrap',
+                          flexShrink: 0,
+                        }}
+                      >
+                        {job.profileMatchScore}% Match
+                      </span>
                     </div>
-                    <div>
-                      <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--navy)' }}>
-                        {act.title}
-                      </div>
-                      <div style={{ fontSize: '11px', color: 'var(--muted)', marginTop: '2px' }}>
-                        {act.time}
-                      </div>
+
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', fontSize: '12px', color: '#475569', marginBottom: '10px' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                        <MapPin size={12} color="#64748B" /> {job.location}
+                      </span>
+                      <span>·</span>
+                      <span style={{ fontWeight: '700', color: '#059669' }}>{job.salary}</span>
+                    </div>
+
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                      <span style={{ fontSize: '11px', fontWeight: '700', color: '#059669', backgroundColor: '#ECFDF5', padding: '2px 8px', borderRadius: '6px' }}>
+                        {job.matchReason}
+                      </span>
+                      {job.languageRequirement && (
+                        <span style={{ fontSize: '11px', fontWeight: '700', color: '#475569', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', padding: '2px 8px', borderRadius: '6px' }}>
+                          {job.languageRequirement}
+                        </span>
+                      )}
                     </div>
                   </div>
 
-                  <span
-                    style={{
-                      backgroundColor: act.badgeBg,
-                      color: act.badgeColor,
-                      fontSize: '11px',
-                      fontWeight: '700',
-                      padding: '3px 10px',
-                      borderRadius: 'var(--r-pill)',
-                    }}
-                  >
-                    {act.badge}
-                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '10px', borderTop: '1px solid #F1F5F9' }}>
+                    <span style={{ fontSize: '11.5px', color: '#64748B', fontWeight: '600' }}>
+                      Posted {job.postedTime}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => handleQuickApply(e, job)}
+                      style={{
+                        padding: '7px 14px',
+                        borderRadius: '8px',
+                        border: 'none',
+                        backgroundColor: isApplied ? '#ECFDF5' : '#304FE8',
+                        color: isApplied ? '#059669' : '#FFFFFF',
+                        fontSize: '12px',
+                        fontWeight: '700',
+                        cursor: isApplied ? 'default' : 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                      }}
+                    >
+                      {isApplied ? 'Applied ✓' : 'Apply Now'}
+                    </button>
+                  </div>
                 </div>
               );
             })}
           </div>
         </div>
+      )}
 
-        {/* 4. UPCOMING MILESTONES: Pending Requirements & Deadlines */}
+      {/* UPCOMING MILESTONES */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr',
+          gap: '24px',
+        }}
+        className="activity-grid"
+      >
+        {/* UPCOMING MILESTONES: Pending Requirements & Deadlines */}
         <div
           style={{
             backgroundColor: '#FFFFFF',
@@ -542,12 +685,9 @@ export default function DashboardHome({ onNavigate }) {
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
             <div>
-              <h2 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--navy)' }}>
+              <h2 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--navy)', margin: 0 }}>
                 Upcoming Milestones
               </h2>
-              <div style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '2px' }}>
-                Assessments, live sprints & projects
-              </div>
             </div>
             <span
               style={{

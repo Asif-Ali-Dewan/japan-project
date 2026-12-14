@@ -39,7 +39,7 @@ export default function InstructorSidebar({
       title: 'Learners & Team',
       items: [
         { id: 'apprentices', label: 'Students & Apprentices', icon: Users },
-        { id: 'learners', label: 'Learners', icon: GraduationCap },
+        { id: 'learners', label: 'Scout', icon: GraduationCap },
         { id: 'manage-learners', label: 'Manage Learners', icon: ShieldCheck }
       ]
     },

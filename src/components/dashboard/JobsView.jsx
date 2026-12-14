@@ -61,7 +61,12 @@ export default function JobsView() {
   const [searchQuery, setSearchQuery] = useState('');
   const [locationQuery, setLocationQuery] = useState('');
   const [activeTab, setActiveTab] = useState('All'); // 'All' | 'Full Time' | 'Contractual' | 'HourlyPart' | 'Applied' | 'Saved'
+  const [selectedJobType, setSelectedJobType] = useState('All');
   const [selectedTrack, setSelectedTrack] = useState('All');
+  const [selectedLevel, setSelectedLevel] = useState('All');
+  const [selectedSalaryRange, setSelectedSalaryRange] = useState('All');
+  const [selectedLanguage, setSelectedLanguage] = useState('All');
+  const [selectedRegionScope, setSelectedRegionScope] = useState('All');
   const [selectedPrefecture, setSelectedPrefecture] = useState('All');
   const [hideApplied, setHideApplied] = useState(false);
   const [sortBy, setSortBy] = useState('match'); // 'match' | 'newest' | 'salary' | 'applicants'
@@ -182,17 +187,45 @@ export default function JobsView() {
 
       const matchesLocation = !loc || job.location.toLowerCase().includes(loc);
       const matchesPref = selectedPrefecture === 'All' || job.location === selectedPrefecture;
+      const matchesJobType = selectedJobType === 'All' || job.jobType === selectedJobType;
       const matchesTrack = selectedTrack === 'All' || inferTradeTrack(job) === selectedTrack;
+      const matchesLevel = selectedLevel === 'All' || (job.level || 'Mid-Level Specialist') === selectedLevel;
+      const matchesLanguage =
+        selectedLanguage === 'All' ||
+        (job.languageRequirement || 'JLPT N3') === selectedLanguage;
+      const matchesRegionScope =
+        selectedRegionScope === 'All' ||
+        (job.regionScope || 'Inside Japan') === selectedRegionScope;
+
+      let matchesSalary = true;
+      if (selectedSalaryRange !== 'All') {
+        const isHourly = (job.salary || '').toLowerCase().includes('hour');
+        const normalizedAnnual = parseSalaryValue(job.salary);
+        if (selectedSalaryRange === 'hourly') matchesSalary = isHourly;
+        else if (selectedSalaryRange === 'under-5m') matchesSalary = !isHourly && normalizedAnnual <= 5000000;
+        else if (selectedSalaryRange === '5m-6.5m') matchesSalary = !isHourly && normalizedAnnual >= 5000000 && normalizedAnnual <= 6500000;
+        else if (selectedSalaryRange === '6.5m-plus') matchesSalary = !isHourly && normalizedAnnual > 6500000;
+      }
+
       const matchesHideApplied = !hideApplied || !appliedJobs.includes(job.id);
 
       let matchesTab = true;
-      if (activeTab === 'Full Time') matchesTab = job.jobType === 'Full Time';
-      else if (activeTab === 'Contractual') matchesTab = job.jobType === 'Contractual';
-      else if (activeTab === 'HourlyPart') matchesTab = job.jobType === 'Hourly' || job.jobType === 'Part Time';
-      else if (activeTab === 'Applied') matchesTab = appliedJobs.includes(job.id);
+      if (activeTab === 'Applied') matchesTab = appliedJobs.includes(job.id);
       else if (activeTab === 'Saved') matchesTab = savedJobs.includes(job.id);
 
-      return matchesSearch && matchesLocation && matchesPref && matchesTrack && matchesHideApplied && matchesTab;
+      return (
+        matchesSearch &&
+        matchesLocation &&
+        matchesPref &&
+        matchesJobType &&
+        matchesTrack &&
+        matchesLevel &&
+        matchesLanguage &&
+        matchesRegionScope &&
+        matchesSalary &&
+        matchesHideApplied &&
+        matchesTab
+      );
     });
 
     const sorted = [...list];
@@ -204,11 +237,40 @@ export default function JobsView() {
       sorted.sort((a, b) => (b.applicants || 0) - (a.applicants || 0));
     }
     return sorted;
-  }, [jobsList, searchQuery, locationQuery, selectedPrefecture, selectedTrack, hideApplied, appliedJobs, activeTab, savedJobs, sortBy]);
+  }, [
+    jobsList,
+    searchQuery,
+    locationQuery,
+    selectedPrefecture,
+    selectedJobType,
+    selectedTrack,
+    selectedLevel,
+    selectedSalaryRange,
+    selectedLanguage,
+    selectedRegionScope,
+    hideApplied,
+    appliedJobs,
+    activeTab,
+    savedJobs,
+    sortBy
+  ]);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, locationQuery, selectedPrefecture, selectedTrack, hideApplied, activeTab, sortBy]);
+  }, [
+    searchQuery,
+    locationQuery,
+    selectedPrefecture,
+    selectedJobType,
+    selectedTrack,
+    selectedLevel,
+    selectedSalaryRange,
+    selectedLanguage,
+    selectedRegionScope,
+    hideApplied,
+    activeTab,
+    sortBy
+  ]);
 
   useEffect(() => {
     if (!drawerJob) return;
@@ -225,28 +287,51 @@ export default function JobsView() {
     return filteredJobs.slice(start, start + ITEMS_PER_PAGE);
   }, [filteredJobs, currentPage]);
 
+  const activeFilterChips = [
+    selectedJobType !== 'All' && { key: 'jobType', label: `Type: ${selectedJobType}`, clear: () => setSelectedJobType('All') },
+    selectedTrack !== 'All' && { key: 'track', label: `Category: ${selectedTrack}`, clear: () => setSelectedTrack('All') },
+    selectedLevel !== 'All' && { key: 'level', label: `Level: ${selectedLevel}`, clear: () => setSelectedLevel('All') },
+    selectedSalaryRange !== 'All' && {
+      key: 'salary',
+      label: `Salary: ${
+        selectedSalaryRange === 'under-5m'
+          ? 'Up to ¥5.0M/yr'
+          : selectedSalaryRange === '5m-6.5m'
+          ? '¥5.0M – ¥6.5M/yr'
+          : selectedSalaryRange === '6.5m-plus'
+          ? '¥6.5M+/yr'
+          : 'Hourly Rate'
+      }`,
+      clear: () => setSelectedSalaryRange('All')
+    },
+    selectedLanguage !== 'All' && { key: 'language', label: `Language: ${selectedLanguage}`, clear: () => setSelectedLanguage('All') },
+    selectedRegionScope !== 'All' && { key: 'region', label: selectedRegionScope, clear: () => setSelectedRegionScope('All') },
+    selectedPrefecture !== 'All' && { key: 'pref', label: selectedPrefecture, clear: () => setSelectedPrefecture('All') }
+  ].filter(Boolean);
+
   const hasActiveFilters =
     searchQuery ||
     locationQuery ||
     activeTab !== 'All' ||
-    selectedTrack !== 'All' ||
-    selectedPrefecture !== 'All' ||
+    activeFilterChips.length > 0 ||
     hideApplied;
 
   const resetFilters = () => {
     setSearchQuery('');
     setLocationQuery('');
     setActiveTab('All');
+    setSelectedJobType('All');
     setSelectedTrack('All');
+    setSelectedLevel('All');
+    setSelectedSalaryRange('All');
+    setSelectedLanguage('All');
+    setSelectedRegionScope('All');
     setSelectedPrefecture('All');
     setHideApplied(false);
   };
 
   const quickTabs = [
     { id: 'All', label: 'All Jobs', count: tabCounts.All },
-    { id: 'Full Time', label: 'Full Time', count: tabCounts['Full Time'] },
-    { id: 'Contractual', label: 'Contractual', count: tabCounts.Contractual },
-    { id: 'HourlyPart', label: 'Hourly & Part Time', count: tabCounts.HourlyPart },
     { id: 'Applied', label: 'Applied', count: tabCounts.Applied },
     { id: 'Saved', label: 'Saved', count: tabCounts.Saved }
   ];
@@ -301,54 +386,6 @@ export default function JobsView() {
             <h1 style={{ fontSize: '26px', fontWeight: '800', letterSpacing: '-0.025em', color: '#0B122F', margin: 0, lineHeight: '1.2' }}>
               Skilled Trade Roles Across Japan
             </h1>
-            <p style={{ fontSize: '14px', color: '#475569', margin: '6px 0 0 0' }}>
-              Personalized JIS skill matching across verified partner employers — apply or track applications in one click.
-            </p>
-          </div>
-
-          {/* Learner Quick Activity Pills */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              onClick={() => setActiveTab(activeTab === 'Saved' ? 'All' : 'Saved')}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '7px',
-                padding: '8px 13px',
-                borderRadius: '10px',
-                border: activeTab === 'Saved' ? '1.5px solid #304FE8' : '1px solid #E2E8F0',
-                backgroundColor: activeTab === 'Saved' ? '#FFFFFF' : '#FFFFFF',
-                color: '#0B122F',
-                fontSize: '12.5px',
-                fontWeight: '700',
-                cursor: 'pointer'
-              }}
-            >
-              <Bookmark size={14} color="#304FE8" fill={savedJobs.length > 0 ? '#304FE8' : 'none'} />
-              <span>Saved: {savedJobs.length}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab(activeTab === 'Applied' ? 'All' : 'Applied')}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '7px',
-                padding: '8px 13px',
-                borderRadius: '10px',
-                border: activeTab === 'Applied' ? '1.5px solid #059669' : '1px solid #E2E8F0',
-                backgroundColor: activeTab === 'Applied' ? '#ECFDF5' : '#FFFFFF',
-                color: '#0B122F',
-                fontSize: '12.5px',
-                fontWeight: '700',
-                cursor: 'pointer'
-              }}
-            >
-              <CheckCircle2 size={14} color="#059669" />
-              <span>Applied: {appliedJobs.length}</span>
-            </button>
           </div>
         </div>
 
@@ -509,7 +546,7 @@ export default function JobsView() {
         className="learner-jobs-grid"
         style={{
           display: 'grid',
-          gridTemplateColumns: '250px 1fr',
+          gridTemplateColumns: '270px 1fr',
           gap: '22px',
           alignItems: 'start'
         }}
@@ -526,10 +563,10 @@ export default function JobsView() {
             top: '20px'
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px', paddingBottom: '12px', borderBottom: '1px solid #F1F5F9' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid #F1F5F9' }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', fontSize: '14px', fontWeight: '800', color: '#0B122F' }}>
               <SlidersHorizontal size={15} style={{ color: '#304FE8' }} />
-              Filters
+              Filters{activeFilterChips.length > 0 ? ` (${activeFilterChips.length})` : ''}
             </span>
             {hasActiveFilters && (
               <button
@@ -542,35 +579,96 @@ export default function JobsView() {
             )}
           </div>
 
-          <div style={{ marginBottom: '16px' }}>
-            <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>
-              Trade Track
-            </label>
-            <select
-              value={selectedTrack}
-              onChange={(e) => setSelectedTrack(e.target.value)}
-              style={{ width: '100%', padding: '9px 12px', borderRadius: '9px', border: '1px solid #CBD5E1', backgroundColor: '#FFFFFF', fontSize: '13px', fontWeight: '600', color: '#0B122F', outline: 'none' }}
-            >
-              {tradeTracks.map((t) => (
-                <option key={t} value={t}>{t === 'All' ? 'All Trade Tracks' : t}</option>
-              ))}
-            </select>
-          </div>
-
-          <div style={{ marginBottom: '16px' }}>
-            <label style={{ display: 'block', fontSize: '11.5px', fontWeight: '700', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '8px' }}>
-              Prefecture / City
-            </label>
-            <select
-              value={selectedPrefecture}
-              onChange={(e) => setSelectedPrefecture(e.target.value)}
-              style={{ width: '100%', padding: '9px 12px', borderRadius: '9px', border: '1px solid #CBD5E1', backgroundColor: '#FFFFFF', fontSize: '13px', fontWeight: '600', color: '#0B122F', outline: 'none' }}
-            >
-              {prefectures.map((p) => (
-                <option key={p} value={p}>{p === 'All' ? 'All Locations' : p}</option>
-              ))}
-            </select>
-          </div>
+          {[
+            {
+              label: 'Job Type',
+              value: selectedJobType,
+              onChange: setSelectedJobType,
+              options: [
+                { value: 'All', label: 'All Job Types' },
+                { value: 'Full Time', label: 'Full Time' },
+                { value: 'Contractual', label: 'Contractual' },
+                { value: 'Hourly', label: 'Hourly' },
+                { value: 'Part Time', label: 'Part Time' }
+              ]
+            },
+            {
+              label: 'Job Category',
+              value: selectedTrack,
+              onChange: setSelectedTrack,
+              options: tradeTracks.map((t) => ({ value: t, label: t === 'All' ? 'All Categories' : t }))
+            },
+            {
+              label: 'Level / Position',
+              value: selectedLevel,
+              onChange: setSelectedLevel,
+              options: [
+                { value: 'All', label: 'All Levels' },
+                { value: 'Apprentice / Trainee', label: 'Apprentice / Trainee' },
+                { value: 'Junior Technician', label: 'Junior Technician' },
+                { value: 'Mid-Level Specialist', label: 'Mid-Level Specialist' },
+                { value: 'Senior / Lead', label: 'Senior / Lead' }
+              ]
+            },
+            {
+              label: 'Salary Range',
+              value: selectedSalaryRange,
+              onChange: setSelectedSalaryRange,
+              options: [
+                { value: 'All', label: 'All Salaries' },
+                { value: 'under-5m', label: 'Up to ¥5,000,000 / year' },
+                { value: '5m-6.5m', label: '¥5,000,000 – ¥6,500,000 / year' },
+                { value: '6.5m-plus', label: '¥6,500,000+ / year' },
+                { value: 'hourly', label: 'Hourly Rate (¥2,000+ / hr)' }
+              ]
+            },
+            {
+              label: 'Language',
+              value: selectedLanguage,
+              onChange: setSelectedLanguage,
+              options: [
+                { value: 'All', label: 'All Languages' },
+                { value: 'JLPT N1', label: 'JLPT N1' },
+                { value: 'JLPT N2', label: 'JLPT N2' },
+                { value: 'JLPT N3', label: 'JLPT N3' },
+                { value: 'JLPT N4', label: 'JLPT N4' },
+                { value: 'JLPT N5', label: 'JLPT N5' },
+                { value: 'English', label: 'English' },
+                { value: 'No Language Requirement', label: 'No Language Requirement' }
+              ]
+            },
+            {
+              label: 'Work Region',
+              value: selectedRegionScope,
+              onChange: setSelectedRegionScope,
+              options: [
+                { value: 'All', label: 'Inside & Outside Japan' },
+                { value: 'Inside Japan', label: 'Inside Japan' },
+                { value: 'Outside Japan', label: 'Outside Japan' }
+              ]
+            },
+            {
+              label: 'City / Prefecture',
+              value: selectedPrefecture,
+              onChange: setSelectedPrefecture,
+              options: prefectures.map((p) => ({ value: p, label: p === 'All' ? 'All Locations' : p }))
+            }
+          ].map((filter) => (
+            <div key={filter.label} style={{ marginBottom: '14px' }}>
+              <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '6px' }}>
+                {filter.label}
+              </label>
+              <select
+                value={filter.value}
+                onChange={(e) => filter.onChange(e.target.value)}
+                style={{ width: '100%', padding: '9px 11px', borderRadius: '9px', border: '1px solid #CBD5E1', backgroundColor: '#FFFFFF', fontSize: '13px', fontWeight: '600', color: '#0B122F', outline: 'none', cursor: 'pointer' }}
+              >
+                {filter.options.map((opt) => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </select>
+            </div>
+          ))}
 
           <label
             style={{
@@ -618,6 +716,34 @@ export default function JobsView() {
               </select>
             </div>
           </div>
+
+          {activeFilterChips.length > 0 && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '14px' }}>
+              {activeFilterChips.map((chip) => (
+                <button
+                  key={chip.key}
+                  type="button"
+                  onClick={chip.clear}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '5px 10px',
+                    borderRadius: '999px',
+                    border: '1px solid #C7D2FE',
+                    backgroundColor: '#EEF2FF',
+                    color: '#304FE8',
+                    fontSize: '12px',
+                    fontWeight: '700',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <span>{chip.label}</span>
+                  <X size={12} />
+                </button>
+              ))}
+            </div>
+          )}
 
           {paginatedJobs.length === 0 ? (
             <div style={{ backgroundColor: '#FFFFFF', borderRadius: '14px', border: '1px solid #E2E8F0', padding: '56px 24px', textAlign: 'center' }}>
@@ -729,6 +855,21 @@ export default function JobsView() {
                         </div>
 
                         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
+                          {job.level && (
+                            <span style={{ fontSize: '11.5px', fontWeight: '700', color: '#0B122F', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', padding: '3px 9px', borderRadius: '6px' }}>
+                              {job.level}
+                            </span>
+                          )}
+                          {job.languageRequirement && (
+                            <span style={{ fontSize: '11.5px', fontWeight: '700', color: '#304FE8', backgroundColor: '#EEF2FF', padding: '3px 9px', borderRadius: '6px' }}>
+                              {job.languageRequirement}
+                            </span>
+                          )}
+                          {job.regionScope && (
+                            <span style={{ fontSize: '11.5px', fontWeight: '700', color: job.regionScope === 'Outside Japan' ? '#B45309' : '#059669', backgroundColor: job.regionScope === 'Outside Japan' ? '#FEFCE8' : '#ECFDF5', padding: '3px 9px', borderRadius: '6px' }}>
+                              {job.regionScope}
+                            </span>
+                          )}
                           {skillTags.map((tag) => (
                             <span key={tag} style={{ fontSize: '11.5px', fontWeight: '600', color: '#475569', backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', padding: '3px 9px', borderRadius: '6px' }}>
                               {tag}

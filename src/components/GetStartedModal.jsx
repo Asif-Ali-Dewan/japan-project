@@ -64,9 +64,7 @@ export default function GetStartedModal({
   };
 
   const handleBack = () => {
-    if (step === 3 && (role === 'admin' || role === 'instructor')) setStep(1);
-    else if (step === 3) setStep(2);
-    else if (step === 2) setStep(1);
+    if (step > 1) setStep(1);
   };
 
   const handleSubmit = (e) => {
@@ -466,11 +464,7 @@ export default function GetStartedModal({
               type="button"
               onClick={() => {
                 setFocus(null);
-                if (role === 'admin' || role === 'instructor') {
-                  setStep(3);
-                } else {
-                  setStep(2);
-                }
+                setStep(3);
               }}
               style={{
                 width: '100%',
@@ -830,8 +824,8 @@ export default function GetStartedModal({
                 </div>
               )}
 
-              {/* Row 3: 2-Column Grid: Password (Left) + Role Selection (Right), full width for Admin */}
-              <div style={{ display: 'grid', gridTemplateColumns: role === 'admin' ? '1fr' : '1.1fr 1fr', gap: '10px' }}>
+              {/* Row 3: Password (Full width for Student, Admin & Employer; 2-column if Hiring Timeline) */}
+              <div style={{ display: 'grid', gridTemplateColumns: role === 'employer' ? '1.1fr 1fr' : '1fr', gap: '10px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--navy)', marginBottom: '4px' }}>
                     Password
@@ -880,68 +874,6 @@ export default function GetStartedModal({
                     </button>
                   </div>
                 </div>
-
-                {role === 'student' && (
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--navy)', marginBottom: '4px' }}>
-                      Primary Track
-                    </label>
-                    <select
-                      value={track}
-                      onChange={(e) => setTrack(e.target.value)}
-                      style={{
-                        width: '100%',
-                        height: '40px',
-                        padding: '0 10px',
-                        borderRadius: '10px',
-                        border: '1.5px solid var(--line)',
-                        backgroundColor: '#FFFFFF',
-                        color: 'var(--navy)',
-                        fontSize: '12.5px',
-                        outline: 'none',
-                        boxSizing: 'border-box',
-                      }}
-                    >
-                      <option value="Automotive & Mechanical">Automotive & Mechanical</option>
-                      <option value="Electrical Installation & Repair">Electrical Installation & Repair</option>
-                      <option value="AC & Refrigeration (HVAC)">AC & Refrigeration (HVAC)</option>
-                      <option value="Welding & Metal Fabrication">Welding & Fabrication</option>
-                      <option value="Plumbing & Pipe Fitting">Plumbing & Pipe Fitting</option>
-                      <option value="Carpentry, Masonry & Wall Finishing">Carpentry & Masonry</option>
-                    </select>
-                  </div>
-                )}
-
-                {role === 'instructor' && (
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--navy)', marginBottom: '4px' }}>
-                      Teaching Domain
-                    </label>
-                    <select
-                      value={domain}
-                      onChange={(e) => setDomain(e.target.value)}
-                      style={{
-                        width: '100%',
-                        height: '40px',
-                        padding: '0 10px',
-                        borderRadius: '10px',
-                        border: '1.5px solid var(--line)',
-                        backgroundColor: '#FFFFFF',
-                        color: 'var(--navy)',
-                        fontSize: '12.5px',
-                        outline: 'none',
-                        boxSizing: 'border-box',
-                      }}
-                    >
-                      <option value="Automotive & Engine Diagnostics">Automotive & Engine Diagnostics</option>
-                      <option value="Electrical & Power Systems">Electrical & Power Systems</option>
-                      <option value="HVAC & Commercial Refrigeration">HVAC & Refrigeration</option>
-                      <option value="MIG, TIG & Structural Welding">MIG/TIG/Structural Welding</option>
-                      <option value="Plumbing & Industrial Pipe Fitting">Plumbing & Pipe Fitting</option>
-                      <option value="Architectural Carpentry & Masonry">Carpentry & Woodworking</option>
-                    </select>
-                  </div>
-                )}
 
                 {role === 'employer' && (
                   <div>
@@ -1032,9 +964,9 @@ export default function GetStartedModal({
         {/* FOOTER: Minimalist 3-Segment Progress Indicator & Log In link      */}
         {/* ================================================================= */}
         <div style={{ borderTop: '1px solid var(--line)', paddingTop: '16px', width: '100%', flexShrink: 0 }}>
-          {/* Segmented Progress Indicator (3 bars for Apprentice/Trainee, 2 bars for Employer/Admin) */}
+          {/* Segmented Progress Indicator (2 bars across all roles) */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '10px' }}>
-            {(role === 'student' ? [1, 2, 3] : [1, 3]).map((stepThreshold) => (
+            {[1, 3].map((stepThreshold) => (
               <div
                 key={stepThreshold}
                 style={{

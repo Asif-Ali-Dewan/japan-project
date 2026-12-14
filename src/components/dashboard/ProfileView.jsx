@@ -417,12 +417,9 @@ export default function ProfileView() {
         }}
       >
         <div>
-          <h1 style={{ fontSize: '22px', fontWeight: '800', color: '#0B122F', marginBottom: '4px' }}>
+          <h1 style={{ fontSize: '22px', fontWeight: '800', color: '#0B122F', margin: 0 }}>
             My Profile
           </h1>
-          <p style={{ fontSize: '13px', color: '#64748B' }}>
-            Manage your personal details, technical skills, certifications, and experience.
-          </p>
         </div>
 
         {/* Top-Right Save Profile Button: Enabled only if changes were made */}

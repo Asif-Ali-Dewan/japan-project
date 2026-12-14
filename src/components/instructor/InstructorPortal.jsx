@@ -53,7 +53,7 @@ export default function InstructorPortal({ onLogout, onSelectCourse }) {
     inspections: 'Assignments & Grading Queue',
     workshops: 'Live Workshops Studio',
     apprentices: 'Students & Apprentice Roster',
-    learners: 'Learners Directory',
+    learners: 'Scout',
     messages: 'Messages',
     jobs: 'Employer Job Posts',
     'manage-learners': 'Manage Employees & Learners',

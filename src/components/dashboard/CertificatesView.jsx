@@ -205,10 +205,27 @@ export default function CertificatesView() {
       )}
 
       {/* Header */}
-      <div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
         <h2 style={{ fontSize: '24px', fontWeight: '800', color: '#0B122F', letterSpacing: '-0.02em', margin: 0 }}>
           Certificate centre
         </h2>
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '8px 14px',
+            borderRadius: '10px',
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #E2E8F0',
+            fontSize: '13px',
+            fontWeight: '700',
+            color: '#0B122F',
+          }}
+        >
+          <Award size={16} color="#B45309" />
+          <span>Certificates Earned: {certificates.length}</span>
+        </div>
       </div>
 
       {/* Cards Grid */}

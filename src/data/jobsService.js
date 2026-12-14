@@ -126,6 +126,9 @@ export const INITIAL_JOBS = [
     initials: 'TY',
     brandColor: '#E11D48',
     location: 'Yokohama, Kanagawa',
+    regionScope: 'Inside Japan',
+    level: 'Senior / Lead',
+    languageRequirement: 'JLPT N2',
     jobType: 'Full Time',
     applicants: 42,
     matchPercentage: 98,
@@ -151,6 +154,9 @@ export const INITIAL_JOBS = [
     initials: 'DK',
     brandColor: '#0284C7',
     location: 'Osaka, Japan',
+    regionScope: 'Inside Japan',
+    level: 'Mid-Level Specialist',
+    languageRequirement: 'JLPT N3',
     jobType: 'Full Time',
     applicants: 34,
     matchPercentage: 96,
@@ -176,6 +182,9 @@ export const INITIAL_JOBS = [
     initials: 'KM',
     brandColor: '#D97706',
     location: 'Oyama, Tochigi',
+    regionScope: 'Inside Japan',
+    level: 'Senior / Lead',
+    languageRequirement: 'JLPT N4',
     jobType: 'Contractual',
     applicants: 28,
     matchPercentage: 94,
@@ -201,6 +210,9 @@ export const INITIAL_JOBS = [
     initials: 'PS',
     brandColor: '#2563EB',
     location: 'Tokushima, Japan',
+    regionScope: 'Inside Japan',
+    level: 'Mid-Level Specialist',
+    languageRequirement: 'JLPT N3',
     jobType: 'Full Time',
     applicants: 52,
     matchPercentage: 92,
@@ -226,6 +238,9 @@ export const INITIAL_JOBS = [
     initials: 'MH',
     brandColor: '#DC2626',
     location: 'Yokohama, Kanagawa',
+    regionScope: 'Inside Japan',
+    level: 'Senior / Lead',
+    languageRequirement: 'JLPT N1',
     jobType: 'Contractual',
     applicants: 22,
     matchPercentage: 91,
@@ -251,6 +266,9 @@ export const INITIAL_JOBS = [
     initials: 'KB',
     brandColor: '#16A34A',
     location: 'Tsukuba, Ibaraki',
+    regionScope: 'Inside Japan',
+    level: 'Junior Technician',
+    languageRequirement: 'JLPT N5',
     jobType: 'Hourly',
     applicants: 19,
     matchPercentage: 89,
@@ -276,6 +294,9 @@ export const INITIAL_JOBS = [
     initials: 'HD',
     brandColor: '#EA580C',
     location: 'Haga, Tochigi',
+    regionScope: 'Inside Japan',
+    level: 'Apprentice / Trainee',
+    languageRequirement: 'No Language Requirement',
     jobType: 'Part Time',
     applicants: 31,
     matchPercentage: 88,
@@ -301,6 +322,9 @@ export const INITIAL_JOBS = [
     initials: 'EB',
     brandColor: '#0D9488',
     location: 'Tokyo, Japan',
+    regionScope: 'Inside Japan',
+    level: 'Junior Technician',
+    languageRequirement: 'JLPT N4',
     jobType: 'Hourly',
     applicants: 15,
     matchPercentage: 85,
@@ -328,6 +352,9 @@ export const INITIAL_JOBS = [
     initials: 'TD',
     brandColor: '#304FE8',
     location: 'Nagoya, Aichi',
+    regionScope: 'Inside Japan',
+    level: 'Mid-Level Specialist',
+    languageRequirement: 'JLPT N2',
     jobType: 'Full Time',
     applicants: 0,
     matchPercentage: 97,
@@ -344,23 +371,95 @@ export const INITIAL_JOBS = [
     ],
     status: 'Pending',
     submittedBy: 'Employer (Kenji Takahashi)'
+  },
+  {
+    id: 'job-10',
+    title: 'Overseas EV Battery & Powertrain Commissioning Tech',
+    company: 'Toyota Motor Asia Pacific',
+    initials: 'TM',
+    brandColor: '#304FE8',
+    location: 'Bangkok, Thailand',
+    regionScope: 'Outside Japan',
+    level: 'Mid-Level Specialist',
+    languageRequirement: 'English',
+    jobType: 'Full Time',
+    applicants: 18,
+    matchPercentage: 93,
+    salary: '¥4,600,000 - ¥6,000,000 / year',
+    postedTime: '1 day ago',
+    description: 'Support regional EV assembly line commissioning, OBD-II telemetry calibration, and JIS safety training for overseas partner plants.',
+    requirements: [
+      'JIS Automotive & EV Diagnostics certification or equivalent',
+      'Fluent English technical communication',
+      'Willingness to work on-site at Bangkok regional assembly hub'
+    ],
+    benefits: [
+      'Overseas expatriate housing & travel allowance',
+      'International medical insurance',
+      'Annual home-leave flight stipend'
+    ],
+    status: 'Approved',
+    submittedBy: 'Admin'
+  },
+  {
+    id: 'job-11',
+    title: 'Industrial HVAC & Chiller Installation Specialist',
+    company: 'Daikin Europe Service Hub',
+    initials: 'DE',
+    brandColor: '#0284C7',
+    location: 'Düsseldorf, Germany',
+    regionScope: 'Outside Japan',
+    level: 'Junior Technician',
+    languageRequirement: 'No Language Requirement',
+    jobType: 'Contractual',
+    applicants: 12,
+    matchPercentage: 90,
+    salary: '¥4,200,000 - ¥5,400,000 / year',
+    postedTime: '2 days ago',
+    description: 'Install and pressure-test commercial VRF heat pump systems alongside Japanese-trained lead engineers at partner industrial sites.',
+    requirements: [
+      'Commercial HVAC brazing & vacuum decay testing certification',
+      'Hands-on manifold & inverter diagnostics experience'
+    ],
+    benefits: [
+      'Relocation & visa sponsorship',
+      'Tooling kit and safety gear provided'
+    ],
+    status: 'Approved',
+    submittedBy: 'Admin'
   }
 ];
 
 export const jobsService = {
   getAllJobs: () => {
+    const enrichJob = (j) => {
+      const seed = INITIAL_JOBS.find((init) => init.id === j.id);
+      return {
+        ...j,
+        status: j.status || 'Approved',
+        regionScope: j.regionScope || seed?.regionScope || 'Inside Japan',
+        level: j.level || seed?.level || 'Mid-Level Specialist',
+        languageRequirement: j.languageRequirement || seed?.languageRequirement || 'JLPT N3'
+      };
+    };
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed.map((j) => ({ ...j, status: j.status || 'Approved' }));
+          const enriched = parsed.map(enrichJob);
+          // Ensure newly added overseas sample jobs appear if not yet in cached storage
+          const existingIds = new Set(enriched.map((j) => j.id));
+          const missingOverseas = INITIAL_JOBS.filter(
+            (init) => (init.id === 'job-10' || init.id === 'job-11') && !existingIds.has(init.id)
+          ).map(enrichJob);
+          return [...enriched, ...missingOverseas];
         }
       }
     } catch (e) {
       console.error(e);
     }
-    return INITIAL_JOBS.map((j) => ({ ...j, status: j.status || 'Approved' }));
+    return INITIAL_JOBS.map(enrichJob);
   },
 
   getJobs: () => {

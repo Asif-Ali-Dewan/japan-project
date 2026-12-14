@@ -25,6 +25,8 @@ const LEARNERS_PROFILES = [
     name: 'Alex Morgan',
     avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
     location: 'Yokohama, Kanagawa',
+    regionScope: 'Inside Japan',
+    languageLevel: 'JLPT N2',
     track: 'Automotive Diagnostics',
     jisLevel: 'JIS Level 2 Technician',
     learnerType: 'Company Employee',
@@ -44,6 +46,8 @@ const LEARNERS_PROFILES = [
     name: 'Marcus Vance',
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
     location: 'Osaka, Japan',
+    regionScope: 'Inside Japan',
+    languageLevel: 'JLPT N3',
     track: 'Commercial HVAC & Heat Pumps',
     jisLevel: 'JIS Level 2 Technician',
     learnerType: 'Company Employee',
@@ -66,6 +70,8 @@ const LEARNERS_PROFILES = [
     name: 'Kenzo Shiraishi',
     avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80',
     location: 'Oyama, Tochigi',
+    regionScope: 'Inside Japan',
+    languageLevel: 'JLPT N1',
     track: 'Hydraulic & Pressure Welding',
     jisLevel: 'JIS Master Candidate',
     learnerType: 'Company Employee',
@@ -88,6 +94,8 @@ const LEARNERS_PROFILES = [
     name: 'Elena Rostova',
     avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80',
     location: 'Tokyo, Japan',
+    regionScope: 'Inside Japan',
+    languageLevel: 'JLPT N4',
     track: 'EV Battery Assembly',
     jisLevel: 'JIS Level 1 Trainee',
     learnerType: 'Normal Learner',
@@ -108,7 +116,9 @@ const LEARNERS_PROFILES = [
     learnerId: 'ST-LRN-2026-8955',
     name: 'Tariq Al-Mansoor',
     avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&q=80',
-    location: 'Nagoya, Aichi',
+    location: 'Bangkok, Thailand',
+    regionScope: 'Outside Japan',
+    languageLevel: 'English',
     track: 'Automotive Diagnostics',
     jisLevel: 'JIS Level 2 Technician',
     learnerType: 'Normal Learner',
@@ -130,7 +140,9 @@ const LEARNERS_PROFILES = [
     learnerId: 'ST-LRN-2026-9208',
     name: 'Yuna Kobayashi',
     avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80',
-    location: 'Kobe, Hyogo',
+    location: 'Jakarta, Indonesia',
+    regionScope: 'Outside Japan',
+    languageLevel: 'JLPT N5',
     track: 'Electrical & Automation',
     jisLevel: 'JIS Master Candidate',
     learnerType: 'Normal Learner',
@@ -153,6 +165,8 @@ export default function LearnersDirectoryView() {
   const [searchQuery, setSearchQuery] = useState('');
   const [trackFilter, setTrackFilter] = useState('All');
   const [learnerTypeFilter, setLearnerTypeFilter] = useState('All');
+  const [languageFilter, setLanguageFilter] = useState('All');
+  const [regionFilter, setRegionFilter] = useState('All');
   const [selectedLearner, setSelectedLearner] = useState(null);
   const [profileMessage, setProfileMessage] = useState('');
   const [toastMessage, setToastMessage] = useState('');
@@ -175,15 +189,23 @@ export default function LearnersDirectoryView() {
 
       const matchesTrack = trackFilter === 'All' || lrn.track === trackFilter;
       const matchesType = learnerTypeFilter === 'All' || lrn.learnerType === learnerTypeFilter;
+      const matchesLanguage =
+        languageFilter === 'All' ||
+        (lrn.languageLevel || 'No Language Requirement') === languageFilter;
+      const matchesRegion =
+        regionFilter === 'All' ||
+        (lrn.regionScope || 'Inside Japan') === regionFilter;
 
-      return matchesSearch && matchesTrack && matchesType;
+      return matchesSearch && matchesTrack && matchesType && matchesLanguage && matchesRegion;
     });
-  }, [searchQuery, trackFilter, learnerTypeFilter]);
+  }, [searchQuery, trackFilter, learnerTypeFilter, languageFilter, regionFilter]);
 
   const resetFilters = () => {
     setSearchQuery('');
     setTrackFilter('All');
     setLearnerTypeFilter('All');
+    setLanguageFilter('All');
+    setRegionFilter('All');
   };
 
   const getStatusColors = (status) => {
@@ -221,34 +243,6 @@ export default function LearnersDirectoryView() {
           <span>{toastMessage}</span>
         </div>
       )}
-
-      {/* Header */}
-      <div
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: '16px',
-          padding: '22px 26px',
-          border: '1px solid #E2E8F0',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '14px'
-        }}
-      >
-        <div>
-          <h1 style={{ fontSize: '24px', fontWeight: '800', color: '#0B122F', margin: '0 0 4px', letterSpacing: '-0.02em' }}>
-            Learners Directory
-          </h1>
-          <p style={{ fontSize: '13.5px', color: '#64748B', margin: 0 }}>
-            Browse all learner profiles, filter by trade skills or availability, and connect with qualified technicians.
-          </p>
-        </div>
-
-        <div style={{ fontSize: '13px', fontWeight: '700', color: '#304FE8', backgroundColor: '#EEF2FF', padding: '8px 16px', borderRadius: '100px' }}>
-          Showing {filteredLearners.length} of {LEARNERS_PROFILES.length} Learners
-        </div>
-      </div>
 
       {/* Search & Multi-Filter Bar */}
       <div
@@ -307,6 +301,31 @@ export default function LearnersDirectoryView() {
             <option value="All">All Learner Types</option>
             <option value="Company Employee">Company Employees</option>
             <option value="Normal Learner">Normal Learners</option>
+          </select>
+
+          <select
+            value={languageFilter}
+            onChange={(e) => setLanguageFilter(e.target.value)}
+            style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}
+          >
+            <option value="All">All Languages</option>
+            <option value="JLPT N1">JLPT N1</option>
+            <option value="JLPT N2">JLPT N2</option>
+            <option value="JLPT N3">JLPT N3</option>
+            <option value="JLPT N4">JLPT N4</option>
+            <option value="JLPT N5">JLPT N5</option>
+            <option value="English">English</option>
+            <option value="No Language Requirement">No Language Requirement</option>
+          </select>
+
+          <select
+            value={regionFilter}
+            onChange={(e) => setRegionFilter(e.target.value)}
+            style={{ padding: '10px 12px', borderRadius: '10px', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}
+          >
+            <option value="All">Inside & Outside Japan</option>
+            <option value="Inside Japan">Inside Japan</option>
+            <option value="Outside Japan">Outside Japan</option>
           </select>
         </div>
       </div>
@@ -452,6 +471,20 @@ export default function LearnersDirectoryView() {
                     >
                       {lrn.learnerType}
                     </span>
+                  </div>
+
+                  {/* Language & Region Scope */}
+                  <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginTop: '6px', marginBottom: '4px' }}>
+                    {lrn.languageLevel && (
+                      <span style={{ fontSize: '11px', fontWeight: '700', padding: '2px 8px', borderRadius: '6px', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', color: '#0B122F' }}>
+                        {lrn.languageLevel}
+                      </span>
+                    )}
+                    {lrn.regionScope && (
+                      <span style={{ fontSize: '11px', fontWeight: '700', padding: '2px 8px', borderRadius: '6px', backgroundColor: lrn.regionScope === 'Outside Japan' ? '#FFF7ED' : '#ECFDF5', color: lrn.regionScope === 'Outside Japan' ? '#B45309' : '#059669' }}>
+                        {lrn.regionScope}
+                      </span>
+                    )}
                   </div>
 
                   {/* Stats Strip */}
